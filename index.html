@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEF1F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121A27" media="(prefers-color-scheme: dark)">
+<title>Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#EEF1F5; --surface:#FFFFFF; --ink:#17253A; --muted:#5A6A80; --rule:#D6DDE7;
+  --event:#2D5CAB; --task:#2E7A57; --now:#F4C534; --now-ink:#3A2C00; --danger:#B3261E;
+  --when-w:96px;
+  font-family:"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --paper:#121A27; --surface:#18222F; --ink:#E2E8F1; --muted:#97A5B9; --rule:#2A374B;
+    --event:#8DB2F2; --task:#72C69E; --now:#E8C14A; --now-ink:#2A2000; --danger:#F2867E;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);line-height:1.45;font-size:16px}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--event);outline-offset:2px;border-radius:6px}
+[hidden]{display:none !important}
+
+.app{max-width:1280px;margin:0 auto;
+  padding:max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))}
+@media (min-width:700px){.app{padding-left:32px;padding-right:32px}}
+
+/* Header: the date is the headline */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 22px}
+.date .weekday{display:block;font-size:1.1rem;font-weight:600;color:var(--muted)}
+.date h1{margin:0;font-size:clamp(2.3rem,6vw,3.6rem);font-weight:800;line-height:1;letter-spacing:-0.025em}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.status{font-size:.9rem;color:var(--muted);margin-right:4px}
+.status.error{color:var(--danger)}
+
+.btn{font-weight:600;font-size:.95rem;border-radius:999px;padding:.55em 1.1em;border:1px solid var(--rule);
+  background:var(--surface);cursor:pointer;min-height:40px}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.danger{color:var(--danger)}
+.btn:disabled{opacity:.5;cursor:default}
+.link{background:none;border:0;padding:6px 4px;color:var(--muted);font-size:.85rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+
+.notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
+  background:color-mix(in srgb, var(--now) 24%, var(--surface));border:1px solid color-mix(in srgb, var(--now) 60%, var(--rule));
+  border-radius:12px;padding:12px 14px;margin-bottom:20px}
+.notice p{margin:0;max-width:62ch}
+
+/* Layout: two stacks, matching the sketch */
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:18px 18px 14px}
+.panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
+.panel h2{margin:0;font-size:1.15rem;font-weight:800;letter-spacing:-0.01em}
+.count{color:var(--muted);font-size:.9rem}
+@media (min-width:900px){.today{min-height:460px}}
+
+/* The time rail: one visual grammar for everything.
+   Circles are events, squares are tasks you can tick off. */
+.rail{list-style:none;margin:0;padding:0;position:relative}
+.rail:has(> li:only-child)::before{display:none}
+.rail::before{content:"";position:absolute;left:calc(var(--when-w) + 15px);top:14px;bottom:14px;width:2px;background:var(--rule)}
+.row{display:grid;grid-template-columns:var(--when-w) 32px minmax(0,1fr);align-items:start;padding:8px 0}
+.when{text-align:right;font-weight:600;font-size:.95rem;font-variant-numeric:tabular-nums;padding-top:1px;white-space:nowrap}
+.when small{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
+.mark{display:flex;justify-content:center;position:relative;z-index:1}
+.tick{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--surface);border:2px solid var(--event)}
+.body{min-width:0;padding-top:0}
+.title{font-weight:600;overflow-wrap:anywhere}
+.title a{color:inherit;text-decoration:none}
+.title a:hover{text-decoration:underline}
+.meta{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
+.meta.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.row.past{opacity:.5}
+.row.current .tick{background:var(--event)}
+.row.current .body{background:color-mix(in srgb, var(--now) 22%, transparent);border-radius:8px;padding:2px 8px;margin-left:-8px}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;padding:0 .45em;border-radius:4px;margin-left:6px;vertical-align:1px;
+  background:var(--now);color:var(--now-ink)}
+.row.overdue .when{color:var(--danger)}
+
+.check{width:32px;height:32px;margin-top:-4px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.check::before{content:"";width:16px;height:16px;border:2px solid var(--task);border-radius:4px;background:var(--surface)}
+.check:hover::before{background:color-mix(in srgb, var(--task) 18%, var(--surface))}
+.row.done .check::before{background:var(--task);box-shadow:inset 0 0 0 3px var(--surface)}
+.row.done .title{text-decoration:line-through}
+.row.done{opacity:.5;transition:opacity .3s}
+
+/* Now: a highlighter swipe across the rail */
+.now{display:grid;grid-template-columns:var(--when-w) minmax(0,1fr);align-items:center;padding:2px 0}
+.now .when{padding:0}
+.hl{display:inline-block;font-weight:800;color:var(--now-ink);padding:0 .35em;border-radius:3px;transform:rotate(-1.5deg);
+  background:linear-gradient(transparent 12%, var(--now) 12%, var(--now) 88%, transparent 88%)}
+.now-line{position:relative;height:3px;background:var(--now);border-radius:2px;margin-left:10px}
+.now-line::before{content:"";position:absolute;left:0;top:50%;width:12px;height:12px;transform:translateY(-50%);border-radius:50%;background:var(--now)}
+
+.day{margin:14px 0 2px;font-size:.95rem;font-weight:800}
+.day:first-child{margin-top:0}
+.empty{color:var(--muted);margin:8px 0 6px;max-width:48ch}
+.more{display:inline-block;margin-top:8px;color:var(--muted);font-size:.9rem}
+
+/* AI panel */
+.ai-log{display:flex;flex-direction:column;gap:12px;max-height:380px;overflow-y:auto;padding:2px 2px 14px}
+.hint{color:var(--muted);margin:0 0 4px;max-width:56ch}
+.msg{max-width:100%}
+.msg p{margin:0 0 6px}
+.msg.user{align-self:flex-end;max-width:85%;background:var(--paper);border:1px solid var(--rule);border-radius:14px 14px 4px 14px;padding:8px 12px;white-space:pre-wrap}
+.msg.error{color:var(--danger)}
+.msg.thinking{color:var(--muted)}
+.props{list-style:none;margin:6px 0 10px;padding:0;border-top:1px solid var(--rule)}
+.prop{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px 0;border-bottom:1px solid var(--rule)}
+.shape{width:12px;height:12px;margin-top:6px;border:2px solid var(--event);border-radius:50%}
+.prop.task .shape{border-color:var(--task);border-radius:3px}
+.prop-actions{display:flex;flex-wrap:wrap;gap:8px}
+.prop-status{color:var(--muted);font-size:.9rem;margin:0}
+.composer{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--rule);padding-top:12px}
+.composer textarea{flex:1;min-height:48px;max-height:160px;resize:vertical;border:1px solid var(--rule);border-radius:12px;
+  padding:10px 12px;background:var(--paper);font-size:16px}
+
+/* Settings */
+dialog{border:1px solid var(--rule);border-radius:16px;background:var(--surface);color:var(--ink);padding:20px;width:min(520px, calc(100vw - 24px))}
+dialog::backdrop{background:rgba(10,16,26,.45)}
+dialog h2{margin:0 0 4px;font-size:1.25rem}
+.field{display:block;margin:16px 0 0}
+.field span{display:block;font-weight:600;margin-bottom:4px}
+.field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px}
+.field small{display:block;color:var(--muted);margin-top:4px}
+.dialog-msg{margin:6px 0 0;color:var(--muted)}
+.dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:22px}
+.dialog-actions div{display:flex;gap:8px}
+
+.toast{position:fixed;left:50%;bottom:max(20px, env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;
+  background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-weight:600;max-width:calc(100vw - 32px)}
+.toast.error{background:var(--danger);color:#fff}
+
+@media (max-width:480px){:root{--when-w:82px}.when{font-size:.9rem}.when small{font-size:.76rem}.date h1{font-size:2.3rem}.panel{padding:16px 14px 12px}}
+@media (prefers-reduced-motion: reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="date"><span class="weekday" id="weekday"></span><h1 id="dateline"></h1></div>
+    <div class="actions">
+      <span id="status" class="status" role="status"></span>
+      <button id="refreshBtn" class="btn" hidden>Refresh</button>
+      <button id="connectBtn" class="btn primary">Connect Google Calendar</button>
+      <button id="settingsBtn" class="btn">Settings</button>
+    </div>
+  </header>
+
+  <div id="notice" class="notice" hidden>
+    <p id="noticeText"></p>
+    <button id="noticeBtn" class="btn primary"></button>
+  </div>
+
+  <main class="grid">
+    <div class="col">
+      <section class="panel today" aria-labelledby="todayH">
+        <div class="panel-head"><h2 id="todayH">Today's schedule</h2><span id="todaySummary" class="count"></span></div>
+        <div id="todayList"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="aiH">
+        <div class="panel-head"><h2 id="aiH">Add with AI</h2></div>
+        <div id="aiLog" class="ai-log" aria-live="polite"></div>
+        <div class="composer">
+          <textarea id="aiInput" rows="2" enterkeyhint="send" aria-label="Describe what to add"
+            placeholder="Dentist Thursday at 3, and finish the problem set by Friday 5pm"></textarea>
+          <button id="aiSend" class="btn primary">Send</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="panel" aria-labelledby="evH">
+        <div class="panel-head"><h2 id="evH">Upcoming events</h2></div>
+        <div id="eventsList"></div>
+      </section>
+      <section class="panel" aria-labelledby="tkH">
+        <div class="panel-head"><h2 id="tkH">Upcoming tasks</h2></div>
+        <div id="tasksList"></div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<dialog id="settings" aria-labelledby="setH">
+  <h2 id="setH">Settings</h2>
+  <p id="settingsMsg" class="dialog-msg">Saved on this device only.</p>
+  <label class="field"><span>Google OAuth client ID</span>
+    <input id="setClient" autocomplete="off" spellcheck="false" placeholder="1234-abc.apps.googleusercontent.com">
+    <small id="clientHelp">From Google Cloud Console, Credentials. You can also paste it into CONFIG at the top of the script so every device has it.</small>
+  </label>
+  <label class="field"><span>Gemini API key</span>
+    <input id="setKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste key from Google AI Studio">
+    <small>Kept on this device. Never put it in the file itself.</small>
+  </label>
+  <label class="field"><span>Gemini model</span>
+    <input id="setModel" autocomplete="off" spellcheck="false">
+    <small>gemini-flash-latest always points at Google's current Flash model.</small>
+  </label>
+  <label class="field"><span>Add new tasks to</span>
+    <select id="setList"></select>
+  </label>
+  <div class="dialog-actions">
+    <button id="signOutBtn" class="btn danger">Disconnect Google</button>
+    <div><button id="cancelSet" class="btn">Cancel</button><button id="saveSet" class="btn primary">Save</button></div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden></div>
+
+<script>
+(() => {
+"use strict";
+
+/* ---------- Config ---------- */
+const CONFIG = {
+  CLIENT_ID: "",                    // paste your OAuth client ID here (it's not a secret)
+  DEFAULT_MODEL: "gemini-flash-latest",
+  REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
+  UPCOMING_DAYS: 14,                // how far ahead "Upcoming" looks
+  UPCOMING_LIMIT: 10,               // max rows in each upcoming panel
+};
+const SCOPES = [
+  "https://www.googleapis.com/auth/calendar.events",
+  "https://www.googleapis.com/auth/tasks",
+];
+const CAL = "https://www.googleapis.com/calendar/v3";
+const TASKS = "https://tasks.googleapis.com/tasks/v1";
+const $ = (id) => document.getElementById(id);
+const enc = encodeURIComponent;
+
+/* ---------- Storage (falls back to memory if localStorage is blocked) ---------- */
+const mem = {};
+const store = {
+  get(k){ try { return localStorage.getItem(k); } catch { return k in mem ? mem[k] : null; } },
+  set(k,v){ try { localStorage.setItem(k,v); } catch { mem[k] = v; } },
+  del(k){ try { localStorage.removeItem(k); } catch { delete mem[k]; } },
+};
+const getJSON = (k, fallback) => { try { const v = store.get(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
+
+const settings = Object.assign(
+  { clientId: "", geminiKey: "", model: CONFIG.DEFAULT_MODEL, taskListId: "" },
+  getJSON("gc.settings", {})
+);
+const saveSettings = () => store.set("gc.settings", JSON.stringify(settings));
+const clientId = () => (CONFIG.CLIENT_ID || settings.clientId || "").trim();
+
+const state = {
+  token: null, tokenExp: 0, demo: true,
+  events: [], tasks: [], lists: [], lastSync: null, syncing: false,
+  log: [], history: [], aiBusy: false,
+};
+
+/* ---------- Dates ---------- */
+const pad = (n) => String(n).padStart(2, "0");
+const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const ymd = (d) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseYmd = (s) => { const [y,m,d] = s.slice(0,10).split("-").map(Number); return new Date(y, m-1, d); };
+const localISO = (d) => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:00`;
+const fmtTime = (d) => { let h = d.getHours(); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${pad(d.getMinutes())} ${ap}`; };
+const fmtHHMM = (s) => { const [h,m] = s.split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return fmtTime(d); };
+function fmtDay(d){
+  const t0 = startOfDay(new Date());
+  const diff = Math.round((startOfDay(d) - t0) / 86400000);
+  if (diff === 0) return "Today";
+  if (diff === 1) return "Tomorrow";
+  if (diff === -1) return "Yesterday";
+  return d.toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+}
+const dayInSentence = (d) => { const s = fmtDay(d); return /^(Today|Tomorrow|Yesterday)$/.test(s) ? s.toLowerCase() : s; };
+const fmtShort = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+
+/* ---------- Text helpers ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const stripHtml = (s) => { if (!s) return ""; try { return new DOMParser().parseFromString(s, "text/html").body.textContent.trim(); } catch { return s; } };
+
+/* Google Tasks' API stores a due DATE only. Tasks added here keep their time as a
+   first line in the notes ("Due at 3:00 PM"), which this app reads back. */
+const DUE_AT = /^due at (\d{1,2}):(\d{2})\s*([ap])?\.?m?\.?/i;
+function taskTime(due, notes){
+  if (!due) return null;
+  const m = (notes || "").trim().match(DUE_AT);
+  if (!m) return null;
+  let h = +m[1]; const min = +m[2]; const ap = (m[3] || "").toLowerCase();
+  if (ap === "p" && h < 12) h += 12;
+  if (ap === "a" && h === 12) h = 0;
+  if (h > 23 || min > 59) return null;
+  const d = new Date(due); d.setHours(h, min, 0, 0); return d;
+}
+const notesWithoutTime = (n) => (n || "").trim().replace(/^due at[^\n]*\n?/i, "").trim();
+
+/* ---------- Normalizing Google data ---------- */
+function normEvent(e){
+  const allDay = !!e.start.date;
+  return {
+    kind: "event", id: e.id, title: e.summary || "(No title)", allDay,
+    start: allDay ? parseYmd(e.start.date) : new Date(e.start.dateTime),
+    end: allDay ? parseYmd(e.end.date) : new Date(e.end.dateTime || e.start.dateTime),
+    location: e.location || "", details: stripHtml(e.description), link: e.htmlLink || "",
+  };
+}
+function normTask(t, list){
+  const due = t.due ? parseYmd(t.due) : null;
+  return {
+    kind: "task", id: t.id, listId: list.id, listTitle: list.title,
+    title: t.title || "(No title)", due, at: taskTime(due, t.notes), notes: t.notes || "",
+  };
+}
+
+/* ---------- Cache so the page shows something instantly ---------- */
+function saveCache(){
+  store.set("gc.cache", JSON.stringify({ events: state.events, tasks: state.tasks, lists: state.lists, lastSync: state.lastSync }));
+}
+function loadCache(){
+  const c = getJSON("gc.cache", null);
+  if (!c) return false;
+  state.events = (c.events || []).map((e) => ({ ...e, start: new Date(e.start), end: new Date(e.end) }));
+  state.tasks = (c.tasks || []).map((t) => ({ ...t, due: t.due ? new Date(t.due) : null, at: t.at ? new Date(t.at) : null }));
+  state.lists = c.lists || [];
+  state.lastSync = c.lastSync ? new Date(c.lastSync) : null;
+  return true;
+}
+
+/* ---------- Sample data (shown before you connect) ---------- */
+function loadDemo(){
+  const t0 = startOfDay(new Date());
+  const at = (day, h, m) => { const d = addDays(t0, day); d.setHours(h, m, 0, 0); return d; };
+  const ev = (id, title, start, end, location = "", details = "") => ({ kind:"event", id, title, start, end, allDay:false, location, details, link:"" });
+  const tk = (id, title, day, notes = "") => {
+    const due = day === null ? null : addDays(t0, day);
+    return { kind:"task", id, listId:"demo", listTitle:"My Tasks", title, due, at: taskTime(due, notes), notes };
+  };
+  state.lists = [{ id: "demo", title: "My Tasks" }];
+  state.events = [
+    ev("e1", "Morning lecture", at(0,9,0), at(0,9,50), "Room 204"),
+    ev("e2", "Study group", at(0,13,0), at(0,14,30), "Library, 2nd floor", "Bring the practice exam"),
+    ev("e3", "Work shift", at(0,16,0), at(0,19,0)),
+    ev("e4", "Call home", at(0,20,30), at(0,21,0)),
+    ev("e5", "Dentist appointment", at(1,10,30), at(1,11,30), "Smile Dental"),
+    ev("e6", "Project check-in", at(2,15,0), at(2,15,45)),
+    { kind:"event", id:"e7", title:"Weekend trip", start:addDays(t0,4), end:addDays(t0,6), allDay:true, location:"", details:"", link:"" },
+  ];
+  state.tasks = [
+    tk("t1", "Pay phone bill", -1),
+    tk("t2", "Submit lab report", 0, "Due at 11:59 PM"),
+    tk("t3", "Email advisor about spring classes", 0),
+    tk("t4", "Read chapter 6", 1),
+    tk("t5", "Problem set 4", 3, "Due at 5:00 PM\nQuestions 1 through 8"),
+    tk("t6", "Renew library books", null),
+  ];
+  state.lastSync = null;
+}
+
+/* ---------- Google sign-in (Google Identity Services, token model) ---------- */
+let tokenClient = null;
+class AuthError extends Error {}
+const tokenValid = () => !!state.token && Date.now() < state.tokenExp;
+
+function initTokenClient(){
+  if (tokenClient || !clientId() || !window.google?.accounts?.oauth2) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: clientId(),
+    scope: SCOPES.join(" "),
+    callback: (resp) => {
+      if (resp.error) { setStatus("Sign-in failed: " + resp.error, true); return; }
+      if (!google.accounts.oauth2.hasGrantedAllScopes(resp, ...SCOPES)) {
+        toast("Allow both calendar and tasks access so everything can sync.", true);
+      }
+      state.token = resp.access_token;
+      state.tokenExp = Date.now() + (Number(resp.expires_in || 3600) - 60) * 1000;
+      store.set("gc.token", JSON.stringify({ token: state.token, exp: state.tokenExp }));
+      if (state.demo) { state.demo = false; state.events = []; state.tasks = []; state.lists = []; }
+      store.set("gc.connected", "1");
+      updateChrome(); render(); refresh();
+    },
+    error_callback: (err) => {
+      setStatus(err?.type === "popup_closed" ? "Sign-in window closed." : "Sign-in didn't finish. Allow pop-ups for this site and try again.", true);
+    },
+  });
+}
+
+function connect(){
+  if (!clientId()) { openSettings("Add your Google OAuth client ID to connect."); return; }
+  initTokenClient();
+  if (!tokenClient) { setStatus("Google sign-in is still loading. Try again in a moment.", true); return; }
+  // Must run directly inside the tap handler so iOS Safari allows the pop-up.
+  tokenClient.requestAccessToken({ prompt: store.get("gc.connected") ? "" : "consent" });
+}
+
+function expireSession(){
+  state.token = null; state.tokenExp = 0;
+  store.del("gc.token");
+  updateChrome();
+}
+
+function signOut(){
+  if (state.token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(state.token, () => {});
+  expireSession();
+  ["gc.connected", "gc.cache"].forEach(store.del);
+  state.demo = true; loadDemo();
+  render(); updateChrome(); setStatus("");
+  toast("Disconnected from Google");
+}
+
+async function gfetch(url, opts = {}){
+  if (!tokenValid()) { expireSession(); throw new AuthError("Session ended"); }
+  const r = await fetch(url, { ...opts, headers: { Authorization: "Bearer " + state.token, "Content-Type": "application/json", ...(opts.headers || {}) } });
+  if (r.status === 401) { expireSession(); throw new AuthError("Session ended"); }
+  if (!r.ok) {
+    let msg = r.statusText || "Request failed";
+    try { const j = await r.json(); msg = j.error?.message || msg; } catch {}
+    throw new Error(msg);
+  }
+  return r.status === 204 ? null : r.json();
+}
+
+/* ---------- Sync ---------- */
+async function refresh(){
+  if (state.demo || state.syncing) return;
+  if (!tokenValid()) { expireSession(); return; }
+  state.syncing = true; setStatus("Syncing…");
+  try {
+    const t0 = startOfDay(new Date());
+    const t1 = addDays(t0, CONFIG.UPCOMING_DAYS + 1);
+    const evParams = new URLSearchParams({ singleEvents: "true", orderBy: "startTime", timeMin: t0.toISOString(), timeMax: t1.toISOString(), maxResults: "250" });
+    const [ev, lists] = await Promise.all([
+      gfetch(`${CAL}/calendars/primary/events?${evParams}`),
+      gfetch(`${TASKS}/users/@me/lists?maxResults=100`),
+    ]);
+    const listItems = (lists.items || []).map((l) => ({ id: l.id, title: l.title }));
+    const tkParams = new URLSearchParams({ showCompleted: "false", showHidden: "false", maxResults: "100" });
+    const perList = await Promise.all(listItems.map((l) =>
+      gfetch(`${TASKS}/lists/${enc(l.id)}/tasks?${tkParams}`).then((r) =>
+        (r.items || []).filter((t) => t.status !== "completed" && !t.deleted && t.title).map((t) => normTask(t, l)))
+    ));
+    state.events = (ev.items || [])
+      .filter((e) => e.status !== "cancelled" && !(e.attendees || []).some((a) => a.self && a.responseStatus === "declined"))
+      .map(normEvent);
+    state.tasks = perList.flat();
+    state.lists = listItems;
+    state.lastSync = new Date();
+    saveCache(); render();
+    setStatus("Synced " + fmtTime(state.lastSync));
+  } catch (err) {
+    if (!(err instanceof AuthError)) setStatus("Sync failed: " + err.message, true);
+  } finally {
+    state.syncing = false;
+  }
+}
+
+/* ---------- Rendering ---------- */
+function eventRow(e, now){
+  const t0 = startOfDay(new Date());
+  let cls = "row event", when, sub = "", badge = "";
+  if (e.allDay) {
+    when = "All day";
+  } else {
+    when = e.start < t0 ? "Earlier" : fmtTime(e.start);
+    sub = "to " + fmtTime(e.end);
+    if (now) {
+      if (e.end <= now) cls += " past";
+      else if (e.start <= now) { cls += " current"; badge = `<span class="badge">Now</span>`; }
+    }
+  }
+  const title = e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : esc(e.title);
+  const meta = [
+    e.location ? `<div class="meta">${esc(e.location)}</div>` : "",
+    e.details ? `<div class="meta clamp">${esc(e.details)}</div>` : "",
+  ].join("");
+  return `<li class="${cls}"><div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
+    <div class="mark"><span class="tick"></span></div>
+    <div class="body"><div class="title">${title}${badge}</div>${meta}</div></li>`;
+}
+
+function taskRow(t, when, sub = "", overdue = false){
+  const notes = notesWithoutTime(t.notes);
+  const showList = state.lists.length > 1 && t.listTitle;
+  const meta = [
+    notes ? `<div class="meta clamp">${esc(notes)}</div>` : "",
+    showList ? `<div class="meta">${esc(t.listTitle)}</div>` : "",
+  ].join("");
+  return `<li class="row task${overdue ? " overdue" : ""}" data-task="${esc(t.id)}" data-list="${esc(t.listId)}">
+    <div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
+    <div class="mark"><button class="check" data-complete aria-label="Mark ${esc(t.title)} complete"></button></div>
+    <div class="body"><div class="title">${esc(t.title)}</div>${meta}</div></li>`;
+}
+
+const nowRow = (now) => `<li class="now"><div class="when"><span class="hl">${fmtTime(now)}</span></div><div class="now-line" aria-hidden="true"></div></li>`;
+
+function renderToday(){
+  const now = new Date(), t0 = startOfDay(now), t1 = addDays(t0, 1);
+  const anytime = [], timed = [];
+  let nEvents = 0, nTasks = 0;
+
+  for (const e of state.events) {
+    if (!(e.start < t1 && e.end > t0)) continue;
+    nEvents++;
+    if (e.allDay) anytime.push(eventRow(e));
+    else timed.push({ at: e.start < t0 ? t0 : e.start, html: eventRow(e, now) });
+  }
+  const dueSoon = state.tasks.filter((t) => t.due && t.due < t1).sort((a, b) => a.due - b.due);
+  for (const t of dueSoon) {
+    nTasks++;
+    if (t.due < t0) anytime.push(taskRow(t, "Overdue", fmtShort(t.due), true));
+    else if (t.at) timed.push({ at: t.at, html: taskRow(t, fmtTime(t.at), "due") });
+    else anytime.push(taskRow(t, "Today", "due"));
+  }
+  timed.sort((a, b) => a.at - b.at);
+
+  const parts = [...anytime];
+  let placed = false;
+  for (const x of timed) {
+    if (!placed && x.at > now) { parts.push(nowRow(now)); placed = true; }
+    parts.push(x.html);
+  }
+  if (timed.length && !placed) parts.push(nowRow(now));
+
+  const bits = [];
+  if (nEvents) bits.push(`${nEvents} event${nEvents > 1 ? "s" : ""}`);
+  if (nTasks) bits.push(`${nTasks} task${nTasks > 1 ? "s" : ""}`);
+  $("todaySummary").textContent = bits.join(" and ");
+  $("todayList").innerHTML = parts.length
+    ? `<ol class="rail">${parts.join("")}</ol>`
+    : `<p class="empty">Nothing on today. Add something below by describing it.</p>`;
+}
+
+function grouped(items, keyOf, rowOf){
+  const groups = new Map();
+  for (const it of items) { const k = keyOf(it); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
+  let html = "";
+  for (const [label, rows] of groups) html += `<h3 class="day">${esc(label)}</h3><ol class="rail">${rows.map(rowOf).join("")}</ol>`;
+  return html;
+}
+
+function renderUpcomingEvents(){
+  const t1 = addDays(startOfDay(new Date()), 1);
+  const up = state.events.filter((e) => e.start >= t1).sort((a, b) => a.start - b.start);
+  const shown = up.slice(0, CONFIG.UPCOMING_LIMIT);
+  if (!shown.length) { $("eventsList").innerHTML = `<p class="empty">Nothing in the next ${CONFIG.UPCOMING_DAYS} days.</p>`; return; }
+  let html = grouped(shown, (e) => fmtDay(e.start), (e) => eventRow(e));
+  if (up.length > shown.length) html += `<a class="more" href="https://calendar.google.com" target="_blank" rel="noopener">${up.length - shown.length} more in Google Calendar</a>`;
+  $("eventsList").innerHTML = html;
+}
+
+function renderUpcomingTasks(){
+  const t1 = addDays(startOfDay(new Date()), 1);
+  const dated = state.tasks.filter((t) => t.due && t.due >= t1).sort((a, b) => (a.at || a.due) - (b.at || b.due));
+  const undated = state.tasks.filter((t) => !t.due);
+  const all = [...dated, ...undated];
+  const shown = all.slice(0, CONFIG.UPCOMING_LIMIT);
+  if (!shown.length) { $("tasksList").innerHTML = `<p class="empty">No upcoming tasks.</p>`; return; }
+  let html = grouped(shown,
+    (t) => t.due ? fmtDay(t.due) : "No date",
+    (t) => taskRow(t, t.at ? fmtTime(t.at) : "Any time", t.at ? "due" : ""));
+  if (all.length > shown.length) html += `<a class="more" href="https://tasks.google.com" target="_blank" rel="noopener">${all.length - shown.length} more in Google Tasks</a>`;
+  $("tasksList").innerHTML = html;
+}
+
+function render(){
+  const now = new Date();
+  $("weekday").textContent = now.toLocaleDateString(undefined, { weekday: "long" });
+  $("dateline").textContent = now.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+  renderToday(); renderUpcomingEvents(); renderUpcomingTasks();
+}
+
+function updateChrome(){
+  const connected = !state.demo;
+  const live = tokenValid();
+  $("refreshBtn").hidden = !live;
+  $("connectBtn").hidden = live;
+  $("connectBtn").textContent = connected ? "Reconnect" : "Connect Google Calendar";
+  $("signOutBtn").hidden = !connected;
+
+  const n = $("notice");
+  if (state.demo) {
+    n.hidden = false;
+    $("noticeText").textContent = clientId()
+      ? "This is sample data. Connect Google Calendar to see your own schedule."
+      : "This is sample data. Add your Google client ID in Settings, then connect to see your own schedule.";
+    $("noticeBtn").textContent = clientId() ? "Connect Google Calendar" : "Open settings";
+  } else if (!live) {
+    n.hidden = false;
+    $("noticeText").textContent = "Your Google session ended, so this may be out of date. Reconnect to sync again.";
+    $("noticeBtn").textContent = "Reconnect";
+  } else {
+    n.hidden = true;
+  }
+}
+
+/* ---------- Completing tasks ---------- */
+async function completeTask(row){
+  const id = row.dataset.task, listId = row.dataset.list;
+  row.classList.add("done");
+  row.querySelector("[data-complete]").disabled = true;
+  try {
+    if (!state.demo) await gfetch(`${TASKS}/lists/${enc(listId)}/tasks/${enc(id)}`, { method: "PATCH", body: JSON.stringify({ status: "completed" }) });
+    state.tasks = state.tasks.filter((t) => !(t.id === id && t.listId === listId));
+    if (!state.demo) saveCache();
+    setTimeout(render, 350);
+    toast("Task completed");
+  } catch (err) {
+    row.classList.remove("done");
+    row.querySelector("[data-complete]").disabled = false;
+    toast(err instanceof AuthError ? "Reconnect Google to complete tasks." : "Couldn't complete task: " + err.message, true);
+  }
+}
+
+/* ---------- AI: plain language -> proposed events and tasks ---------- */
+function systemPrompt(){
+  const now = new Date();
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const days = [];
+  for (let i = 0; i < 14; i++) { const d = addDays(startOfDay(now), i); days.push(`${d.toLocaleDateString("en-US", { weekday: "long" })} ${ymd(d)}`); }
+  return `You turn a person's plain-language request into Google Calendar events and Google Tasks.
+
+Now: ${now.toLocaleDateString("en-US", { weekday: "long" })} ${ymd(now)} ${pad(now.getHours())}:${pad(now.getMinutes())} (${tz}).
+Upcoming dates: ${days.join(", ")}.
+
+Respond with ONLY a JSON object, no markdown fences, in exactly this shape:
+{"reply": string, "items": [{"kind": "event" or "task", "title": string, "date": "YYYY-MM-DD" or null, "startTime": "HH:MM" 24-hour or null, "endTime": "HH:MM" 24-hour or null, "allDay": boolean, "location": string, "notes": string}]}
+
+Rules:
+- "event" is something that happens at a time or on a day: classes, meetings, appointments, shifts, plans with people. "task" is a to-do or deadline.
+- Event with a start but no stated end: endTime null. Event with no time at all: allDay true.
+- For a task, "date" is the due date and "startTime" is an optional due time. A task with no date gets date null.
+- Resolve relative dates ("Thursday", "tomorrow", "next Friday") with the dates listed above. A bare weekday means the next one coming.
+- Short, clear titles. Extra detail goes in notes. Use "" when there's no location or notes. Never invent details.
+- If the request is too unclear to act on, return an empty items array and ask one short question in "reply".
+- "reply" is one or two plain sentences saying what you prepared. The person reviews items before anything is added.
+- If the person asks to change something you proposed before, return the complete corrected list.`;
+}
+
+function parseLooseJSON(raw){
+  const s = raw.replace(/```(?:json)?/gi, "").trim();
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a < 0 || b < a) throw new Error("The AI's answer wasn't readable. Try rephrasing.");
+  return JSON.parse(s.slice(a, b + 1));
+}
+
+function normHHMM(v){
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || "").trim());
+  if (!m || +m[1] > 23 || +m[2] > 59) return null;
+  return `${pad(+m[1])}:${m[2]}`;
+}
+
+function cleanItems(arr){
+  if (!Array.isArray(arr)) return [];
+  return arr.map((x) => ({
+    kind: x.kind === "task" ? "task" : "event",
+    title: String(x.title || "").trim().slice(0, 200),
+    date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : null,
+    startTime: normHHMM(x.startTime),
+    endTime: normHHMM(x.endTime),
+    allDay: !!x.allDay,
+    location: String(x.location || "").trim(),
+    notes: String(x.notes || "").trim(),
+  })).filter((x) => x.title && (x.kind === "task" || x.date));
+}
+
+function eventTimes(it){
+  const start = parseYmd(it.date); const [sh, sm] = it.startTime.split(":").map(Number); start.setHours(sh, sm, 0, 0);
+  let end;
+  if (it.endTime) { end = parseYmd(it.date); const [eh, em] = it.endTime.split(":").map(Number); end.setHours(eh, em, 0, 0); if (end <= start) end = addDays(end, 1); }
+  else end = new Date(start.getTime() + 60 * 60000);
+  return { start, end };
+}
+
+function describe(it){
+  if (it.kind === "event") {
+    const d = fmtDay(parseYmd(it.date));
+    if (it.allDay || !it.startTime) return `${d}, all day`;
+    const { start, end } = eventTimes(it);
+    return `${d}, ${fmtTime(start)} until ${fmtTime(end)}${it.location ? `, ${it.location}` : ""}`;
+  }
+  if (!it.date) return "no due date";
+  return `due ${dayInSentence(parseYmd(it.date))}${it.startTime ? ` at ${fmtHHMM(it.startTime)}` : ""}`;
+}
+
+async function callGemini(){
+  const model = (settings.model || CONFIG.DEFAULT_MODEL).trim();
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${enc(model)}:generateContent`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": settings.geminiKey },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt() }] },
+      contents: state.history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+      generationConfig: { responseMimeType: "application/json" },
+    }),
+  });
+  if (!r.ok) {
+    let msg = r.statusText;
+    try { const j = await r.json(); msg = j.error?.message || msg; } catch {}
+    if (r.status === 429) throw new Error("Gemini's free-tier limit was reached. Wait a minute and send again.");
+    if (r.status === 404) throw new Error(`Gemini couldn't find the model "${model}". Check the model name in Settings.`);
+    if (r.status === 400 && /api key/i.test(msg)) throw new Error("Gemini rejected the API key. Check it in Settings.");
+    throw new Error("Gemini error: " + msg);
+  }
+  const data = await r.json();
+  const parts = data.candidates?.[0]?.content?.parts || [];
+  const raw = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("");
+  if (!raw) throw new Error("Gemini sent back an empty answer. Try rephrasing.");
+  return { raw, parsed: parseLooseJSON(raw) };
+}
+
+async function sendAI(){
+  const input = $("aiInput");
+  const text = input.value.trim();
+  if (!text || state.aiBusy) return;
+  if (!settings.geminiKey) { openSettings("Add a Gemini API key to use AI task adding."); return; }
+  input.value = "";
+  state.log.push({ role: "user", text });
+  state.history.push({ role: "user", text });
+  state.aiBusy = true; $("aiSend").disabled = true; renderLog();
+  try {
+    const { raw, parsed } = await callGemini();
+    state.history.push({ role: "model", text: raw });
+    const items = cleanItems(parsed.items);
+    if (items.length) for (const m of state.log) if (m.prop?.status === "pending") m.prop.status = "replaced";
+    state.log.push({
+      role: "ai",
+      text: String(parsed.reply || (items.length ? "Here's what I put together." : "I didn't find anything to add.")),
+      prop: items.length ? { items, status: "pending" } : null,
+    });
+  } catch (err) {
+    state.history.pop();
+    state.log.push({ role: "error", text: err.message });
+  } finally {
+    state.history = state.history.slice(-10);
+    state.aiBusy = false; $("aiSend").disabled = false; renderLog();
+  }
+}
+
+function propHtml(p, i){
+  if (p.status === "replaced") return `<p class="prop-status">Replaced by the newer version below.</p>`;
+  if (p.status === "discarded") return `<p class="prop-status">Discarded.</p>`;
+  const editable = p.status === "pending";
+  const rows = p.items.map((it, j) => `<li class="prop ${it.kind}"><span class="shape" aria-hidden="true"></span>
+      <div><div class="title">${esc(it.title)}</div><div class="meta">${it.kind === "event" ? "Event" : "Task"}, ${esc(describe(it))}</div>${it.notes ? `<div class="meta">${esc(it.notes)}</div>` : ""}</div>
+      ${editable ? `<button class="link" data-remove="${i}:${j}" aria-label="Remove ${esc(it.title)}">Remove</button>` : "<span></span>"}</li>`).join("");
+  let foot;
+  if (editable) {
+    const label = p.items.length === 1 ? "Add 1 item" : `Add ${p.items.length} items`;
+    foot = `<div class="prop-actions"><button class="btn primary" data-add="${i}">${label}</button><button class="btn" data-discard="${i}">Discard</button></div>`;
+  } else if (p.status === "adding") foot = `<p class="prop-status">Adding…</p>`;
+  else foot = `<p class="prop-status">${esc(p.result)}</p>`;
+  return `<ul class="props">${rows}</ul>${foot}`;
+}
+
+function renderLog(){
+  const el = $("aiLog");
+  if (!state.log.length && !state.aiBusy) {
+    el.innerHTML = `<p class="hint">Describe what you need to do in your own words. You'll review everything before it's added.</p>`;
+    return;
+  }
+  el.innerHTML = state.log.map((m, i) => {
+    if (m.role === "user") return `<div class="msg user">${esc(m.text)}</div>`;
+    if (m.role === "error") return `<div class="msg error">${esc(m.text)}</div>`;
+    return `<div class="msg ai"><p>${esc(m.text)}</p>${m.prop ? propHtml(m.prop, i) : ""}</div>`;
+  }).join("") + (state.aiBusy ? `<div class="msg thinking">Reading your request…</div>` : "");
+  el.scrollTop = el.scrollHeight;
+}
+
+async function createItem(it){
+  if (state.demo) {
+    if (it.kind === "event") {
+      const allDay = it.allDay || !it.startTime;
+      const { start, end } = allDay ? { start: parseYmd(it.date), end: addDays(parseYmd(it.date), 1) } : eventTimes(it);
+      state.events.push({ kind: "event", id: "n" + Math.random(), title: it.title, start, end, allDay, location: it.location, details: it.notes, link: "" });
+    } else {
+      const due = it.date ? parseYmd(it.date) : null;
+      const notes = it.startTime ? `Due at ${fmtHHMM(it.startTime)}${it.notes ? "\n" + it.notes : ""}` : it.notes;
+      state.tasks.push({ kind: "task", id: "n" + Math.random(), listId: "demo", listTitle: "My Tasks", title: it.title, due, at: taskTime(due, notes), notes });
+    }
+    return;
+  }
+  if (it.kind === "event") {
+    const body = { summary: it.title };
+    if (it.location) body.location = it.location;
+    if (it.notes) body.description = it.notes;
+    if (it.allDay || !it.startTime) {
+      body.start = { date: it.date };
+      body.end = { date: ymd(addDays(parseYmd(it.date), 1)) };
+    } else {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const { start, end } = eventTimes(it);
+      body.start = { dateTime: localISO(start), timeZone: tz };
+      body.end = { dateTime: localISO(end), timeZone: tz };
+    }
+    return gfetch(`${CAL}/calendars/primary/events`, { method: "POST", body: JSON.stringify(body) });
+  }
+  const listId = settings.taskListId || "@default";
+  const notes = it.startTime ? `Due at ${fmtHHMM(it.startTime)}${it.notes ? "\n" + it.notes : ""}` : it.notes;
+  const body = { title: it.title };
+  if (notes) body.notes = notes;
+  if (it.date) body.due = `${it.date}T00:00:00.000Z`;
+  return gfetch(`${TASKS}/lists/${enc(listId)}/tasks`, { method: "POST", body: JSON.stringify(body) });
+}
+
+async function addProposal(i){
+  const entry = state.log[i]; const p = entry?.prop;
+  if (!p || p.status !== "pending") return;
+  if (!state.demo && !tokenValid()) { toast("Reconnect Google first, then tap Add again.", true); updateChrome(); return; }
+  p.status = "adding"; renderLog();
+  const failed = [];
+  let added = 0;
+  for (const it of p.items) {
+    try { await createItem(it); added++; }
+    catch (err) { failed.push(`${it.title} (${err instanceof AuthError ? "session ended" : err.message})`); }
+  }
+  p.status = "done";
+  p.result = failed.length
+    ? `Added ${added} of ${p.items.length}. Not added: ${failed.join("; ")}.`
+    : `Added ${added} item${added === 1 ? "" : "s"}${state.demo ? " to the sample schedule" : ""}.`;
+  renderLog();
+  if (state.demo) render(); else refresh();
+  toast(failed.length ? "Some items weren't added" : (added === 1 ? "Item added" : `${added} items added`), !!failed.length);
+}
+
+/* ---------- Settings dialog ---------- */
+function openSettings(message){
+  $("settingsMsg").textContent = message || "Saved on this device only.";
+  $("setClient").value = CONFIG.CLIENT_ID || settings.clientId;
+  $("setClient").disabled = !!CONFIG.CLIENT_ID;
+  $("clientHelp").textContent = CONFIG.CLIENT_ID
+    ? "Set in the file's CONFIG, so it's the same on every device."
+    : "From Google Cloud Console, Credentials. You can also paste it into CONFIG at the top of the script so every device has it.";
+  $("setKey").value = settings.geminiKey;
+  $("setModel").value = settings.model || CONFIG.DEFAULT_MODEL;
+  const sel = $("setList");
+  const opts = [`<option value="">Default list</option>`]
+    .concat(state.demo ? [] : state.lists.map((l) => `<option value="${esc(l.id)}">${esc(l.title)}</option>`));
+  sel.innerHTML = opts.join("");
+  sel.value = settings.taskListId || "";
+  updateChrome();
+  $("settings").showModal();
+}
+
+function saveSettingsFromDialog(){
+  const newClient = $("setClient").value.trim();
+  if (!CONFIG.CLIENT_ID && newClient !== settings.clientId) { settings.clientId = newClient; tokenClient = null; initTokenClient(); }
+  settings.geminiKey = $("setKey").value.trim();
+  settings.model = $("setModel").value.trim() || CONFIG.DEFAULT_MODEL;
+  settings.taskListId = $("setList").value;
+  saveSettings();
+  $("settings").close();
+  updateChrome();
+  toast("Settings saved");
+}
+
+/* ---------- Small UI helpers ---------- */
+function setStatus(text, isError = false){
+  const el = $("status"); el.textContent = text; el.classList.toggle("error", isError);
+}
+let toastTimer;
+function toast(text, isError = false){
+  const el = $("toast"); el.textContent = text; el.classList.toggle("error", isError); el.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), 2800);
+}
+
+/* ---------- Wiring ---------- */
+function bind(){
+  $("connectBtn").addEventListener("click", connect);
+  $("refreshBtn").addEventListener("click", refresh);
+  $("settingsBtn").addEventListener("click", () => openSettings());
+  $("noticeBtn").addEventListener("click", () => (state.demo && !clientId() ? openSettings("Add your Google OAuth client ID to connect.") : connect()));
+  $("saveSet").addEventListener("click", saveSettingsFromDialog);
+  $("cancelSet").addEventListener("click", () => $("settings").close());
+  $("signOutBtn").addEventListener("click", () => { $("settings").close(); signOut(); });
+  $("aiSend").addEventListener("click", sendAI);
+  $("aiInput").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendAI(); }
+  });
+
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-complete]");
+    if (c) { completeTask(c.closest(".row")); return; }
+    const add = e.target.closest("[data-add]");
+    if (add) { addProposal(+add.dataset.add); return; }
+    const dis = e.target.closest("[data-discard]");
+    if (dis) { const p = state.log[+dis.dataset.discard]?.prop; if (p) { p.status = "discarded"; renderLog(); } return; }
+    const rm = e.target.closest("[data-remove]");
+    if (rm) {
+      const [i, j] = rm.dataset.remove.split(":").map(Number);
+      const p = state.log[i]?.prop;
+      if (p) { p.items.splice(j, 1); if (!p.items.length) p.status = "discarded"; renderLog(); }
+    }
+  });
+
+  // Auto-update: poll while visible, and sync right away when you come back to the tab/app.
+  setInterval(() => { if (document.visibilityState === "visible") refresh(); }, CONFIG.REFRESH_MINUTES * 60000);
+  setInterval(render, 60000); // keeps the "now" line moving
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState !== "visible") return;
+    render(); updateChrome(); refresh();
+  });
+}
+
+function init(){
+  const saved = getJSON("gc.token", null);
+  if (saved && saved.exp > Date.now() + 30000) { state.token = saved.token; state.tokenExp = saved.exp; }
+  const wasConnected = !!store.get("gc.connected");
+  if (wasConnected) { state.demo = false; loadCache(); }
+  else loadDemo();
+
+  bind(); render(); renderLog(); updateChrome();
+  if (state.lastSync && !state.demo) setStatus("Last synced " + dayInSentence(state.lastSync) + " at " + fmtTime(state.lastSync));
+
+  const s = document.createElement("script");
+  s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+  s.onload = initTokenClient;
+  s.onerror = () => { if (!state.demo) setStatus("Couldn't load Google sign-in. Check your connection.", true); };
+  document.head.appendChild(s);
+
+  if (tokenValid()) refresh();
+}
+
+init();
+})();
+</script>
+</body>
+</html>
