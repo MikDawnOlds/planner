@@ -288,6 +288,9 @@ body.free-widths .stepper{display:none !important}
 
 /* Next up */
 .nx + .nx{border-top:1px solid var(--rule);margin-top:12px;padding-top:12px}
+.w-next.fixed .w-body{container-type:size}
+@container (max-height: 300px){ .w-next .nx + .nx{margin-top:7px;padding-top:7px} .w-next .nx-count{font-size:1.5rem} .w-next .nx-title{font-size:1rem} .w-next .nx .meta{font-size:.82rem} }
+@container (max-height: 200px){ .w-next .nx + .nx{margin-top:4px;padding-top:4px} .w-next .nx-count{font-size:1.2rem;line-height:1.1} .w-next .nx-title{margin-top:0} .w-next .nx .rail .row{padding:2px 0} }
 .nx-count{font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800;letter-spacing:-0.02em;line-height:1.1}
 .nx-title{font-weight:600;font-size:1.1rem;margin-top:2px;overflow-wrap:anywhere}
 .nx-title a{color:inherit;text-decoration:none}
@@ -309,8 +312,10 @@ body.free-widths .stepper{display:none !important}
 .wk[data-edit-ev]:hover .wk-text,.wk[data-edit-task]:hover .wk-text{text-decoration:underline}
 
 /* AI panel */
-.ai-log{display:flex;flex-direction:column;gap:12px;max-height:380px;overflow-y:auto;padding:2px 2px 14px}
-.widget.fixed .ai-log{max-height:none;flex:1;min-height:0}
+.ai-log{display:flex;flex-direction:column;gap:12px;height:280px;overflow-y:auto;padding:2px 2px 14px}
+.ai-log > .hint{margin:auto 0}
+@media (max-width:699px){ .ai-log{height:240px} }
+.widget.fixed .ai-log{height:auto;flex:1;min-height:0}
 .hint{color:var(--muted);margin:0 0 4px;max-width:56ch}
 .msg{max-width:100%}
 .msg p{margin:0 0 6px}
@@ -323,6 +328,13 @@ body.free-widths .stepper{display:none !important}
 .shape{width:12px;height:12px;margin-top:6px;border:2px solid var(--c, var(--event));border-radius:50%}
 .task > .shape,.prop.task .shape,.wk.task .shape{border-color:var(--tc, var(--task));border-radius:3px}
 .prop-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.edit-card{border:1px solid var(--rule);border-left:4px solid var(--event);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--paper)}
+.edit-card.del{border-left-color:var(--danger)}
+.edit-card .title{margin:2px 0 4px}
+.edit-lines{list-style:none;margin:0 0 8px;padding:0;font-size:.9rem}
+.edit-lines li{margin:2px 0}
+.edit-lines .ek{color:var(--muted);font-weight:600}
+.edit-lines s{color:var(--muted)}
 .prop-time{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
 .prop-time .to{color:var(--muted);font-size:.85rem}
 .prop-time input[type=date],.prop-time input[type=time]{min-width:0}
@@ -614,6 +626,7 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
 .seg-btn{border:0;background:none;padding:.45em .95em;font-weight:600;font-size:.88rem;cursor:pointer;min-height:36px}
 .seg-btn[aria-pressed="true"]{background:var(--event);color:var(--on-accent, #fff)}
 .cal-filters{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 8px}
+#calStatus{min-height:1.45em;margin:0 0 6px}
 .fchip{display:inline-flex;align-items:center;gap:7px;padding:.3em .8em;border:1px solid var(--rule);border-radius:999px;background:var(--surface);font-weight:600;font-size:.85rem;cursor:pointer;opacity:.55}
 .fchip.on{opacity:1;border-color:color-mix(in srgb, var(--ink) 25%, var(--rule))}
 .swatch.sq{border-radius:3px;background:var(--task)}
@@ -662,6 +675,14 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
 .wblock.task{--c:var(--tc, var(--task));background:var(--surface);box-shadow:inset 0 0 0 1px var(--c)}
 .wnow{position:absolute;left:0;right:0;height:2px;background:var(--now);z-index:2}
 .wnow::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--now)}
+@media (min-width:1000px){
+  .cal-layout{height:var(--cal-h, calc(100dvh - 220px));min-height:480px;align-items:stretch;grid-template-rows:minmax(0, 1fr)}
+  .cal-main{display:flex;flex-direction:column;min-height:0}
+  .cal-main .month{flex:1;min-height:0;grid-template-rows:auto repeat(var(--weeks), minmax(0, 1fr))}
+  .cal-main .week{display:flex;flex-direction:column;flex:1;min-height:0}
+  .cal-main .wscroll{flex:1;max-height:none}
+  .cal-day{position:static;max-height:none;height:100%;overflow-y:auto}
+}
 @media (max-width:999px){ .cal-layout{grid-template-columns:1fr} .cal-day{position:static;max-height:none} }
 @media (max-width:640px){
   .month{grid-template-rows:auto repeat(var(--weeks), minmax(58px, 1fr));gap:2px}
@@ -899,6 +920,8 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
     <details><summary>Adding and editing events and tasks</summary>
       <p>Tap any event or task name to edit it: title, times, location, description, calendar, or for tasks the due date and time, importance, list, and notes. The trash button on a row deletes it.</p>
       <p>Widgets that show events or tasks have an <b>+ Add</b> button. In <b>Add with AI</b>, describe things in your own words; before you tap Add, you can change each suggestion's date, times, calendar, list, and importance right in the suggestion.</p>
+      <p>The AI (and the Assistant) can also change or delete things you already have: "move my dentist to 2pm," "make the essay high importance," or "cancel Friday's study group." Each change shows as a card with the before and after, and nothing changes until you tap <b>Apply change</b> or <b>Delete</b>.</p>
+      <p>Give a task a start time and an <b>Until</b> time to block that time: the app adds a matching event to your calendar, and Today's schedule shows the task spanning that time. Deleting the task removes the block too.</p>
       <p>Importance comes from <b>!Importance_low</b>, <b>!Importance_medium</b>, or <b>!Importance_high</b> in a task's notes (green, yellow, red). Setting importance here writes that for you.</p>
       <p>Google doesn't let other apps read the time you set on a task in Google's own apps. Set the time here instead (it's saved in the task's notes), or put it in the title, like "Call mom at 3pm," and the task lands on your timeline.</p>
     </details>
@@ -1180,7 +1203,29 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /* Google Tasks' API stores a due DATE only. Tasks added here keep their time as a
    first line in the notes ("Due at 3:00 PM"), which this app reads back. */
-const DUE_AT = /^due at (\d{1,2}):(\d{2})\s*([ap])?\.?m?\.?/i;
+const DUE_AT = /^due at (\d{1,2}):(\d{2})\s*([ap])?\.?m?\.?(?:\s+(?:until|to)\s+(\d{1,2}):(\d{2})\s*([ap])?\.?m?\.?)?/i;
+/* A task with both a start and an end time also gets a matching calendar event, so the time is blocked on your calendar.
+   The task remembers it with a hidden "!Event_link:" tag in its notes; the app shows the task (spanning the time) instead of both. */
+const LINK_RE = /!event_link:(\S+)/i;
+function taskLink(notes){ const m = (notes || "").match(LINK_RE); if (!m) return null; const i = m[1].indexOf("|"); return i > 0 ? { calId: m[1].slice(0, i), id: m[1].slice(i + 1) } : null; }
+const clockOn = (due, h, min, ap) => {
+  h = +h; min = +(min || 0); ap = (ap || "").toLowerCase();
+  if (ap === "p" && h < 12) h += 12; if (ap === "a" && h === 12) h = 0;
+  if (h > 23 || min > 59) return null;
+  const d = new Date(due); d.setHours(h, min, 0, 0); return d;
+};
+function taskUntil(due, notes){
+  if (!due) return null;
+  const m = (notes || "").trim().match(DUE_AT); if (!m || !m[4]) return null;
+  const at = clockOn(due, m[1], m[2], m[3]), until = clockOn(due, m[4], m[5], m[6] || m[3]);
+  if (!at || !until) return null;
+  return until <= at ? addDays(until, 1) : until;
+}
+let linkSetCache = null;
+function linkedEvents(){
+  if (!linkSetCache) linkSetCache = new Set(state.tasks.map((t) => t.link && `${t.link.calId}|${t.link.id}`).filter(Boolean));
+  return linkSetCache;
+}
 /* Google doesn't let apps read the time you set on a task in its own apps, so the time comes from either the
    "Due at 3:00 PM" line this app writes, or a time written into the task's title ("Call mom at 3pm"). */
 const TITLE_TIME = /(?:^|[\s(@])(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?(?=$|[\s),.!?;-])/i;
@@ -1206,10 +1251,10 @@ function parseImportance(notes){
   const v = m[1].toLowerCase();
   return v === "high" ? 3 : v === "low" ? 1 : 2;
 }
-const notesWithoutTime = (n) => (n || "").trim().replace(/^due at[^\n]*\n?/i, "")
+const notesWithoutTime = (n) => (n || "").trim().replace(/^due at[^\n]*\n?/i, "").replace(/!event_link:\S+/gi, "")
   .replace(/!importance_(low|medium|med|high)\b/gi, "").replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim();
-const buildNotes = (time, notes, importance) =>
-  [time ? `Due at ${fmtHHMM(time)}` : "", notes || "", IMP[importance]?.tag || ""].filter(Boolean).join("\n");
+const buildNotes = (time, notes, importance, until = "", link = "") =>
+  [time ? `Due at ${fmtHHMM(time)}${until ? ` until ${fmtHHMM(until)}` : ""}` : "", notes || "", IMP[importance]?.tag || "", link ? `!Event_link:${link}` : ""].filter(Boolean).join("\n");
 
 /* ---------- Normalizing Google data ---------- */
 function normEvent(e, cal){
@@ -1226,7 +1271,7 @@ function normTask(t, list){
   const due = t.due ? parseYmd(t.due) : null;
   return {
     kind: "task", id: t.id, listId: list.id, listTitle: list.title,
-    title: t.title || "(No title)", due, at: taskTime(due, t.notes, t.title), notes: t.notes || "", importance: parseImportance(t.notes),
+    title: t.title || "(No title)", due, at: taskTime(due, t.notes, t.title), until: taskUntil(due, t.notes), link: taskLink(t.notes), notes: t.notes || "", importance: parseImportance(t.notes),
   };
 }
 
@@ -1238,7 +1283,7 @@ function loadCache(){
   const c = getJSON("gc.cache", null);
   if (!c) return false;
   state.events = (c.events || []).map((e) => ({ ...e, start: new Date(e.start), end: new Date(e.end) }));
-  state.tasks = (c.tasks || []).map((t) => { const due = t.due ? new Date(t.due) : null; return { ...t, due, at: taskTime(due, t.notes, t.title), importance: parseImportance(t.notes) }; });
+  state.tasks = (c.tasks || []).map((t) => { const due = t.due ? new Date(t.due) : null; return { ...t, due, at: taskTime(due, t.notes, t.title), until: taskUntil(due, t.notes), link: taskLink(t.notes), importance: parseImportance(t.notes) }; });
   state.lists = c.lists || [];
   state.calendars = c.calendars || [];
   state.lastSync = c.lastSync ? new Date(c.lastSync) : null;
@@ -1294,6 +1339,7 @@ function textOk(item, f){
 }
 const defaultCalIds = () => state.calendars.filter((c) => c.selected).map((c) => c.id);
 function calOk(e, f){
+  if (linkedEvents().has(`${e.calId}|${e.id}`)) return false;
   if (!state.calendars.length || !e.calId) return true;
   return (f.calendars || defaultCalIds()).includes(e.calId);
 }
@@ -1338,10 +1384,12 @@ function taskRow(t, when, sub = "", overdue = false, opts = {}){
   const pill = imp && opts.pill !== false ? `<span class="pill">${IMP[imp].name}</span>` : "";
   const meta = (notes ? `<div class="meta clamp">${esc(notes)}</div>` : "") +
     (state.lists.length > 1 && t.listTitle ? `<div class="meta">${esc(t.listTitle)}</div>` : "");
-  return `<li class="row task imp-${imp}${overdue ? " overdue" : ""}" data-task="${esc(t.id)}" data-list="${esc(t.listId)}">
+  const live = opts.now && t.at && t.until && t.at <= opts.now && opts.now < t.until;
+  const nowBadge = live ? `<span class="badge">Now</span>` : "";
+  return `<li class="row task imp-${imp}${overdue ? " overdue" : ""}${live ? " current" : ""}" data-task="${esc(t.id)}" data-list="${esc(t.listId)}">
     <div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
     <div class="mark"><button class="check" data-complete aria-label="Mark ${esc(t.title)} complete${imp ? `, ${IMP[imp].name.toLowerCase()} importance` : ""}"></button></div>
-    <div class="body"><div class="title"><button class="row-open" data-edit-task="${esc(t.listId)}|${esc(t.id)}">${esc(t.title)}</button>${pill}</div>${meta}</div>
+    <div class="body"><div class="title"><button class="row-open" data-edit-task="${esc(t.listId)}|${esc(t.id)}">${esc(t.title)}</button>${pill}${nowBadge}</div>${meta}</div>
     <button class="row-del" data-del-task="${esc(t.listId)}|${esc(t.id)}" aria-label="Delete ${esc(t.title)}">${TRASH}</button></li>`;
 }
 const nowRow = (now) => `<li class="now"><div class="when"><span class="hl">${fmtTime(now)}</span></div><div class="now-line" aria-hidden="true"></div></li>`;
@@ -1370,7 +1418,7 @@ function renderToday(f){
     if (!t.due || t.due >= t1 || !listOk(t, f) || !impOk(t, f) || !textOk(t, f)) continue;
     if (t.due < t0) { if (!f.overdue) continue; nT++; anytime.push(taskRow(t, "Overdue", fmtShort(t.due), true)); continue; }
     nT++;
-    if (t.at) timed.push({ at: t.at, html: taskRow(t, fmtTime(t.at), "due") });
+    if (t.at) timed.push({ at: t.at, html: taskRow(t, fmtTime(t.at), t.until ? "to " + fmtTime(t.until) : "due", false, { now }) });
     else anytime.push(taskRow(t, "Today", "due"));
   }
   timed.sort((a, b) => a.at - b.at);
@@ -1413,7 +1461,7 @@ function renderTasks(f){
   if (!shown.length) return { html: `<p class="empty">No tasks match.</p>` };
   let html = grouped(shown,
     (t) => !t.due ? "No date" : t.due < t0 ? "Overdue" : fmtDay(t.due),
-    (t) => t.due && t.due < t0 ? taskRow(t, fmtShort(t.due), "", true) : taskRow(t, t.at ? fmtTime(t.at) : "Any time", t.at ? "due" : ""));
+    (t) => t.due && t.due < t0 ? taskRow(t, fmtShort(t.due), "", true) : taskRow(t, t.at ? fmtTime(t.at) : "Any time", t.at ? (t.until ? "to " + fmtTime(t.until) : "due") : ""));
   if (all.length > shown.length) html += `<a class="more" href="https://tasks.google.com" target="_blank" rel="noopener">${all.length - shown.length} more in Google Tasks</a>`;
   return { html, count: plural(all.length, "task") };
 }
@@ -1718,6 +1766,7 @@ function renderData(){
 }
 
 function render(){
+  linkSetCache = null;
   const now = new Date();
   $("weekday").textContent = now.toLocaleDateString(undefined, { weekday: "long" });
   $("dateline").innerHTML = `<span class="dl-long">${esc(now.toLocaleDateString(undefined, { month: "long", day: "numeric" }))}</span><span class="dl-short">${esc(now.toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</span>`;
@@ -1808,12 +1857,13 @@ let drag = null;
 const nextSkipping = (node) => { let n = node?.nextElementSibling; while (n && n === drag?.el) n = n.nextElementSibling; return n; };
 function startDrag(e, el){
   e.preventDefault();
+  if (drag) return;   // a second finger or click while dragging shouldn't start another drag
   const r = el.getBoundingClientRect();
   const ph = document.createElement("div");
   ph.className = "drop-slot"; ph.style.height = r.height + "px";
   if (layout.free) { ph.style.gridColumn = el.style.gridColumn; ph.style.gridRowEnd = el.style.gridRowEnd; }
   el.parentNode.insertBefore(ph, el);
-  drag = { el, ph, css: el.style.cssText, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, lastKey: "" };
+  drag = { el, ph, css: el.style.cssText, pid: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, lastKey: "", mx: null, my: null };
   Object.assign(el.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px",
     height: Math.min(r.height, innerHeight * 0.5) + "px", zIndex: 45, margin: "0", gridRowEnd: "" });
   el.classList.add("dragging");
@@ -1822,14 +1872,25 @@ function startDrag(e, el){
   document.addEventListener("pointermove", onDragMove);
   document.addEventListener("pointerup", endDrag);
   document.addEventListener("pointercancel", endDrag);
+  window.addEventListener("blur", endDrag, { once: true });
   requestAnimationFrame(autoScroll);
 }
 function onDragMove(e){
+  if (e.pointerId !== drag.pid) return;
   drag.x = e.clientX; drag.y = e.clientY;
   drag.el.style.left = drag.x - drag.dx + "px"; drag.el.style.top = drag.y - drag.dy + "px";
   placeDragged();
 }
+/* The slot only moves when the pointer has travelled a bit since the last move, and not while it hovers near the
+   middle of a widget, where tiny movements would otherwise flip the slot back and forth. */
+function slotMoveAllowed(){
+  const px = drag.x, py = drag.y + window.scrollY;
+  if (drag.mx != null && Math.hypot(px - drag.mx, py - drag.my) < 20) return false;
+  return true;
+}
+function slotMoved(){ drag.mx = drag.x; drag.my = drag.y + window.scrollY; }
 function placeFree(){
+  if (!slotMoveAllowed()) return;
   const board = $("board");
   let best = null, bestR = null, bestD = Infinity;
   for (const it of board.querySelectorAll(":scope > .widget")) {
@@ -1842,31 +1903,37 @@ function placeFree(){
   }
   if (!best) return;
   const rx = (drag.x - (bestR.left + bestR.width / 2)) / bestR.width, ry = (drag.y - (bestR.top + bestR.height / 2)) / bestR.height;
+  if (Math.abs(rx) < 0.2 && Math.abs(ry) < 0.2) return;   // dead zone in the middle of the target
   const after = Math.abs(rx) > Math.abs(ry) ? rx > 0 : ry > 0;
   const key = best.dataset.wid + (after ? ">" : "<");
   if (key === drag.lastKey) return;   // only move the slot when the target or side changes
   drag.lastKey = key;
   const ref = after ? nextSkipping(best) : best;
-  if (nextSkipping(drag.ph) !== ref) board.insertBefore(drag.ph, ref);
+  if (nextSkipping(drag.ph) !== ref) { board.insertBefore(drag.ph, ref); slotMoved(); }
 }
 function placeDragged(){
   if (layout.free) return placeFree();
+  if (!slotMoveAllowed()) return;
   const stacked = collapsed();
+  // When columns stack (phones, narrow tablets), treat every widget as one list so moving between columns can't flip-flop.
+  const cols = [...document.querySelectorAll(".column")];
   let best = null, bestD = Infinity;
-  for (const c of document.querySelectorAll(".column")) {
+  if (!stacked) for (const c of cols) {
     const r = c.getBoundingClientRect();
-    const a = stacked ? drag.y : drag.x, lo = stacked ? r.top : r.left, hi = stacked ? r.bottom : r.right;
-    const d = a < lo ? lo - a : a > hi ? a - hi : 0;
+    const d = drag.x < r.left ? r.left - drag.x : drag.x > r.right ? drag.x - r.right : 0;
     if (d < bestD) { bestD = d; best = c; }
   }
-  if (!best) return;
-  let before = best.querySelector(":scope > .drop-empty");
-  for (const it of best.querySelectorAll(":scope > .widget")) {
-    if (it === drag.el) continue;
-    const r = it.getBoundingClientRect();
-    if (drag.y < r.top + r.height / 2) { before = it; break; }
+  const pool = (stacked ? cols : [best]).flatMap((c) => [...c.querySelectorAll(":scope > .widget")]).filter((w) => w !== drag.el);
+  let before = null;
+  for (const it of pool) {
+    const r = it.getBoundingClientRect(), mid = r.top + r.height / 2;
+    if (Math.abs(drag.y - mid) < r.height * 0.18) return;   // hovering near a widget's middle: keep the slot where it is
+    if (drag.y < mid) { before = it; break; }
   }
-  if (drag.ph.parentElement !== best || nextSkipping(drag.ph) !== before) best.insertBefore(drag.ph, before);
+  const col = before ? before.parentElement : stacked ? cols[cols.length - 1] : best;
+  if (!col) return;
+  const ref = before || col.querySelector(":scope > .drop-empty");
+  if (drag.ph.parentElement !== col || nextSkipping(drag.ph) !== ref) { col.insertBefore(drag.ph, ref); slotMoved(); }
 }
 function autoScroll(){
   if (!drag) return;
@@ -1875,8 +1942,8 @@ function autoScroll(){
   if (dy) { scrollBy(0, dy); placeDragged(); }
   requestAnimationFrame(autoScroll);
 }
-function endDrag(){
-  if (!drag) return;
+function endDrag(e){
+  if (!drag || (e && e.pointerId != null && e.type !== "blur" && e.pointerId !== drag.pid)) return;
   document.removeEventListener("pointermove", onDragMove);
   document.removeEventListener("pointerup", endDrag);
   document.removeEventListener("pointercancel", endDrag);
@@ -2250,7 +2317,13 @@ Calendars that events can go on: ${writableCals().map((c) => c.title).join(", ")
 Task lists: ${state.lists.map((l) => l.title).join(", ") || "the default list"}. Default: ${(state.lists.find((l) => l.id === defaultListId()) || {}).title || "the default list"}.
 
 Respond with ONLY a JSON object, no markdown fences, in exactly this shape:
-{"reply": string, "items": [{"kind": "event" or "task", "title": string, "date": "YYYY-MM-DD" or null, "startTime": "HH:MM" 24-hour or null, "endTime": "HH:MM" 24-hour or null, "allDay": boolean, "location": string, "notes": string, "calendar": string, "list": string, "importance": "high" or "medium" or "low" or ""}]}
+{"reply": string, "items": [{"kind": "event" or "task", "title": string, "date": "YYYY-MM-DD" or null, "startTime": "HH:MM" 24-hour or null, "endTime": "HH:MM" 24-hour or null, "allDay": boolean, "location": string, "notes": string, "calendar": string, "list": string, "importance": "high" or "medium" or "low" or ""}], ${EDIT_SCHEMA}}
+
+EXISTING EVENTS (refs you can edit or delete):
+${eventLines(addDays(startOfDay(now), -3), addDays(startOfDay(now), 31), 200)}
+
+EXISTING OPEN TASKS:
+${taskLines(150)}
 
 Rules:
 - "event" is something that happens at a time or on a day: classes, meetings, appointments, shifts, plans with people. "task" is a to-do or deadline.
@@ -2265,7 +2338,10 @@ Rules:
 - "importance" (tasks only): "high" for urgent, ASAP, important, or high priority; "medium" for medium priority; "low" for low priority, no rush, or whenever. Otherwise "". Never guess importance from the topic alone.
 - Leave "calendar" empty for tasks, and "list" and "importance" empty for events.
 - If the person asks to change something you proposed before, return the complete corrected list.
-- If you have to pick a time yourself, stay between ${fmtHHMM(asPrefs().start)} and ${fmtHHMM(asPrefs().end)}.`;
+- If you have to pick a time yourself, stay between ${fmtHHMM(asPrefs().start)} and ${fmtHHMM(asPrefs().end)}.
+- A task can have both "startTime" and "endTime" when the person gives a time range for working on it ("study 3 to 5"); that also blocks the time on their calendar.
+${EDIT_RULES}
+- Use empty arrays for anything you have nothing for.`;
 }
 function parseLooseJSON(raw){
   const s = raw.replace(/```(?:json)?/gi, "").trim();
@@ -2277,6 +2353,140 @@ function normHHMM(v){
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || "").trim());
   if (!m || +m[1] > 23 || +m[2] > 59) return null;
   return `${pad(+m[1])}:${m[2]}`;
+}
+/* Short references (E1, T3...) let the AI point at existing events and tasks. They stay the same for the whole visit. */
+const refReg = { byKey: new Map(), byRef: new Map(), n: { E: 0, T: 0 } };
+const evKey = (e) => `${e.calId || ""}|${e.id}`, tkKey = (t) => `${t.listId}|${t.id}`;
+function refFor(kind, key){
+  const k = kind + "/" + key;
+  let r = refReg.byKey.get(k);
+  if (!r) { const p = kind === "event" ? "E" : "T"; r = p + (++refReg.n[p]); refReg.byKey.set(k, r); refReg.byRef.set(r, { kind, key }); }
+  return r;
+}
+const ctxDay = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+function eventLines(from, to, max = 300){
+  const cal = (e) => state.calendars.length > 1 ? ` [${state.calendars.find((c) => c.id === e.calId)?.title || "Calendar"}]` : "";
+  return calEvents(from, to).filter((e) => calOk(e, {})).sort((a, b) => a.start - b.start).slice(0, max).map((e) => `- ${refFor("event", evKey(e))}: ` + (e.allDay
+    ? `${ctxDay(e.start)}${+addDays(e.start, 1) < +e.end ? " to " + ctxDay(addDays(e.end, -1)) : ""}, all day: ${e.title}${cal(e)}`
+    : `${ctxDay(e.start)}, ${fmtTime(e.start)} to ${fmtTime(e.end)}: ${e.title}${e.location ? " @ " + e.location : ""}${cal(e)}`)).join("\n") || "(none)";
+}
+function taskLines(max = 200){
+  const t0 = startOfDay(new Date()), imp = (t) => t.importance ? `[${IMP[t.importance].name.toLowerCase()}] ` : "";
+  return [...state.tasks].sort((a, b) => (a.due || Infinity) - (b.due || Infinity)).slice(0, max).map((t) => {
+    const due = t.due ? `due ${ctxDay(t.due)}${t.at ? " at " + fmtTime(t.at) + (t.until ? " until " + fmtTime(t.until) : "") : ""}${t.due < t0 ? " (overdue)" : ""}` : "no due date";
+    const notes = notesWithoutTime(t.notes).slice(0, 160).replace(/\n/g, " ");
+    return `- ${refFor("task", tkKey(t))}: ${imp(t)}${t.title}, ${due}${state.lists.length > 1 ? `, list ${t.listTitle}` : ""}${notes ? ` (notes: ${notes})` : ""}`;
+  }).join("\n") || "(none)";
+}
+const EDIT_SCHEMA = `"edits": [{"ref": "E1", "title": string, "date": "YYYY-MM-DD", "startTime": "HH:MM", "endTime": "HH:MM", "allDay": boolean, "location": string, "notes": string, "calendar": string, "list": string, "importance": "high" or "medium" or "low" or "none"}], "deletes": [{"ref": "T2"}]`;
+const EDIT_RULES = `- To change something that already exists (move, reschedule, rename, add details, change importance, give a task a time), put it in "edits" with its ref and only the fields that change. Don't make a new item for it.
+- Use "deletes" only when the person asks to delete, cancel, or remove something.
+- Only edit or delete items listed with a ref, and only when the person asks for it.`;
+function cleanEdits(edits, deletes){
+  const out = [];
+  for (const x of Array.isArray(edits) ? edits : []) {
+    const r = refReg.byRef.get(String(x?.ref || "").trim().toUpperCase()); if (!r) continue;
+    const obj = r.kind === "event" ? findEvent(r.key) : findTask(r.key); if (!obj) continue;
+    const c = {};
+    if (typeof x.title === "string" && x.title.trim()) c.title = x.title.trim().slice(0, 200);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(x.date || "")) c.date = x.date;
+    if (normHHMM(x.startTime)) c.startTime = normHHMM(x.startTime);
+    if (normHHMM(x.endTime)) c.endTime = normHHMM(x.endTime);
+    if (typeof x.allDay === "boolean" && r.kind === "event" && x.allDay !== obj.allDay) c.allDay = x.allDay;
+    if (typeof x.location === "string" && x.location.trim()) c.location = x.location.trim();
+    if (typeof x.notes === "string" && x.notes.trim()) c.notes = x.notes.trim();
+    if (x.calendar) { const m = matchName(writableCals(), x.calendar); if (m && m.id !== obj.calId) c.calId = m.id; }
+    if (x.list) { const m = matchName(state.lists, x.list); if (m && m.id !== obj.listId) c.listId = m.id; }
+    const imp = { high: 3, medium: 2, med: 2, low: 1, none: 0 }[String(x.importance || "").toLowerCase()];
+    if (imp != null && r.kind === "task" && imp !== (obj.importance || 0)) c.importance = imp;
+    if (Object.keys(c).length) out.push({ kind: r.kind, key: r.key, title: obj.title, changes: c, status: "pending" });
+  }
+  for (const x of Array.isArray(deletes) ? deletes : []) {
+    const r = refReg.byRef.get(String(x?.ref || "").trim().toUpperCase()); if (!r) continue;
+    const obj = r.kind === "event" ? findEvent(r.key) : findTask(r.key); if (!obj) continue;
+    out.push({ kind: r.kind, key: r.key, title: obj.title, del: true, status: "pending" });
+  }
+  return out.slice(0, 12);
+}
+function eventFromChanges(e, c){
+  const date = c.date || ymd(e.start), allDay = c.allDay ?? e.allDay;
+  let start, end;
+  if (allDay) {
+    const days = e.allDay ? Math.max(1, Math.round((startOfDay(e.end) - startOfDay(e.start)) / 86400000)) : 1;
+    start = parseYmd(date); end = addDays(start, days);
+  } else {
+    start = atDate(date, c.startTime || (e.allDay ? "09:00" : hhmm(e.start)));
+    if (c.endTime) { end = atDate(date, c.endTime); if (end <= start) end = addDays(end, 1); }
+    else end = new Date(+start + (e.allDay ? 3600000 : e.end - e.start));
+  }
+  return { title: c.title ?? e.title, allDay, start, end, location: c.location ?? e.location, details: c.notes ?? e.details, calId: c.calId || e.calId };
+}
+function editLines(ed){
+  if (ed.del) return [];
+  const c = ed.changes, out = [];
+  if (ed.kind === "event") {
+    const e = findEvent(ed.key); if (!e) return [];
+    const f = eventFromChanges(e, c), when = (a, s, en) => a ? `${fmtDay(s)}, all day` : `${fmtDay(s)}, ${fmtTime(s)} to ${fmtTime(en)}`;
+    if (c.title) out.push(["Title", e.title, f.title]);
+    if (c.date || c.startTime || c.endTime || c.allDay != null) out.push(["When", when(e.allDay, e.start, e.end), when(f.allDay, f.start, f.end)]);
+    if (c.location) out.push(["Location", e.location || "None", f.location]);
+    if (c.notes) out.push(["Description", e.details ? "Old description" : "None", "Updated"]);
+    if (c.calId) out.push(["Calendar", state.calendars.find((x) => x.id === e.calId)?.title || "", state.calendars.find((x) => x.id === c.calId)?.title || ""]);
+  } else {
+    const t = findTask(ed.key); if (!t) return [];
+    const due = (d, at, un) => d ? `${fmtDay(d)}${at ? ` at ${fmtTime(at)}${un ? ` until ${fmtTime(un)}` : ""}` : ""}` : "No date";
+    if (c.title) out.push(["Title", t.title, c.title]);
+    if (c.date || c.startTime || c.endTime) {
+      const d = c.date ? parseYmd(c.date) : t.due;
+      const at = c.startTime ? atDate(ymd(d || new Date()), c.startTime) : t.at, un = c.endTime ? atDate(ymd(d || new Date()), c.endTime) : t.until;
+      out.push(["Due", due(t.due, t.at, t.until), due(d, at, un)]);
+    }
+    if (c.importance != null) out.push(["Importance", IMP[t.importance]?.name || "None", IMP[c.importance]?.name || "None"]);
+    if (c.listId) out.push(["List", t.listTitle, state.lists.find((l) => l.id === c.listId)?.title || ""]);
+    if (c.notes) out.push(["Notes", notesWithoutTime(t.notes) ? "Old notes" : "None", "Updated"]);
+  }
+  return out;
+}
+function editsHtml(edits, i, ns = ""){
+  const A = (n) => `data-${ns}${n}`;
+  return edits.map((ed, j) => {
+    const obj = ed.kind === "event" ? findEvent(ed.key) : findTask(ed.key);
+    const ro = ed.kind === "event" && obj && !canEditCal(obj.calId);
+    const lines = editLines(ed).map(([k, a, b]) => `<li><span class="ek">${esc(k)}</span> <s>${esc(a)}</s> <span aria-hidden="true">→</span> <b>${esc(b)}</b></li>`).join("");
+    const foot = ed.status === "pending"
+      ? (!obj ? `<p class="prop-status">This ${ed.kind} isn't loaded anymore.</p>`
+         : ro ? `<p class="prop-status">You can only view this event's calendar, so it can't be changed here.</p>`
+         : `<div class="prop-actions"><button class="btn ${ed.del ? "danger-solid" : "primary"}" ${A("apply")}="${i}:${j}">${ed.del ? `Delete ${ed.kind}` : "Apply change"}</button><button class="btn" ${A("skip")}="${i}:${j}">${ed.del ? "Keep it" : "Skip"}</button></div>`)
+      : `<p class="prop-status">${esc(ed.result || (ed.status === "skipped" ? "Skipped." : "Done."))}</p>`;
+    return `<div class="edit-card${ed.del ? " del" : ""}"><div class="meta">${ed.del ? "Delete" : "Change"} ${ed.kind}</div><div class="title">${esc(ed.title)}</div>${lines ? `<ul class="edit-lines">${lines}</ul>` : ""}${foot}</div>`;
+  }).join("");
+}
+async function applyEdit(ed, rerender){
+  if (!ed || ed.status !== "pending") return;
+  if (!state.demo && !tokenValid()) { toast("Reconnect Google first, then try again.", true); return; }
+  ed.status = "working"; rerender();
+  try {
+    if (ed.del) {
+      const obj = ed.kind === "event" ? findEvent(ed.key) : findTask(ed.key); if (!obj) throw new Error("it isn't loaded anymore");
+      await removeItem(ed.kind, obj); ed.result = `Deleted "${ed.title}".`;
+    } else if (ed.kind === "event") {
+      const e = findEvent(ed.key); if (!e) throw new Error("it isn't loaded anymore");
+      await patchEventCore(e, eventFromChanges(e, ed.changes)); ed.result = "Changed.";
+    } else {
+      const t = findTask(ed.key); if (!t) throw new Error("it isn't loaded anymore");
+      const c = ed.changes, date = c.date ?? (t.due ? ymd(t.due) : "");
+      await saveTaskCore(t, { title: c.title ?? t.title, date, time: c.startTime ?? (t.at ? hhmm(t.at) : ""), until: c.endTime ?? (t.until ? hhmm(t.until) : ""),
+                              importance: c.importance ?? (t.importance || 0), userNotes: c.notes ?? notesWithoutTime(t.notes), listId: c.listId ?? t.listId });
+      ed.result = "Changed.";
+    }
+    ed.status = "done";
+  } catch (err) {
+    ed.status = "pending";
+    toast(err instanceof AuthError ? "Reconnect Google, then try again." : "Couldn't make that change: " + err.message, true);
+  }
+  rerender();
+  calState.cache = {}; calState.builtDay = null;
+  render(); if (!state.demo) refresh();
 }
 function matchName(items, name){
   const n = String(name || "").trim().toLowerCase();
@@ -2315,7 +2525,7 @@ function describe(it){
     return `${d}, ${fmtTime(start)} until ${fmtTime(end)}${it.location ? `, ${it.location}` : ""}`;
   }
   if (!it.date) return "no due date";
-  return `due ${dayInSentence(parseYmd(it.date))}${it.startTime ? ` at ${fmtHHMM(it.startTime)}` : ""}`;
+  return `due ${dayInSentence(parseYmd(it.date))}${it.startTime ? ` at ${fmtHHMM(it.startTime)}${it.endTime ? ` until ${fmtHHMM(it.endTime)}, with the time blocked on your calendar` : ""}` : ""}`;
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -2383,10 +2593,10 @@ async function sendAI(retryText, inputEl){
   try {
     const { raw, parsed } = await callGemini();
     state.history.push({ role: "model", text: raw });
-    const items = cleanItems(parsed.items);
+    const items = cleanItems(parsed.items), edits = cleanEdits(parsed.edits, parsed.deletes);
     if (items.length) for (const m of state.log) if (m.prop?.status === "pending") m.prop.status = "replaced";
-    state.log.push({ role: "ai", text: String(parsed.reply || (items.length ? "Here's what I put together." : "I didn't find anything to add.")),
-                     prop: items.length ? { items, status: "pending" } : null });
+    state.log.push({ role: "ai", text: String(parsed.reply || (items.length || edits.length ? "Here's what I put together." : "I didn't find anything to add.")),
+                     prop: items.length ? { items, status: "pending" } : null, edits });
   } catch (err) {
     state.history.pop();
     state.log.push({ role: "error", text: err.message, retry: text });
@@ -2403,7 +2613,7 @@ function setPropField(it, field, el){
   if (field === "date") { if (el.value || it.kind === "task") it.date = el.value || null; return; }
   if (field === "startTime" || field === "endTime") {
     const v = normHHMM(el.value);
-    if (field === "startTime" && it.kind === "event" && v && it.startTime && it.endTime) {   // moving the start keeps the same length
+    if (field === "startTime" && v && it.startTime && it.endTime) {   // moving the start keeps the same length
       const len = (atDate("2000-01-01", it.endTime) - atDate("2000-01-01", it.startTime)) / 60000;
       if (len > 0) { const e = new Date(atDate("2000-01-01", v).getTime() + len * 60000); it.endTime = hhmm(e); }
     }
@@ -2431,7 +2641,7 @@ function propHtml(p, i, ns = ""){
       ? `<div class="prop-time">${inp("date", "date", `Date for ${it.title}`, it.date)}
           ${it.allDay ? "" : `${inp("startTime", "time", `Start time for ${it.title}`, it.startTime || "")}<span class="to">to</span>${inp("endTime", "time", `End time for ${it.title}`, it.endTime || (it.startTime ? hhmm(eventTimes(it).end) : ""))}`}
           <label class="mini-check"><input type="checkbox" ${A("pset")}="${i}:${j}:allDay"${it.allDay ? " checked" : ""}>All day</label></div>`
-      : `<div class="prop-time">${inp("date", "date", `Due date for ${it.title}`, it.date)}${inp("startTime", "time", `Due time for ${it.title}`, it.startTime || "")}</div>`;
+      : `<div class="prop-time">${inp("date", "date", `Due date for ${it.title}`, it.date)}${inp("startTime", "time", `Time for ${it.title}`, it.startTime || "")}<span class="to">to</span>${inp("endTime", "time", `End time for ${it.title} (optional)`, it.endTime || "")}</div>`;
     const parts = it.kind === "event"
       ? (cals.length > 1 ? [select(i, j, "calId", `Calendar for ${it.title}`, cals.map((c) => [c.id, c.title]), it.calId)] : [])
       : [state.lists.length > 1 ? select(i, j, "listId", `Task list for ${it.title}`, state.lists.map((l) => [l.id, l.title]), it.listId) : "",
@@ -2454,7 +2664,7 @@ function renderLog(){
   else html = state.log.map((m, i) => {
     if (m.role === "user") return `<div class="msg user">${esc(m.text)}</div>`;
     if (m.role === "error") return `<div class="msg error"><p>${esc(m.text)}</p>${m.retry && i === state.log.length - 1 && !state.aiBusy ? `<button class="btn" data-retry="${i}">Try again</button>` : ""}</div>`;
-    return `<div class="msg ai"><p>${esc(m.text)}</p>${m.prop ? propHtml(m.prop, i) : ""}</div>`;
+    return `<div class="msg ai"><p>${esc(m.text)}</p>${m.prop ? propHtml(m.prop, i) : ""}${m.edits?.length ? editsHtml(m.edits, i) : ""}</div>`;
   }).join("") + (state.aiBusy ? `<div class="msg thinking">${esc(state.aiStatus || "Reading your request…")}</div>` : "");
   document.querySelectorAll(".ai-log").forEach((el) => { el.innerHTML = html; el.scrollTop = el.scrollHeight; });
   document.querySelectorAll("[data-ai-send]").forEach((b) => (b.disabled = state.aiBusy));
@@ -2467,12 +2677,7 @@ async function createItem(it){
       const { start, end } = allDay ? { start: parseYmd(it.date), end: addDays(parseYmd(it.date), 1) } : eventTimes(it);
       const cal = state.calendars.find((c) => c.id === it.calId) || state.calendars[0] || {};
       state.events.push({ kind: "event", id: "n" + Math.random(), title: it.title, start, end, allDay, location: it.location, details: it.notes, link: "", calId: cal.id, color: cal.color });
-    } else {
-      const due = it.date ? parseYmd(it.date) : null;
-      const notes = buildNotes(it.startTime, it.notes, it.importance);
-      const list = state.lists.find((l) => l.id === it.listId) || state.lists[0] || {};
-      state.tasks.push({ kind: "task", id: "n" + Math.random(), listId: list.id, listTitle: list.title, title: it.title, due, at: taskTime(due, notes, it.title), notes, importance: it.importance || 0 });
-    }
+    } else await saveTaskCore(null, aiTaskFields(it));
     return;
   }
   if (it.kind === "event") {
@@ -2487,13 +2692,10 @@ async function createItem(it){
     }
     return gfetch(`${CAL}/calendars/${enc(it.calId || defaultEventCal())}/events`, { method: "POST", body: JSON.stringify(body) });
   }
-  const listId = it.listId || defaultListId();
-  const notes = buildNotes(it.startTime, it.notes, it.importance);
-  const body = { title: it.title };
-  if (notes) body.notes = notes;
-  if (it.date) body.due = `${it.date}T00:00:00.000Z`;
-  return gfetch(`${TASKS}/lists/${enc(listId)}/tasks`, { method: "POST", body: JSON.stringify(body) });
+  return saveTaskCore(null, aiTaskFields(it));
 }
+const aiTaskFields = (it) => ({ title: it.title, date: it.date || "", time: it.date ? it.startTime || "" : "", until: it.date && it.startTime ? it.endTime || "" : "",
+                                importance: it.importance || 0, userNotes: it.notes || "", listId: it.listId || defaultListId() });
 const addProposal = (i) => addProposalTo(state.log[i]?.prop, renderLog);
 async function addProposalTo(p, rerender){
   if (!p || p.status !== "pending") return;
@@ -3069,7 +3271,7 @@ function scheduleInner(d){
   const isToday = +d0 === +t0;
   const rows = [
     ...state.events.filter((e) => e.start < d1 && e.end > d0 && calOk(e, {})).map((e) => ({ at: e.allDay ? 0 : e.start.getTime(), html: eventRow(e, isToday ? new Date() : null) })),
-    ...state.tasks.filter((t) => t.due && t.due >= d0 && t.due < d1).map((t) => ({ at: t.at ? t.at.getTime() : d1.getTime() - 1, html: taskRow(t, t.at ? fmtTime(t.at) : "Any time", t.at ? "due" : "") })),
+    ...state.tasks.filter((t) => t.due && t.due >= d0 && t.due < d1).map((t) => ({ at: t.at ? t.at.getTime() : d1.getTime() - 1, html: taskRow(t, t.at ? fmtTime(t.at) : "Any time", t.at ? (t.until ? "to " + fmtTime(t.until) : "due") : "") })),
   ].sort((a, b) => a.at - b.at);
   return rows.length ? `<ol class="rail">${rows.map((r) => r.html).join("")}</ol>` : `<p class="empty">Nothing scheduled.</p>`;
 }
@@ -3580,6 +3782,8 @@ function renderCalMonth(){
   const weeks = Math.ceil((Math.round((first - start) / 86400000) + daysIn) / 7), end = addDays(start, weeks * 7);
   ensureCalRange(start, end);
   const evs = calEvents(start, end), today = startOfDay(new Date());
+  const cellH = calState.calH ? (calState.calH - 20 - 26 - 4 * weeks) / weeks : 0;   // month cells fill the screen on a computer
+  const cap = cellH ? Math.max(1, Math.min(10, Math.floor((cellH - 32) / 19))) : 3;
   const head = Array.from({ length: 7 }, (_, i) => `<div class="mhead">${addDays(start, i).toLocaleDateString(undefined, { weekday: "short" })}</div>`).join("");
   let cells = "";
   for (let i = 0; i < weeks * 7; i++) {
@@ -3587,7 +3791,7 @@ function renderCalMonth(){
     const chips = [...events.map(evChip), ...tasks.map(taskChip)];
     const cls = ["mday", d.getMonth() !== sel.getMonth() ? "out" : "", +d === +today ? "today" : "", +d === +sel ? "sel" : ""].filter(Boolean).join(" ");
     cells += `<button class="${cls}" data-calday="${ymd(d)}" aria-label="${esc(longDate(d))}, ${plural(chips.length, "item")}"${+d === +sel ? ' aria-current="date"' : ""}>
-      <span class="mnum">${d.getDate()}</span><span class="mchips">${chips.slice(0, 3).join("")}${chips.length > 3 ? `<span class="mmore">${chips.length - 3} more</span>` : ""}</span></button>`;
+      <span class="mnum">${d.getDate()}</span><span class="mchips">${chips.slice(0, cap).join("")}${chips.length > cap ? `<span class="mmore">${chips.length - cap} more</span>` : ""}</span></button>`;
   }
   $("calTitle").textContent = sel.toLocaleDateString(undefined, { month: "long", year: "numeric" });
   $("calMain").innerHTML = `<div class="month" style="--weeks:${weeks}">${head}${cells}</div>`;
@@ -3637,13 +3841,13 @@ function renderCalWeek(){
     alls += `<button class="wall" data-calday="${ymd(d)}" aria-label="All-day items for ${esc(longDate(d))}">${allDay.join("")}</button>`;
     const blocks = layoutDay([
       ...events.filter((e) => !e.allDay).map((e) => ({ kind: "e", it: e, s: Math.max(0, (e.start - d0) / 60000), e: Math.min(1440, Math.max((e.end - d0) / 60000, (e.start - d0) / 60000 + 20)) })),
-      ...tasks.filter((t) => t.at).map((t) => ({ kind: "t", it: t, s: (t.at - d0) / 60000, e: (t.at - d0) / 60000 + 30 })),
+      ...tasks.filter((t) => t.at).map((t) => ({ kind: "t", it: t, s: (t.at - d0) / 60000, e: t.until ? Math.min(1440, (t.until - d0) / 60000) : (t.at - d0) / 60000 + 30 })),
     ]).map((b) => {
       const s0 = Math.max(0, b.s - sH * 60), e0 = Math.min((eH - sH) * 60, b.e - sH * 60);
       const style = `top:${s0 * HOUR / 60}px;height:${Math.max(16, (e0 - s0) * HOUR / 60 - 2)}px;left:calc(${b.col / b.ncol * 100}% + 1px);width:calc(${100 / b.ncol}% - 3px)`;
       return b.kind === "e"
         ? `<button class="wblock" data-edit-ev="${esc(b.it.calId || "")}|${esc(b.it.id)}" style="${style};--c:${safeColor(b.it.color)}"><b>${esc(b.it.title)}</b><span>${fmtTime(b.it.start)}</span></button>`
-        : `<button class="wblock task imp-${b.it.importance || 0}" data-edit-task="${esc(b.it.listId)}|${esc(b.it.id)}" style="${style}"><b>${esc(b.it.title)}</b><span>Due ${fmtTime(b.it.at)}</span></button>`;
+        : `<button class="wblock task imp-${b.it.importance || 0}" data-edit-task="${esc(b.it.listId)}|${esc(b.it.id)}" style="${style}"><b>${esc(b.it.title)}</b><span>${b.it.until ? `${fmtTime(b.it.at)} to ${fmtTime(b.it.until)}` : `Due ${fmtTime(b.it.at)}`}</span></button>`;
     }).join("");
     const nowMin = (now - d0) / 60000 - sH * 60;
     const nowLine = +d0 === +today && nowMin >= 0 && nowMin <= (eH - sH) * 60 ? `<div class="wnow" style="top:${nowMin * HOUR / 60}px" aria-hidden="true"></div>` : "";
@@ -3685,7 +3889,7 @@ function renderDayPanel(){
   }
   const rows = [
     ...events.map((e) => ({ at: e.allDay ? 0 : +e.start, html: eventRow(e, isToday ? new Date() : null) })),
-    ...tasks.map((t) => ({ at: t.at ? +t.at : +d1 - 1, html: taskRow(t, t.at ? fmtTime(t.at) : "Any time", t.at ? "due" : "") })),
+    ...tasks.map((t) => ({ at: t.at ? +t.at : +d1 - 1, html: taskRow(t, t.at ? fmtTime(t.at) : "Any time", t.at ? (t.until ? "to " + fmtTime(t.until) : "due") : "") })),
   ].sort((a, b) => a.at - b.at);
   $("cdRows").innerHTML = rows.length ? `<ol class="rail">${rows.map((r) => r.html).join("")}</ol>` : `<p class="empty">Nothing scheduled.</p>`;
   const ta = el.querySelector(".note-input");
@@ -3699,8 +3903,19 @@ function renderCalFilters(){
     + `<button class="fchip${show.tasks ? " on" : ""}" data-calfilter="__tasks" aria-pressed="${show.tasks}"><span class="swatch sq"></span>Tasks</button>`;
   document.querySelectorAll("[data-calview]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.calview === calState.view));
 }
+function sizeCalendar(){
+  const el = document.querySelector(".cal-layout"); if (!el || $("calendarView").hidden) return;
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  const h = Math.max(480, window.innerHeight - top - 16);
+  el.style.setProperty("--cal-h", h + "px");
+  // How many items fit in a month cell at this height
+  calState.calH = matchMedia("(min-width: 1000px)").matches ? h : 0;
+}
 function renderCalendar(){
+  linkSetCache = null;
   renderCalFilters();
+  renderCalStatus();
+  sizeCalendar();
   if (calState.view === "week") renderCalWeek(); else renderCalMonth();
   renderDayPanel();
   renderCalStatus();
@@ -3798,20 +4013,10 @@ function assistantContext(){
   const day = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
   if (src.events) {
     const from = addDays(t0, -7), to = addDays(t0, 43);
-    const evs = calEvents(from, to).sort((a, b) => a.start - b.start).slice(0, 300);
-    const cal = (e) => state.calendars.length > 1 ? ` [${state.calendars.find((c) => c.id === e.calId)?.title || "Calendar"}]` : "";
-    parts.push(`EVENTS from ${day(from)} to ${day(to)}:\n` + (evs.map((e) => e.allDay
-      ? `- ${day(e.start)}${+addDays(e.start, 1) < +e.end ? " to " + day(addDays(e.end, -1)) : ""}, all day: ${e.title}${cal(e)}`
-      : `- ${day(e.start)}, ${fmtTime(e.start)} to ${fmtTime(e.end)}: ${e.title}${e.location ? " @ " + e.location : ""}${cal(e)}`).join("\n") || "(none)"));
+    parts.push(`EVENTS from ${day(from)} to ${day(to)} (each has a ref you can use to edit or delete it):\n` + eventLines(from, to));
   }
   if (src.tasks) {
-    const imp = (t) => t.importance ? `[${IMP[t.importance].name.toLowerCase()}] ` : "";
-    const tasks = [...state.tasks].sort((a, b) => (a.due || Infinity) - (b.due || Infinity)).slice(0, 200);
-    parts.push("OPEN TASKS:\n" + (tasks.map((t) => {
-      const due = t.due ? `due ${day(t.due)}${t.at ? " at " + fmtTime(t.at) : ""}${t.due < t0 ? " (overdue)" : ""}` : "no due date";
-      const notes = notesWithoutTime(t.notes).slice(0, 160).replace(/\n/g, " ");
-      return `- ${imp(t)}${t.title}, ${due}${state.lists.length > 1 ? `, list ${t.listTitle}` : ""}${notes ? ` (notes: ${notes})` : ""}`;
-    }).join("\n") || "(none)"));
+    parts.push("OPEN TASKS (each has a ref):\n" + taskLines());
   }
   if (src.notes) {
     const tid = dayId(now);
@@ -3846,7 +4051,7 @@ ${prefsText()}
 ${assistantContext()}
 
 Respond with ONLY a JSON object, no markdown fences:
-{"reply": string, "items": [{"kind": "event" or "task", "title": string, "date": "YYYY-MM-DD" or null, "startTime": "HH:MM" or null, "endTime": "HH:MM" or null, "allDay": boolean, "location": string, "notes": string, "calendar": string, "list": string, "importance": "high" or "medium" or "low" or ""}], "noteAdds": [{"note": string, "text": string}]}
+{"reply": string, "items": [{"kind": "event" or "task", "title": string, "date": "YYYY-MM-DD" or null, "startTime": "HH:MM" or null, "endTime": "HH:MM" or null, "allDay": boolean, "location": string, "notes": string, "calendar": string, "list": string, "importance": "high" or "medium" or "low" or ""}], "noteAdds": [{"note": string, "text": string}], ${EDIT_SCHEMA}}
 
 Rules:
 - "reply" is your answer, following the reply-length preference. You may use "- " bullet lines, "1. " numbered lines, and **bold**. No headings or tables.
@@ -3854,6 +4059,8 @@ Rules:
 - When you suggest specific new events or tasks (like study blocks or steps of a project), put them in "items" so the person can add them with one tap. Don't claim they were added.
 - Suggest at most 8 items at a time. Don't schedule over existing events, and respect times the person mentions.
 - "noteAdds" puts text into a note when the person asks for it or when a written plan would clearly help. "note" is "today", a date as YYYY-MM-DD, or the exact title of a note above (a new title creates a new note). Keep "text" ready to paste, using "☐ " for checklist lines.
+- A task can have both "startTime" and "endTime" when it should take up a block of time; that also blocks the time on their calendar.
+${EDIT_RULES}
 - Use empty arrays when you have nothing to add. If the request is unclear, ask one short question in "reply".`;
 }
 
@@ -3874,7 +4081,7 @@ async function sendAssistant(textArg){
     asState.history.push({ role: "model", text: raw });
     const items = cleanItems(parsed.items);
     const adds = (Array.isArray(parsed.noteAdds) ? parsed.noteAdds : []).map((n) => ({ note: String(n.note || "today").trim(), text: String(n.text || "").trim(), status: "pending" })).filter((n) => n.text).slice(0, 4);
-    asState.log.push({ role: "ai", text: String(parsed.reply || "Here's what I found."), prop: items.length ? { items, status: "pending" } : null, adds });
+    asState.log.push({ role: "ai", text: String(parsed.reply || "Here's what I found."), prop: items.length ? { items, status: "pending" } : null, adds, edits: cleanEdits(parsed.edits, parsed.deletes) });
     const first = items.filter((it) => it.date).map((it) => parseYmd(it.date)).sort((a, b) => a - b)[0];
     if (first) asCal.start = startOfWeek(first);
   } catch (err) {
@@ -3925,7 +4132,7 @@ function renderAssistant(){
     el.innerHTML = asState.log.map((m, i) => {
       if (m.role === "user") return `<div class="msg user">${esc(m.text)}</div>`;
       if (m.role === "error") return `<div class="msg error"><p>${esc(m.text)}</p>${m.retry && i === asState.log.length - 1 && !asState.busy ? `<button class="btn" data-as-retry="${i}">Try again</button>` : ""}</div>`;
-      return `<div class="msg ai as-reply">${mdLite(m.text)}${m.prop ? propHtml(m.prop, i, "as-") : ""}${m.adds?.length ? addsHtml(m.adds, i) : ""}</div>`;
+      return `<div class="msg ai as-reply">${mdLite(m.text)}${m.prop ? propHtml(m.prop, i, "as-") : ""}${m.edits?.length ? editsHtml(m.edits, i, "as-") : ""}${m.adds?.length ? addsHtml(m.adds, i) : ""}</div>`;
     }).join("") + (asState.busy ? `<div class="msg thinking">${esc(asState.status || "Thinking…")}</div>` : "");
     el.scrollTop = el.scrollHeight;
   }
@@ -4015,6 +4222,8 @@ function bindAssistant(){
     const dis = t.closest("[data-as-discard]"); if (dis) { const p = asState.log[+dis.dataset.asDiscard]?.prop; if (p) { p.status = "discarded"; saveAs(); renderAssistant(); } return; }
     const rm = t.closest("[data-as-remove]");
     if (rm) { const [i, j] = rm.dataset.asRemove.split(":").map(Number); const p = asState.log[i]?.prop; if (p) { p.items.splice(j, 1); if (!p.items.length) p.status = "discarded"; saveAs(); renderAssistant(); } return; }
+    const ap = t.closest("[data-as-apply]"); if (ap) { const [i, j] = ap.dataset.asApply.split(":").map(Number); return applyEdit(asState.log[i]?.edits?.[j], () => { saveAs(); renderAssistant(); }); }
+    const sk = t.closest("[data-as-skip]"); if (sk) { const [i, j] = sk.dataset.asSkip.split(":").map(Number); const ed = asState.log[i]?.edits?.[j]; if (ed) { ed.status = "skipped"; saveAs(); renderAssistant(); } return; }
     const na = t.closest("[data-as-note]"); if (na) { const [i, j] = na.dataset.asNote.split(":").map(Number); return applyNoteAdd(i, j); }
     const ns = t.closest("[data-as-note-skip]"); if (ns) { const [i, j] = ns.dataset.asNoteSkip.split(":").map(Number); const a = asState.log[i]?.adds?.[j]; if (a) { a.status = "skipped"; saveAs(); renderAssistant(); } return; }
     const rt = t.closest("[data-as-retry]"); if (rt) { const i = +rt.dataset.asRetry, text = asState.log[i]?.retry; if (text) { asState.log.splice(i - 1, 2); sendAssistant(text); } }
@@ -4088,9 +4297,10 @@ function renderItemForm(carry = {}){
   } else {
     const t = itemEd.ref ? findTask(itemEd.ref) : null;
     const imp = t?.importance || 0, listId = t ? t.listId : defaultListId();
-    const due = t?.due ? ymd(t.due) : create ? (o.date || "") : "", at = t?.at ? hhmm(t.at) : (o.time || "");
+    const due = t?.due ? ymd(t.due) : create ? (o.date || "") : "", at = t?.at ? hhmm(t.at) : (o.time || ""), until = t?.until ? hhmm(t.until) : "";
     html += field("Title", `<input id="ieTitle" value="${esc(carry.title ?? t?.title ?? "")}" autocomplete="off" placeholder="What needs doing?">`)
-      + `<div class="two-up">${field("Due date", `<input type="date" id="ieDue" value="${due}">`, "Leave empty for no date.")}${field("Due time", `<input type="time" id="ieAt" value="${at}">`, "Optional.")}</div>`
+      + field("Due date", `<input type="date" id="ieDue" value="${due}">`, "Leave empty for no date.")
+      + `<div class="two-up">${field("Time", `<input type="time" id="ieAt" value="${at}">`, "Optional.")}${field("Until", `<input type="time" id="ieUntil" value="${until}">`, "Optional. Also blocks the time on your calendar.")}</div>`
       + `<fieldset><legend>Importance</legend><div class="imp-seg">${[[0, "None"], [1, "Low"], [2, "Medium"], [3, "High"]].map(([v, l]) =>
           `<label class="imp-opt imp-${v}"><input type="radio" name="ieImp" value="${v}"${v === imp ? " checked" : ""}><span><i></i>${l}</span></label>`).join("")}</div></fieldset>`
       + (state.lists.length > 1 ? field("List", `<select id="ieList">${state.lists.map((l) => `<option value="${esc(l.id)}"${l.id === listId ? " selected" : ""}>${esc(l.title)}</option>`).join("")}</select>`) : `<input type="hidden" id="ieList" value="${esc(listId)}">`)
@@ -4133,10 +4343,11 @@ function eventBody(f){
 function readTaskForm(){
   const title = $("ieTitle").value.trim();
   if (!title) return { error: "Add a title first." };
-  const date = $("ieDue").value, time = $("ieAt").value;
+  const date = $("ieDue").value, time = $("ieAt").value, until = $("ieUntil").value;
+  if (until && !time) return { error: "Add a start time to go with the end time." };
+  if ((time || until) && !date) return { error: "Pick a due date for the time." };
   const importance = +($("itemForm").querySelector('[name="ieImp"]:checked')?.value || 0);
-  const notes = buildNotes(date && time ? time : "", $("ieNotes").value.trim(), importance);
-  return { title, date, time, importance, notes, listId: $("ieList").value || defaultListId() };
+  return { title, date, time, until, importance, userNotes: $("ieNotes").value.trim(), listId: $("ieList").value || defaultListId() };
 }
 function afterItemChange(message){
   calState.cache = {}; calState.builtDay = null;
@@ -4162,25 +4373,57 @@ async function saveEvent(){
     return afterItemChange("Event added");
   }
   const e = findEvent(itemEd.ref); if (!e) return itemError("This event isn't loaded anymore. Close and try again.");
+  await patchEventCore(e, f);
+  afterItemChange("Event saved");
+}
+async function patchEventCore(e, f){
+  const cal = state.calendars.find((c) => c.id === f.calId);
   if (!state.demo) {
     await gfetch(`${CAL}/calendars/${enc(e.calId)}/events/${enc(e.id)}`, { method: "PATCH", body: JSON.stringify(eventBody(f)) });
     if (f.calId && f.calId !== e.calId) await gfetch(`${CAL}/calendars/${enc(e.calId)}/events/${enc(e.id)}/move?destination=${enc(f.calId)}`, { method: "POST" });
   }
   Object.assign(e, { title: f.title, start: f.start, end: f.end, allDay: f.allDay, location: f.location, details: f.details, calId: f.calId, color: cal?.color || e.color });
-  afterItemChange("Event saved");
 }
-async function saveTask(){
-  const f = readTaskForm(); if (f.error) return itemError(f.error);
-  const body = { title: f.title, notes: f.notes, due: f.date ? `${f.date}T00:00:00.000Z` : null };
+/* f: { title, date, time, until, importance, userNotes, listId }. t is the existing task, or null to create one. */
+async function saveTaskCore(t, f){
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  let link = t?.link ? `${t.link.calId}|${t.link.id}` : "";
+  const blocks = f.date && f.time && f.until;
+  if (blocks) {
+    const s = atDate(f.date, f.time); let e = atDate(f.date, f.until); if (e <= s) e = addDays(e, 1);
+    const evBody = { summary: f.title, description: "Time set aside for a task in your planner.",
+                     start: { dateTime: localISO(s), timeZone: tz }, end: { dateTime: localISO(e), timeZone: tz } };
+    if (link) {
+      const L = t.link;
+      if (state.demo) { const ev = state.events.find((x) => x.id === L.id); if (ev) Object.assign(ev, { title: f.title, start: s, end: e }); else link = ""; }
+      else { try { await gfetch(`${CAL}/calendars/${enc(L.calId)}/events/${enc(L.id)}`, { method: "PATCH", body: JSON.stringify(evBody) }); }
+             catch (err) { if (err instanceof AuthError) throw err; if (err.status === 404 || err.status === 410) link = ""; else throw err; } }
+    }
+    if (!link) {
+      const calId = defaultEventCal();
+      let id;
+      if (state.demo) { id = "n" + newId(); const cal = state.calendars.find((c) => c.id === calId) || {}; state.events.push({ kind: "event", id, title: f.title, start: s, end: e, allDay: false, location: "", details: "", link: "", calId, color: cal.color || "" }); }
+      else id = (await gfetch(`${CAL}/calendars/${enc(calId)}/events`, { method: "POST", body: JSON.stringify(evBody) })).id;
+      link = `${calId}|${id}`;
+    }
+  } else if (link) {   // the end time was removed: take the time block off the calendar
+    const L = t.link;
+    if (state.demo) state.events = state.events.filter((x) => x.id !== L.id);
+    else { try { await gfetch(`${CAL}/calendars/${enc(L.calId)}/events/${enc(L.id)}`, { method: "DELETE" }); } catch (err) { if (err instanceof AuthError) throw err; } }
+    link = "";
+  }
+  const notes = buildNotes(f.date && f.time ? f.time : "", f.userNotes, f.importance, blocks ? f.until : "", link);
+  const body = { title: f.title, notes, due: f.date ? `${f.date}T00:00:00.000Z` : null };
   const list = state.lists.find((l) => l.id === f.listId) || {};
-  const local = { title: f.title, notes: f.notes, due: f.date ? parseYmd(f.date) : null, importance: f.importance, listId: f.listId, listTitle: list.title };
-  local.at = taskTime(local.due, f.notes, f.title);
-  if (itemEd.mode === "create") {
+  const due = f.date ? parseYmd(f.date) : null;
+  const local = { title: f.title, notes, due, importance: f.importance, listId: f.listId, listTitle: list.title,
+                  at: taskTime(due, notes, f.title), until: taskUntil(due, notes), link: taskLink(notes) };
+  if (!t) {
     if (state.demo) state.tasks.push({ kind: "task", id: "n" + newId(), ...local });
     else { const b = { ...body }; if (!b.due) delete b.due; await gfetch(`${TASKS}/lists/${enc(f.listId)}/tasks`, { method: "POST", body: JSON.stringify(b) }); }
-    return afterItemChange("Task added");
+    linkSetCache = null;
+    return;
   }
-  const t = findTask(itemEd.ref); if (!t) return itemError("This task isn't loaded anymore. Close and try again.");
   if (!state.demo) {
     await gfetch(`${TASKS}/lists/${enc(t.listId)}/tasks/${enc(t.id)}`, { method: "PATCH", body: JSON.stringify(body) });
     if (f.listId !== t.listId) {
@@ -4194,7 +4437,14 @@ async function saveTask(){
     }
   }
   Object.assign(t, local);
-  afterItemChange("Task saved");
+  linkSetCache = null;
+}
+async function saveTask(){
+  const f = readTaskForm(); if (f.error) return itemError(f.error);
+  const t = itemEd.mode === "create" ? null : findTask(itemEd.ref);
+  if (itemEd.mode !== "create" && !t) return itemError("This task isn't loaded anymore. Close and try again.");
+  await saveTaskCore(t, f);
+  afterItemChange(t ? "Task saved" : f.until ? "Task added, with its time blocked on your calendar" : "Task added");
 }
 async function removeItem(kind, obj){
   if (kind === "event") {
@@ -4204,6 +4454,11 @@ async function removeItem(kind, obj){
   } else {
     if (!state.demo) await gfetch(`${TASKS}/lists/${enc(obj.listId)}/tasks/${enc(obj.id)}`, { method: "DELETE" });
     state.tasks = state.tasks.filter((x) => !(x.id === obj.id && x.listId === obj.listId));
+    if (obj.link) {   // its time block goes too
+      if (state.demo) state.events = state.events.filter((x) => x.id !== obj.link.id);
+      else { try { await gfetch(`${CAL}/calendars/${enc(obj.link.calId)}/events/${enc(obj.link.id)}`, { method: "DELETE" }); } catch (err) { if (err instanceof AuthError) throw err; } }
+    }
+    linkSetCache = null;
   }
 }
 async function deleteItem(){
@@ -4505,6 +4760,8 @@ function bind(){
     const c = t.closest("[data-complete]"); if (c) return completeTask(c.closest(".row"));
     const send = t.closest("[data-ai-send]"); if (send) return sendAI(undefined, send.closest(".composer").querySelector(".ai-input"));
     const add = t.closest("[data-add]"); if (add) return addProposal(+add.dataset.add);
+    const ap = t.closest("[data-apply]"); if (ap) { const [i, j] = ap.dataset.apply.split(":").map(Number); return applyEdit(state.log[i]?.edits?.[j], renderLog); }
+    const sk = t.closest("[data-skip]"); if (sk) { const [i, j] = sk.dataset.skip.split(":").map(Number); const ed = state.log[i]?.edits?.[j]; if (ed) { ed.status = "skipped"; renderLog(); } return; }
     const retry = t.closest("[data-retry]");
     if (retry) { const i = +retry.dataset.retry, text = state.log[i]?.retry; if (text) { state.log.splice(i - 1, 2); sendAI(text); } return; }
     const dis = t.closest("[data-discard]");
@@ -4587,7 +4844,7 @@ function bind(){
   document.addEventListener("focusin", (e) => { if (phone() && isField(e.target)) document.body.classList.add("kb-open"); });
   document.addEventListener("focusout", () => setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove("kb-open"); }, 60));
   window.addEventListener("hashchange", () => document.body.classList.remove("nav-hidden"));
-  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (!$("calendarView").hidden && calState.view === "week") renderCalendar(); }, 150); });
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (!$("calendarView").hidden) renderCalendar(); }, 150); });
   bindAsk();
   bindNotes();
   bindCalendar();
