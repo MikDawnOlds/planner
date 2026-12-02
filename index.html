@@ -14,16 +14,23 @@
   color-scheme: light;
   --paper:#EEF1F5; --surface:#FFFFFF; --ink:#17253A; --muted:#5A6A80; --rule:#D6DDE7;
   --event:#2D5CAB; --task:#2E7A57; --now:#F4C534; --now-ink:#3A2C00; --danger:#B3261E;
-  --when-w:96px;
+  --when-w:96px; --gap:20px; --pad:18px; --row:8px;
   font-family:"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark){
-  :root{
+  :root:not([data-theme="light"]){
     color-scheme: dark;
     --paper:#121A27; --surface:#18222F; --ink:#E2E8F1; --muted:#97A5B9; --rule:#2A374B;
     --event:#8DB2F2; --task:#72C69E; --now:#E8C14A; --now-ink:#2A2000; --danger:#F2867E;
   }
 }
+:root[data-theme="dark"]{
+  color-scheme: dark;
+  --paper:#121A27; --surface:#18222F; --ink:#E2E8F1; --muted:#97A5B9; --rule:#2A374B;
+  --event:#8DB2F2; --task:#72C69E; --now:#E8C14A; --now-ink:#2A2000; --danger:#F2867E;
+}
+:root[data-density="compact"]{ --gap:12px; --pad:12px; --row:4px }
+
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);line-height:1.45;font-size:16px}
@@ -31,7 +38,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--event);outline-offset:2px;border-radius:6px}
 [hidden]{display:none !important}
 
-.app{max-width:1280px;margin:0 auto;
+.app{max-width:1400px;margin:0 auto;
   padding:max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left))}
 @media (min-width:700px){.app{padding-left:32px;padding-right:32px}}
 
@@ -45,6 +52,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .btn{font-weight:600;font-size:.95rem;border-radius:999px;padding:.55em 1.1em;border:1px solid var(--rule);
   background:var(--surface);cursor:pointer;min-height:40px}
+.btn.small{min-height:36px;padding:.3em .85em;font-size:.85rem}
 .btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .btn.danger{color:var(--danger)}
 .btn:disabled{opacity:.5;cursor:default}
@@ -52,44 +60,85 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
   background:color-mix(in srgb, var(--now) 24%, var(--surface));border:1px solid color-mix(in srgb, var(--now) 60%, var(--rule));
-  border-radius:12px;padding:12px 14px;margin-bottom:20px}
+  border-radius:12px;padding:12px 14px;margin-bottom:var(--gap)}
 .notice p{margin:0;max-width:62ch}
 
-/* Layout: two stacks, matching the sketch */
-.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-.col{display:flex;flex-direction:column;gap:20px;min-width:0}
-@media (min-width:900px){.grid{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}}
+/* Customize bar */
+.editbar{position:sticky;top:max(8px, env(safe-area-inset-top));z-index:6;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;
+  background:var(--surface);border:1px solid var(--rule);border-radius:14px;padding:10px 12px;margin-bottom:var(--gap);box-shadow:0 6px 18px rgba(10,20,40,.12)}
+.editbar p{margin:0;color:var(--muted);font-size:.9rem;max-width:60ch}
+.editbar-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.stepper{display:inline-flex;align-items:center;gap:6px}
+.stepper span{min-width:6.2em;text-align:center;font-weight:600;font-size:.9rem}
 
-.panel{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:18px 18px 14px}
+/* Board: columns of widgets, with draggable dividers between them */
+.board{display:flex;align-items:flex-start}
+.column{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:var(--gap)}
+.divider{flex:0 0 var(--gap);align-self:stretch;position:relative}
+.divider span{display:none}
+.editing .divider{cursor:col-resize;touch-action:none}
+.editing .divider span{display:block;position:sticky;top:45vh;width:4px;height:72px;margin:0 auto;border-radius:2px;background:var(--muted);opacity:.45}
+.editing .divider:hover span,.editing .divider:focus-visible span,.divider.active span{opacity:1;background:var(--event)}
+@media (max-width:699px){
+  .board{flex-direction:column;align-items:stretch}
+  .divider{flex-basis:var(--gap)}
+  .editing .divider{cursor:default}
+  .editing .divider span{display:none}
+  .stepper{display:none !important}
+}
+
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:var(--pad) var(--pad) calc(var(--pad) - 4px)}
 .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
 .panel h2{margin:0;font-size:1.15rem;font-weight:800;letter-spacing:-0.01em}
-.count{color:var(--muted);font-size:.9rem}
-@media (min-width:900px){.today{min-height:460px}}
+.count{color:var(--muted);font-size:.9rem;white-space:nowrap}
+
+.widget{position:relative;display:flex;flex-direction:column;min-height:0}
+.widget.fixed{overflow:hidden}
+.widget.fixed .w-body{flex:1;min-height:0;overflow-y:auto}
+.w-ai .w-body,.w-notes .w-body{display:flex;flex-direction:column}
+.w-edit{display:none}
+.editing .widget{outline:1px dashed color-mix(in srgb, var(--event) 50%, transparent);outline-offset:3px;padding-bottom:26px}
+.editing .w-edit{display:flex;align-items:center;gap:6px;padding:0 0 10px;margin-bottom:10px;border-bottom:1px dashed var(--rule)}
+.editing .w-body{pointer-events:none}
+.w-handle{display:inline-flex;align-items:center;gap:8px;touch-action:none;cursor:grab;border:1px solid var(--rule);background:var(--paper);
+  border-radius:999px;padding:.3em .85em;font-weight:600;font-size:.85rem;min-height:36px}
+.grip{width:10px;height:15px;background:radial-gradient(circle, var(--muted) 1.3px, transparent 1.7px) 0 0/5px 5px}
+.w-spacer{flex:1}
+.w-resize{display:none}
+.editing .w-resize{display:block;position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:88px;height:24px;cursor:ns-resize;touch-action:none;border:0;background:none;padding:0}
+.editing .w-resize::before{content:"";position:absolute;left:18px;right:18px;top:10px;height:4px;border-radius:2px;background:var(--muted);opacity:.5}
+.editing .w-resize:hover::before,.editing .w-resize:focus-visible::before{opacity:1;background:var(--event)}
+.widget.dragging{opacity:.4;outline:2px dashed var(--event)}
+.drag-ghost{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:999px;
+  font-weight:800;transform:translate(-50%,-150%);box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
+body.drag-active{user-select:none;-webkit-user-select:none;cursor:grabbing}
+.editing .board{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.drop-empty{display:none}
+.editing .drop-empty{display:block;width:100%;border:2px dashed var(--rule);border-radius:14px;background:none;color:var(--muted);padding:16px;font-weight:600;cursor:pointer}
+.flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 5px var(--now)}100%{box-shadow:0 0 0 0 transparent}}
 
 /* The time rail: one visual grammar for everything.
-   Circles are events, squares are tasks you can tick off. */
+   Circles are events (colored by calendar), squares are tasks you can tick off. */
 .rail{list-style:none;margin:0;padding:0;position:relative}
 .rail:has(> li:only-child)::before{display:none}
 .rail::before{content:"";position:absolute;left:calc(var(--when-w) + 15px);top:14px;bottom:14px;width:2px;background:var(--rule)}
-.row{display:grid;grid-template-columns:var(--when-w) 32px minmax(0,1fr);align-items:start;padding:8px 0}
+.row{display:grid;grid-template-columns:var(--when-w) 32px minmax(0,1fr);align-items:start;padding:var(--row) 0}
 .when{text-align:right;font-weight:600;font-size:.95rem;font-variant-numeric:tabular-nums;padding-top:1px;white-space:nowrap}
 .when small{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
 .mark{display:flex;justify-content:center;position:relative;z-index:1}
-.tick{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--surface);border:2px solid var(--event)}
-.body{min-width:0;padding-top:0}
+.tick{width:12px;height:12px;border-radius:50%;margin-top:6px;background:var(--surface);border:2px solid var(--c, var(--event))}
+.body{min-width:0}
 .title{font-weight:600;overflow-wrap:anywhere}
 .title a{color:inherit;text-decoration:none}
 .title a:hover{text-decoration:underline}
 .meta{color:var(--muted);font-size:.9rem;overflow-wrap:anywhere}
 .meta.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-
 .row.past{opacity:.5}
-.row.current .tick{background:var(--event)}
+.row.current .tick{background:var(--c, var(--event))}
 .row.current .body{background:color-mix(in srgb, var(--now) 22%, transparent);border-radius:8px;padding:2px 8px;margin-left:-8px}
-.badge{display:inline-block;font-size:.75rem;font-weight:800;padding:0 .45em;border-radius:4px;margin-left:6px;vertical-align:1px;
-  background:var(--now);color:var(--now-ink)}
+.badge{display:inline-block;font-size:.75rem;font-weight:800;padding:0 .45em;border-radius:4px;margin-left:6px;vertical-align:1px;background:var(--now);color:var(--now-ink)}
 .row.overdue .when{color:var(--danger)}
-
 .check{width:32px;height:32px;margin-top:-4px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
 .check::before{content:"";width:16px;height:16px;border:2px solid var(--task);border-radius:4px;background:var(--surface)}
 .check:hover::before{background:color-mix(in srgb, var(--task) 18%, var(--surface))}
@@ -110,42 +159,78 @@ button,input,select,textarea{font:inherit;color:inherit}
 .empty{color:var(--muted);margin:8px 0 6px;max-width:48ch}
 .more{display:inline-block;margin-top:8px;color:var(--muted);font-size:.9rem}
 
+/* Next up */
+.nx + .nx{border-top:1px solid var(--rule);margin-top:12px;padding-top:12px}
+.nx-count{font-size:clamp(1.6rem,3vw,2.1rem);font-weight:800;letter-spacing:-0.02em;line-height:1.1}
+.nx-title{font-weight:600;font-size:1.1rem;margin-top:2px;overflow-wrap:anywhere}
+.nx-title a{color:inherit;text-decoration:none}
+.nx-when{font-weight:600}
+.nx .rail{margin-top:4px}
+
+/* Week ahead */
+.wk-day{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--rule)}
+.wk-day:first-child{border-top:0;padding-top:0}
+.wk-label{font-weight:800;font-size:.95rem}
+.wk-label small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+.wk-items{list-style:none;margin:0;padding:0}
+.wk{display:flex;gap:8px;align-items:baseline;font-size:.92rem;min-width:0}
+.wk .shape{flex:none;align-self:center;margin-top:0;width:10px;height:10px}
+.wk-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wk-time{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk-free,.wk-more{color:var(--muted);font-size:.9rem}
+
 /* AI panel */
 .ai-log{display:flex;flex-direction:column;gap:12px;max-height:380px;overflow-y:auto;padding:2px 2px 14px}
+.widget.fixed .ai-log{max-height:none;flex:1;min-height:0}
 .hint{color:var(--muted);margin:0 0 4px;max-width:56ch}
 .msg{max-width:100%}
 .msg p{margin:0 0 6px}
 .msg.user{align-self:flex-end;max-width:85%;background:var(--paper);border:1px solid var(--rule);border-radius:14px 14px 4px 14px;padding:8px 12px;white-space:pre-wrap}
 .msg.error{color:var(--danger)}
+.msg.error .btn{color:var(--ink)}
 .msg.thinking{color:var(--muted)}
 .props{list-style:none;margin:6px 0 10px;padding:0;border-top:1px solid var(--rule)}
 .prop{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px 0;border-bottom:1px solid var(--rule)}
-.shape{width:12px;height:12px;margin-top:6px;border:2px solid var(--event);border-radius:50%}
-.prop.task .shape{border-color:var(--task);border-radius:3px}
+.shape{width:12px;height:12px;margin-top:6px;border:2px solid var(--c, var(--event));border-radius:50%}
+.task > .shape,.prop.task .shape,.wk.task .shape{border-color:var(--task);border-radius:3px}
 .prop-actions{display:flex;flex-wrap:wrap;gap:8px}
 .prop-status{color:var(--muted);font-size:.9rem;margin:0}
 .composer{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--rule);padding-top:12px}
-.composer textarea{flex:1;min-height:48px;max-height:160px;resize:vertical;border:1px solid var(--rule);border-radius:12px;
-  padding:10px 12px;background:var(--paper);font-size:16px}
+.composer textarea{flex:1;min-height:48px;max-height:160px;resize:vertical;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--paper);font-size:16px}
 
-/* Settings */
-dialog{border:1px solid var(--rule);border-radius:16px;background:var(--surface);color:var(--ink);padding:20px;width:min(520px, calc(100vw - 24px))}
+/* Notes */
+.notes{width:100%;min-height:160px;flex:1;resize:vertical;border:1px solid var(--rule);border-radius:12px;background:var(--paper);padding:10px 12px;font-size:16px;line-height:1.5}
+.widget.fixed .notes{resize:none;min-height:0}
+
+/* Dialogs */
+dialog{border:1px solid var(--rule);border-radius:16px;background:var(--surface);color:var(--ink);padding:20px;width:min(540px, calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto}
 dialog::backdrop{background:rgba(10,16,26,.45)}
 dialog h2{margin:0 0 4px;font-size:1.25rem}
+dialog h2:focus{outline:none}
+.section-title{margin:24px 0 0;font-size:1rem;font-weight:800}
 .field{display:block;margin:16px 0 0}
-.field span{display:block;font-weight:600;margin-bottom:4px}
+.field > span,fieldset legend{display:block;font-weight:600;margin-bottom:4px;padding:0}
 .field input,.field select{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px}
-.field small{display:block;color:var(--muted);margin-top:4px}
+.field small,fieldset small{display:block;color:var(--muted);margin-top:4px}
+fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
+.check-field{display:flex;align-items:center;gap:10px;margin-top:10px;cursor:pointer}
+.check-field input{width:20px;height:20px;margin:0;accent-color:var(--event);flex:none}
+.swatch{width:12px;height:12px;border-radius:50%;background:var(--c, var(--event));flex:none}
 .dialog-msg{margin:6px 0 0;color:var(--muted)}
 .dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:22px}
-.dialog-actions div{display:flex;gap:8px}
+.dialog-actions div{display:flex;flex-wrap:wrap;gap:8px}
+.inline-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.preset{display:block;width:100%;text-align:left;border:1px solid var(--rule);background:var(--paper);border-radius:12px;padding:10px 14px;margin-top:8px;cursor:pointer}
+.preset strong{display:block}
+.preset span{color:var(--muted);font-size:.9rem}
 
-.toast{position:fixed;left:50%;bottom:max(20px, env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;
+.toast{position:fixed;left:50%;bottom:max(20px, env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;
   background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-weight:600;max-width:calc(100vw - 32px)}
 .toast.error{background:var(--danger);color:#fff}
+.toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px}
 
-@media (max-width:480px){:root{--when-w:82px}.when{font-size:.9rem}.when small{font-size:.76rem}.date h1{font-size:2.3rem}.panel{padding:16px 14px 12px}}
-@media (prefers-reduced-motion: reduce){*{transition:none !important}}
+@media (max-width:480px){:root{--when-w:82px}.when{font-size:.9rem}.when small{font-size:.76rem}.date h1{font-size:2.3rem}.wk-day{grid-template-columns:84px minmax(0,1fr)}}
+@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
 </style>
 </head>
 <body>
@@ -156,6 +241,7 @@ dialog h2{margin:0 0 4px;font-size:1.25rem}
       <span id="status" class="status" role="status"></span>
       <button id="refreshBtn" class="btn" hidden>Refresh</button>
       <button id="connectBtn" class="btn primary">Connect Google Calendar</button>
+      <button id="customizeBtn" class="btn">Customize</button>
       <button id="settingsBtn" class="btn">Settings</button>
     </div>
   </header>
@@ -165,43 +251,30 @@ dialog h2{margin:0 0 4px;font-size:1.25rem}
     <button id="noticeBtn" class="btn primary"></button>
   </div>
 
-  <main class="grid">
-    <div class="col">
-      <section class="panel today" aria-labelledby="todayH">
-        <div class="panel-head"><h2 id="todayH">Today's schedule</h2><span id="todaySummary" class="count"></span></div>
-        <div id="todayList"></div>
-      </section>
-
-      <section class="panel" aria-labelledby="aiH">
-        <div class="panel-head"><h2 id="aiH">Add with AI</h2></div>
-        <div id="aiLog" class="ai-log" aria-live="polite"></div>
-        <div class="composer">
-          <textarea id="aiInput" rows="2" enterkeyhint="send" aria-label="Describe what to add"
-            placeholder="Dentist Thursday at 3, and finish the problem set by Friday 5pm"></textarea>
-          <button id="aiSend" class="btn primary">Send</button>
-        </div>
-      </section>
+  <div id="editBar" class="editbar" hidden>
+    <p>Drag Move to rearrange. Drag a widget's bottom edge to change its height, or the bars between columns to change widths.</p>
+    <div class="editbar-actions">
+      <button id="addWidgetBtn" class="btn">Add widget</button>
+      <div class="stepper" role="group" aria-label="Number of columns">
+        <button id="colMinus" class="btn small" aria-label="Fewer columns">−</button>
+        <span id="colCount"></span>
+        <button id="colPlus" class="btn small" aria-label="More columns">+</button>
+      </div>
+      <button id="resetLayout" class="btn">Reset layout</button>
+      <button id="doneEdit" class="btn primary">Done</button>
     </div>
+  </div>
 
-    <div class="col">
-      <section class="panel" aria-labelledby="evH">
-        <div class="panel-head"><h2 id="evH">Upcoming events</h2></div>
-        <div id="eventsList"></div>
-      </section>
-      <section class="panel" aria-labelledby="tkH">
-        <div class="panel-head"><h2 id="tkH">Upcoming tasks</h2></div>
-        <div id="tasksList"></div>
-      </section>
-    </div>
-  </main>
+  <main id="board" class="board"></main>
 </div>
 
+<!-- App settings -->
 <dialog id="settings" aria-labelledby="setH">
-  <h2 id="setH">Settings</h2>
+  <h2 id="setH" tabindex="-1">Settings</h2>
   <p id="settingsMsg" class="dialog-msg">Saved on this device only.</p>
   <label class="field"><span>Google OAuth client ID</span>
     <input id="setClient" autocomplete="off" spellcheck="false" placeholder="1234-abc.apps.googleusercontent.com">
-    <small id="clientHelp">From Google Cloud Console, Credentials. You can also paste it into CONFIG at the top of the script so every device has it.</small>
+    <small id="clientHelp"></small>
   </label>
   <label class="field"><span>Gemini API key</span>
     <input id="setKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste key from Google AI Studio">
@@ -214,13 +287,48 @@ dialog h2{margin:0 0 4px;font-size:1.25rem}
   <label class="field"><span>Add new tasks to</span>
     <select id="setList"></select>
   </label>
+
+  <h3 class="section-title">Look</h3>
+  <label class="field"><span>Theme</span>
+    <select id="setTheme"><option value="auto">Match this device</option><option value="light">Light</option><option value="dark">Dark</option></select>
+  </label>
+  <label class="field"><span>Spacing</span>
+    <select id="setDensity"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select>
+  </label>
+
+  <h3 class="section-title">Layout</h3>
+  <p class="dialog-msg">Each device keeps its own layout. Copy one here and paste it on another device to match them.</p>
+  <div class="inline-actions">
+    <button id="copyLayout" class="btn small">Copy layout</button>
+    <button id="pasteLayout" class="btn small">Paste layout</button>
+  </div>
+
   <div class="dialog-actions">
     <button id="signOutBtn" class="btn danger">Disconnect Google</button>
     <div><button id="cancelSet" class="btn">Cancel</button><button id="saveSet" class="btn primary">Save</button></div>
   </div>
 </dialog>
 
-<div id="toast" class="toast" role="status" hidden></div>
+<!-- Widget settings -->
+<dialog id="wdialog" aria-labelledby="wdH">
+  <h2 id="wdH" tabindex="-1">Edit widget</h2>
+  <p id="wdType" class="dialog-msg"></p>
+  <div id="wdForm"></div>
+  <div class="dialog-actions">
+    <button id="wdDuplicate" class="btn">Duplicate</button>
+    <div><button id="wdCancel" class="btn">Cancel</button><button id="wdSave" class="btn primary">Save</button></div>
+  </div>
+</dialog>
+
+<!-- Add widget -->
+<dialog id="adialog" aria-labelledby="adH">
+  <h2 id="adH" tabindex="-1">Add a widget</h2>
+  <p class="dialog-msg">You can add the same kind more than once and give each one different filters.</p>
+  <div id="presetList"></div>
+  <div class="dialog-actions"><span></span><div><button id="adCancel" class="btn">Cancel</button></div></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" hidden><span id="toastText"></span><button id="toastAction" hidden></button></div>
 
 <script>
 (() => {
@@ -228,20 +336,26 @@ dialog h2{margin:0 0 4px;font-size:1.25rem}
 
 /* ---------- Config ---------- */
 const CONFIG = {
-  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",                    // paste your OAuth client ID here (it's not a secret)
+  CLIENT_ID: "",                    // paste your OAuth client ID here (it's not a secret)
   DEFAULT_MODEL: "gemini-flash-latest",
+  FALLBACK_MODELS: ["gemini-3.5-flash-lite"],  // tried in order if the main model is busy
   REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
-  UPCOMING_DAYS: 14,                // how far ahead "Upcoming" looks
-  UPCOMING_LIMIT: 10,               // max rows in each upcoming panel
+  MIN_FETCH_DAYS: 14,               // always load at least this many days ahead
+  MAX_FETCH_DAYS: 60,
 };
-const SCOPES = [
+const CORE_SCOPES = [
   "https://www.googleapis.com/auth/calendar.events",
   "https://www.googleapis.com/auth/tasks",
 ];
+const CALLIST_SCOPE = "https://www.googleapis.com/auth/calendar.calendarlist.readonly";
+const SCOPES = [...CORE_SCOPES, CALLIST_SCOPE];
+const SCOPE_VERSION = "2";
 const CAL = "https://www.googleapis.com/calendar/v3";
 const TASKS = "https://tasks.googleapis.com/tasks/v1";
 const $ = (id) => document.getElementById(id);
 const enc = encodeURIComponent;
+const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const collapsed = () => matchMedia("(max-width: 699px)").matches;
 
 /* ---------- Storage (falls back to memory if localStorage is blocked) ---------- */
 const mem = {};
@@ -253,7 +367,7 @@ const store = {
 const getJSON = (k, fallback) => { try { const v = store.get(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
 
 const settings = Object.assign(
-  { clientId: "", geminiKey: "", model: CONFIG.DEFAULT_MODEL, taskListId: "" },
+  { clientId: "", geminiKey: "", model: CONFIG.DEFAULT_MODEL, taskListId: "", theme: "auto", density: "comfortable" },
   getJSON("gc.settings", {})
 );
 const saveSettings = () => store.set("gc.settings", JSON.stringify(settings));
@@ -261,8 +375,9 @@ const clientId = () => (CONFIG.CLIENT_ID || settings.clientId || "").trim();
 
 const state = {
   token: null, tokenExp: 0, demo: true,
-  events: [], tasks: [], lists: [], lastSync: null, syncing: false,
-  log: [], history: [], aiBusy: false,
+  events: [], tasks: [], lists: [], calendars: [], lastSync: null, syncing: false, fetchedDays: 0,
+  log: [], history: [], aiBusy: false, aiStatus: "",
+  editing: false, addTarget: null,
 };
 
 /* ---------- Dates ---------- */
@@ -275,8 +390,7 @@ const localISO = (d) => `${ymd(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:0
 const fmtTime = (d) => { let h = d.getHours(); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return `${h}:${pad(d.getMinutes())} ${ap}`; };
 const fmtHHMM = (s) => { const [h,m] = s.split(":").map(Number); const d = new Date(); d.setHours(h, m, 0, 0); return fmtTime(d); };
 function fmtDay(d){
-  const t0 = startOfDay(new Date());
-  const diff = Math.round((startOfDay(d) - t0) / 86400000);
+  const diff = Math.round((startOfDay(d) - startOfDay(new Date())) / 86400000);
   if (diff === 0) return "Today";
   if (diff === 1) return "Tomorrow";
   if (diff === -1) return "Yesterday";
@@ -284,10 +398,18 @@ function fmtDay(d){
 }
 const dayInSentence = (d) => { const s = fmtDay(d); return /^(Today|Tomorrow|Yesterday)$/.test(s) ? s.toLowerCase() : s; };
 const fmtShort = (d) => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+function countdown(d){
+  const mins = Math.round((d - new Date()) / 60000);
+  if (mins < 1) return "Starting now";
+  if (mins < 60) return `In ${mins} min`;
+  if (mins < 24 * 60) { const h = Math.floor(mins / 60), m = mins % 60; return `In ${h} hr${m ? ` ${m} min` : ""}`; }
+  return `${fmtDay(d)} at ${fmtTime(d)}`;
+}
 
 /* ---------- Text helpers ---------- */
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const stripHtml = (s) => { if (!s) return ""; try { return new DOMParser().parseFromString(s, "text/html").body.textContent.trim(); } catch { return s; } };
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /* Google Tasks' API stores a due DATE only. Tasks added here keep their time as a
    first line in the notes ("Due at 3:00 PM"), which this app reads back. */
@@ -305,13 +427,14 @@ function taskTime(due, notes){
 const notesWithoutTime = (n) => (n || "").trim().replace(/^due at[^\n]*\n?/i, "").trim();
 
 /* ---------- Normalizing Google data ---------- */
-function normEvent(e){
+function normEvent(e, cal){
   const allDay = !!e.start.date;
   return {
     kind: "event", id: e.id, title: e.summary || "(No title)", allDay,
     start: allDay ? parseYmd(e.start.date) : new Date(e.start.dateTime),
     end: allDay ? parseYmd(e.end.date) : new Date(e.end.dateTime || e.start.dateTime),
     location: e.location || "", details: stripHtml(e.description), link: e.htmlLink || "",
+    calId: cal.id, color: cal.color || "",
   };
 }
 function normTask(t, list){
@@ -324,7 +447,7 @@ function normTask(t, list){
 
 /* ---------- Cache so the page shows something instantly ---------- */
 function saveCache(){
-  store.set("gc.cache", JSON.stringify({ events: state.events, tasks: state.tasks, lists: state.lists, lastSync: state.lastSync }));
+  store.set("gc.cache", JSON.stringify({ events: state.events, tasks: state.tasks, lists: state.lists, calendars: state.calendars, lastSync: state.lastSync, fetchedDays: state.fetchedDays }));
 }
 function loadCache(){
   const c = getJSON("gc.cache", null);
@@ -332,6 +455,7 @@ function loadCache(){
   state.events = (c.events || []).map((e) => ({ ...e, start: new Date(e.start), end: new Date(e.end) }));
   state.tasks = (c.tasks || []).map((t) => ({ ...t, due: t.due ? new Date(t.due) : null, at: t.at ? new Date(t.at) : null }));
   state.lists = c.lists || [];
+  state.calendars = c.calendars || [];
   state.lastSync = c.lastSync ? new Date(c.lastSync) : null;
   return true;
 }
@@ -340,30 +464,609 @@ function loadCache(){
 function loadDemo(){
   const t0 = startOfDay(new Date());
   const at = (day, h, m) => { const d = addDays(t0, day); d.setHours(h, m, 0, 0); return d; };
-  const ev = (id, title, start, end, location = "", details = "") => ({ kind:"event", id, title, start, end, allDay:false, location, details, link:"" });
-  const tk = (id, title, day, notes = "") => {
+  const cals = { p: { id: "demo-personal", title: "Personal", color: "#7986CB", primary: true, selected: true },
+                 s: { id: "demo-school", title: "School", color: "#33B679", primary: false, selected: true } };
+  const ev = (id, c, title, start, end, location = "", details = "") =>
+    ({ kind:"event", id, title, start, end, allDay:false, location, details, link:"", calId: cals[c].id, color: cals[c].color });
+  const lists = { m: { id: "demo-mine", title: "My Tasks" }, s: { id: "demo-classes", title: "Classes" } };
+  const tk = (id, l, title, day, notes = "") => {
     const due = day === null ? null : addDays(t0, day);
-    return { kind:"task", id, listId:"demo", listTitle:"My Tasks", title, due, at: taskTime(due, notes), notes };
+    return { kind:"task", id, listId: lists[l].id, listTitle: lists[l].title, title, due, at: taskTime(due, notes), notes };
   };
-  state.lists = [{ id: "demo", title: "My Tasks" }];
+  state.calendars = [cals.p, cals.s];
+  state.lists = [lists.m, lists.s];
   state.events = [
-    ev("e1", "Morning lecture", at(0,9,0), at(0,9,50), "Room 204"),
-    ev("e2", "Study group", at(0,13,0), at(0,14,30), "Library, 2nd floor", "Bring the practice exam"),
-    ev("e3", "Work shift", at(0,16,0), at(0,19,0)),
-    ev("e4", "Call home", at(0,20,30), at(0,21,0)),
-    ev("e5", "Dentist appointment", at(1,10,30), at(1,11,30), "Smile Dental"),
-    ev("e6", "Project check-in", at(2,15,0), at(2,15,45)),
-    { kind:"event", id:"e7", title:"Weekend trip", start:addDays(t0,4), end:addDays(t0,6), allDay:true, location:"", details:"", link:"" },
+    ev("e1", "s", "Morning lecture", at(0,9,0), at(0,9,50), "Room 204"),
+    ev("e2", "s", "Study group", at(0,13,0), at(0,14,30), "Library, 2nd floor", "Bring the practice exam"),
+    ev("e3", "p", "Work shift", at(0,16,0), at(0,19,0)),
+    ev("e4", "p", "Call home", at(0,20,30), at(0,21,0)),
+    ev("e5", "p", "Dentist appointment", at(1,10,30), at(1,11,30), "Smile Dental"),
+    ev("e6", "s", "Project check-in", at(2,15,0), at(2,15,45)),
+    ev("e8", "s", "Lab section", at(3,11,0), at(3,12,15), "Room 118"),
+    { kind:"event", id:"e7", title:"Weekend trip", start:addDays(t0,4), end:addDays(t0,6), allDay:true, location:"", details:"", link:"", calId: cals.p.id, color: cals.p.color },
   ];
   state.tasks = [
-    tk("t1", "Pay phone bill", -1),
-    tk("t2", "Submit lab report", 0, "Due at 11:59 PM"),
-    tk("t3", "Email advisor about spring classes", 0),
-    tk("t4", "Read chapter 6", 1),
-    tk("t5", "Problem set 4", 3, "Due at 5:00 PM\nQuestions 1 through 8"),
-    tk("t6", "Renew library books", null),
+    tk("t1", "m", "Pay phone bill", -1),
+    tk("t2", "s", "Submit lab report", 0, "Due at 11:59 PM"),
+    tk("t3", "s", "Email advisor about spring classes", 0),
+    tk("t4", "s", "Read chapter 6", 1),
+    tk("t5", "s", "Problem set 4", 3, "Due at 5:00 PM\nQuestions 1 through 8"),
+    tk("t6", "m", "Renew library books", null),
   ];
   state.lastSync = null;
+}
+
+/* ---------- Filters shared by every widget ---------- */
+const terms = (s) => String(s || "").toLowerCase().split(",").map((t) => t.trim()).filter(Boolean);
+function textOk(item, f){
+  const inc = terms(f.include), exc = terms(f.exclude);
+  if (!inc.length && !exc.length) return true;
+  const hay = [item.title, item.location, item.details, item.notes].join(" ").toLowerCase();
+  if (inc.length && !inc.some((t) => hay.includes(t))) return false;
+  return !exc.some((t) => hay.includes(t));
+}
+const defaultCalIds = () => state.calendars.filter((c) => c.selected).map((c) => c.id);
+function calOk(e, f){
+  if (!state.calendars.length || !e.calId) return true;
+  return (f.calendars || defaultCalIds()).includes(e.calId);
+}
+const listOk = (t, f) => !f.lists || f.lists.includes(t.listId);
+const tickStyle = (e) => (state.calendars.length > 1 && /^#[0-9a-f]{3,8}$/i.test(e.color || "") ? ` style="--c:${e.color}"` : "");
+
+/* ---------- Rows (shared by all list widgets) ---------- */
+function eventRow(e, now){
+  const t0 = startOfDay(new Date());
+  let cls = "row event", when, sub = "", badge = "";
+  if (e.allDay) when = "All day";
+  else {
+    when = e.start < t0 ? "Earlier" : fmtTime(e.start);
+    sub = "to " + fmtTime(e.end);
+    if (now) {
+      if (e.end <= now) cls += " past";
+      else if (e.start <= now) { cls += " current"; badge = `<span class="badge">Now</span>`; }
+    }
+  }
+  const title = e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : esc(e.title);
+  const meta = (e.location ? `<div class="meta">${esc(e.location)}</div>` : "") + (e.details ? `<div class="meta clamp">${esc(e.details)}</div>` : "");
+  return `<li class="${cls}"><div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
+    <div class="mark"><span class="tick"${tickStyle(e)}></span></div>
+    <div class="body"><div class="title">${title}${badge}</div>${meta}</div></li>`;
+}
+function taskRow(t, when, sub = "", overdue = false){
+  const notes = notesWithoutTime(t.notes);
+  const meta = (notes ? `<div class="meta clamp">${esc(notes)}</div>` : "") +
+    (state.lists.length > 1 && t.listTitle ? `<div class="meta">${esc(t.listTitle)}</div>` : "");
+  return `<li class="row task${overdue ? " overdue" : ""}" data-task="${esc(t.id)}" data-list="${esc(t.listId)}">
+    <div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
+    <div class="mark"><button class="check" data-complete aria-label="Mark ${esc(t.title)} complete"></button></div>
+    <div class="body"><div class="title">${esc(t.title)}</div>${meta}</div></li>`;
+}
+const nowRow = (now) => `<li class="now"><div class="when"><span class="hl">${fmtTime(now)}</span></div><div class="now-line" aria-hidden="true"></div></li>`;
+function grouped(items, keyOf, rowOf){
+  const groups = new Map();
+  for (const it of items) { const k = keyOf(it); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
+  let html = "";
+  for (const [label, rows] of groups) html += `<h3 class="day">${esc(label)}</h3><ol class="rail">${rows.map(rowOf).join("")}</ol>`;
+  return html;
+}
+
+/* ---------- Widget renderers: each takes its filters and returns {html, count} ---------- */
+function renderToday(f){
+  const now = new Date(), t0 = startOfDay(now), t1 = addDays(t0, 1);
+  const anytime = [], timed = [];
+  let nE = 0, nT = 0;
+  if (f.events) for (const e of state.events) {
+    if (!(e.start < t1 && e.end > t0) || !calOk(e, f) || !textOk(e, f)) continue;
+    if (e.allDay && !f.allDay) continue;
+    if (!e.allDay && !f.past && e.end <= now) continue;
+    nE++;
+    if (e.allDay) anytime.push(eventRow(e));
+    else timed.push({ at: e.start < t0 ? t0 : e.start, html: eventRow(e, now) });
+  }
+  if (f.tasks) for (const t of [...state.tasks].sort((a, b) => (a.due || 0) - (b.due || 0))) {
+    if (!t.due || t.due >= t1 || !listOk(t, f) || !textOk(t, f)) continue;
+    if (t.due < t0) { if (!f.overdue) continue; nT++; anytime.push(taskRow(t, "Overdue", fmtShort(t.due), true)); continue; }
+    nT++;
+    if (t.at) timed.push({ at: t.at, html: taskRow(t, fmtTime(t.at), "due") });
+    else anytime.push(taskRow(t, "Today", "due"));
+  }
+  timed.sort((a, b) => a.at - b.at);
+  const parts = [...anytime];
+  let placed = false;
+  for (const x of timed) { if (!placed && x.at > now) { parts.push(nowRow(now)); placed = true; } parts.push(x.html); }
+  if (timed.length && !placed) parts.push(nowRow(now));
+  const count = [nE && plural(nE, "event"), nT && plural(nT, "task")].filter(Boolean).join(" and ");
+  return { count, html: parts.length ? `<ol class="rail">${parts.join("")}</ol>` : `<p class="empty">Nothing on today.</p>` };
+}
+
+function renderEvents(f){
+  const now = new Date(), t0 = startOfDay(now);
+  const from = f.from === "today" ? t0 : addDays(t0, 1);
+  const until = addDays(t0, f.days + 1);
+  const up = state.events.filter((e) =>
+    e.start < until && (f.from === "today" ? e.end > now : e.start >= from) &&
+    (f.allDay || !e.allDay) && calOk(e, f) && textOk(e, f)
+  ).sort((a, b) => a.start - b.start);
+  const shown = up.slice(0, f.limit);
+  if (!shown.length) return { html: `<p class="empty">Nothing in the next ${plural(f.days, "day")}.</p>` };
+  let html = grouped(shown, (e) => fmtDay(e.start < t0 ? t0 : e.start), (e) => eventRow(e, f.from === "today" ? now : null));
+  if (up.length > shown.length) html += `<a class="more" href="https://calendar.google.com" target="_blank" rel="noopener">${up.length - shown.length} more in Google Calendar</a>`;
+  return { html };
+}
+
+function renderTasks(f){
+  const t0 = startOfDay(new Date()), t1 = addDays(t0, 1);
+  const limitDay = f.taskDays > 0 ? addDays(t0, f.taskDays + 1) : null;
+  const pick = state.tasks.filter((t) => {
+    if (!listOk(t, f) || !textOk(t, f)) return false;
+    if (!t.due) return f.undated;
+    if (t.due < t0) return f.overdueT;
+    if (t.due < t1) return f.todayT;
+    return f.upcoming && (!limitDay || t.due < limitDay);
+  });
+  const dated = pick.filter((t) => t.due).sort((a, b) => (a.at || a.due) - (b.at || b.due));
+  const all = [...dated, ...pick.filter((t) => !t.due)];
+  const shown = all.slice(0, f.limit);
+  if (!shown.length) return { html: `<p class="empty">No tasks match.</p>` };
+  let html = grouped(shown,
+    (t) => !t.due ? "No date" : t.due < t0 ? "Overdue" : fmtDay(t.due),
+    (t) => t.due && t.due < t0 ? taskRow(t, fmtShort(t.due), "", true) : taskRow(t, t.at ? fmtTime(t.at) : "Any time", t.at ? "due" : ""));
+  if (all.length > shown.length) html += `<a class="more" href="https://tasks.google.com" target="_blank" rel="noopener">${all.length - shown.length} more in Google Tasks</a>`;
+  return { html, count: plural(all.length, "task") };
+}
+
+function renderNext(f){
+  const now = new Date(), t0 = startOfDay(now);
+  const evs = state.events.filter((e) => !e.allDay && e.end > now && calOk(e, f) && textOk(e, f)).sort((a, b) => a.start - b.start);
+  const current = evs.filter((e) => e.start <= now);
+  const next = evs.find((e) => e.start > now);
+  const link = (e) => e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : esc(e.title);
+  let html = "";
+  for (const e of current) html += `<div class="nx"><div class="nx-when"><span class="hl">Now</span> until ${fmtTime(e.end)}</div>
+      <div class="nx-title">${link(e)}</div>${e.location ? `<div class="meta">${esc(e.location)}</div>` : ""}</div>`;
+  if (next) html += `<div class="nx"><div class="nx-count">${esc(countdown(next.start))}</div><div class="nx-title">${link(next)}</div>
+      <div class="meta">${esc(fmtDay(next.start))}, ${fmtTime(next.start)} to ${fmtTime(next.end)}${next.location ? `, ${esc(next.location)}` : ""}</div></div>`;
+  if (f.tasks) {
+    const key = (t) => t.at || addDays(t.due, 1);
+    const t = state.tasks.filter((t) => t.due && listOk(t, f) && textOk(t, f) && (t.at ? t.at > now : t.due >= t0)).sort((a, b) => key(a) - key(b))[0];
+    if (t) html += `<div class="nx"><div class="meta">Next task</div><ol class="rail">${taskRow(t, t.at ? fmtTime(t.at) : "Any time", dayInSentence(t.due))}</ol></div>`;
+  }
+  return { html: html || `<p class="empty">Nothing else scheduled.</p>` };
+}
+
+function renderWeek(f){
+  const t0 = startOfDay(new Date());
+  let total = 0, html = "";
+  for (let i = 0; i < f.weekDays; i++) {
+    const d0 = addDays(t0, i), d1 = addDays(t0, i + 1);
+    const items = [];
+    if (f.events) for (const e of state.events) {
+      if (e.start < d1 && e.end > d0 && calOk(e, f) && textOk(e, f))
+        items.push({ sort: e.allDay ? 0 : e.start.getTime(), html: `<li class="wk"><span class="shape"${tickStyle(e)}></span><span class="wk-time">${e.allDay ? "All day" : fmtTime(e.start)}</span><span class="wk-text">${esc(e.title)}</span></li>` });
+    }
+    if (f.tasks) for (const t of state.tasks) {
+      if (t.due && t.due >= d0 && t.due < d1 && listOk(t, f) && textOk(t, f))
+        items.push({ sort: t.at ? t.at.getTime() : d1.getTime(), html: `<li class="wk task"><span class="shape"></span><span class="wk-time">${t.at ? fmtTime(t.at) : "Task"}</span><span class="wk-text">${esc(t.title)}</span></li>` });
+    }
+    items.sort((a, b) => a.sort - b.sort);
+    total += items.length;
+    const shown = items.slice(0, 4).map((x) => x.html).join("");
+    const more = items.length > 4 ? `<li class="wk-more">${items.length - 4} more</li>` : "";
+    const label = i < 2 ? fmtDay(d0) : d0.toLocaleDateString(undefined, { weekday: "short" });
+    const sub = i < 2 ? d0.toLocaleDateString(undefined, { month: "short", day: "numeric" }) : fmtShort(d0);
+    html += `<div class="wk-day"><div class="wk-label">${esc(label)}<small>${esc(sub)}</small></div>
+      <ul class="wk-items">${shown || `<li class="wk-free">Nothing planned</li>`}${more}</ul></div>`;
+  }
+  return { html, count: plural(total, "item") };
+}
+
+/* ---------- Widget catalog ---------- */
+const TYPES = {
+  today:  { name: "Today's schedule", desc: "A timeline of today, with a line showing the current time.",
+            defaults: { events: true, tasks: true, allDay: true, past: true, overdue: true, calendars: null, lists: null, include: "", exclude: "" },
+            fields: ["events", "tasks", "allDay", "past", "overdue", "calendars", "lists", "include", "exclude"], render: renderToday },
+  next:   { name: "Next up", desc: "What's happening now and a countdown to what's next.",
+            defaults: { tasks: true, calendars: null, lists: null, include: "", exclude: "" },
+            fields: ["tasks", "calendars", "lists", "include", "exclude"], render: renderNext },
+  week:   { name: "Week ahead", desc: "A compact look at the coming days.",
+            defaults: { weekDays: 7, events: true, tasks: true, calendars: null, lists: null, include: "", exclude: "" },
+            fields: ["weekDays", "events", "tasks", "calendars", "lists", "include", "exclude"], render: renderWeek },
+  events: { name: "Upcoming events", desc: "Events coming up, grouped by day.",
+            defaults: { from: "tomorrow", days: 14, limit: 10, allDay: true, calendars: null, include: "", exclude: "" },
+            fields: ["from", "days", "limit", "allDay", "calendars", "include", "exclude"], render: renderEvents },
+  tasks:  { name: "Upcoming tasks", desc: "Open tasks, grouped by due date.",
+            defaults: { overdueT: false, todayT: false, upcoming: true, undated: true, taskDays: 0, limit: 10, lists: null, include: "", exclude: "" },
+            fields: ["overdueT", "todayT", "upcoming", "undated", "taskDays", "limit", "lists", "include", "exclude"], render: renderTasks },
+  ai:     { name: "Add with AI", desc: "Describe events and tasks in your own words.", defaults: {}, fields: [] },
+  notes:  { name: "Notes", desc: "A scratchpad saved on this device.", defaults: {}, fields: [] },
+};
+const PRESETS = [
+  { type: "today" }, { type: "next" }, { type: "week" }, { type: "events" }, { type: "tasks" },
+  { type: "tasks", title: "Overdue tasks", desc: "Only tasks past their due date.", f: { overdueT: true, todayT: false, upcoming: false, undated: false } },
+  { type: "tasks", title: "Tasks without a date", desc: "Open tasks that have no due date.", f: { overdueT: false, todayT: false, upcoming: false, undated: true } },
+  { type: "ai" }, { type: "notes" },
+];
+const FIELDS = {
+  events:   { kind: "check", label: "Show events" },
+  tasks:    { kind: "check", label: "Show tasks" },
+  allDay:   { kind: "check", label: "Show all-day events" },
+  past:     { kind: "check", label: "Show events that already ended" },
+  overdue:  { kind: "check", label: "Show overdue tasks" },
+  overdueT: { kind: "check", label: "Include overdue tasks" },
+  todayT:   { kind: "check", label: "Include tasks due today" },
+  upcoming: { kind: "check", label: "Include tasks due later" },
+  undated:  { kind: "check", label: "Include tasks with no date" },
+  from:     { kind: "select", label: "Start from", options: [["tomorrow", "Tomorrow"], ["today", "Today (what's left of it)"]] },
+  weekDays: { kind: "select", label: "Days to show", num: true, options: [["3", "3 days"], ["5", "5 days"], ["7", "7 days"], ["14", "14 days"]] },
+  days:     { kind: "number", label: "Days ahead", min: 1, max: CONFIG.MAX_FETCH_DAYS },
+  taskDays: { kind: "number", label: "Only tasks due within this many days", min: 0, max: 365, hint: "0 means no limit." },
+  limit:    { kind: "number", label: "Maximum rows", min: 1, max: 50 },
+  calendars:{ kind: "calendars", label: "Calendars" },
+  lists:    { kind: "lists", label: "Task lists" },
+  include:  { kind: "text", label: "Only show items containing", hint: "Separate words with commas. Matches titles, locations, and notes." },
+  exclude:  { kind: "text", label: "Hide items containing", hint: "Separate words with commas." },
+};
+
+/* ---------- Layout model: columns of widget ids, saved per device ---------- */
+const newId = () => "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function makeWidget(type, extra = {}){
+  return { type, title: extra.title || "", height: null, f: { ...JSON.parse(JSON.stringify(TYPES[type].defaults)), ...(extra.f || {}) } };
+}
+function defaultLayout(){
+  const widgets = {};
+  const add = (type) => { const id = newId(); widgets[id] = makeWidget(type); return id; };
+  const a = add("today"), b = add("ai"), c = add("events"), d = add("tasks");
+  return window.innerWidth < 700
+    ? { v: 1, columns: [{ fr: 1, ids: [a, b, c, d] }], widgets }
+    : { v: 1, columns: [{ fr: 1.6, ids: [a, b] }, { fr: 1, ids: [c, d] }], widgets };
+}
+function normalizeLayout(l){
+  if (!l || !Array.isArray(l.columns) || !l.columns.length || typeof l.widgets !== "object") return null;
+  const seen = new Set();
+  const out = { v: 1, widgets: {}, columns: l.columns.slice(0, 4).map((c) => ({ fr: Math.max(0.3, +c.fr || 1), ids: [] })) };
+  l.columns.slice(0, 4).forEach((c, i) => {
+    for (const id of c.ids || []) {
+      const w = l.widgets[id];
+      if (!w || !TYPES[w.type] || seen.has(id)) continue;
+      seen.add(id);
+      out.widgets[id] = { type: w.type, title: String(w.title || ""), height: w.height ? Math.max(140, Math.min(1600, +w.height)) : null,
+                          f: { ...JSON.parse(JSON.stringify(TYPES[w.type].defaults)), ...(w.f || {}) } };
+      out.columns[i].ids.push(id);
+    }
+  });
+  return out;
+}
+let layout = normalizeLayout(getJSON("gc.layout", null)) || defaultLayout();
+const saveLayout = () => store.set("gc.layout", JSON.stringify(layout));
+const widgetName = (w) => w.title || TYPES[w.type].name;
+const findCol = (id) => layout.columns.findIndex((c) => c.ids.includes(id));
+function fetchDays(){
+  let d = CONFIG.MIN_FETCH_DAYS;
+  for (const w of Object.values(layout.widgets)) {
+    if (w.type === "events") d = Math.max(d, w.f.days);
+    if (w.type === "week") d = Math.max(d, w.f.weekDays);
+  }
+  return Math.min(d, CONFIG.MAX_FETCH_DAYS);
+}
+const maybeRefetch = () => { if (!state.demo && fetchDays() > state.fetchedDays) refresh(); };
+
+/* ---------- Building the board ---------- */
+function shell(id){
+  const w = layout.widgets[id], def = TYPES[w.type], name = widgetName(w);
+  const el = document.createElement("section");
+  el.className = `panel widget w-${w.type}${w.height ? " fixed" : ""}`;
+  el.dataset.wid = id;
+  if (w.height) el.style.height = w.height + "px";
+  el.innerHTML = `<div class="w-edit">
+      <button class="w-handle" data-handle aria-label="Move ${esc(name)}. Arrow keys also move it."><span class="grip" aria-hidden="true"></span>Move</button>
+      <span class="w-spacer"></span>
+      <button class="btn small" data-wedit>Edit</button>
+      <button class="btn small danger" data-wremove>Remove</button>
+    </div>
+    <div class="panel-head"><h2>${esc(name)}</h2><span class="count"></span></div>
+    <div class="w-body"></div>
+    <button class="w-resize" data-resize aria-label="Resize ${esc(name)}. Up and down arrows change height, Escape fits content."></button>`;
+  const body = el.querySelector(".w-body");
+  if (w.type === "ai") {
+    body.innerHTML = `<div class="ai-log" aria-live="polite"></div>
+      <div class="composer"><textarea class="ai-input" rows="2" enterkeyhint="send" aria-label="Describe what to add"
+        placeholder="Dentist Thursday at 3, and finish the problem set by Friday 5pm"></textarea>
+      <button class="btn primary" data-ai-send>Send</button></div>`;
+  }
+  if (w.type === "notes") {
+    body.innerHTML = `<textarea class="notes" aria-label="${esc(name)}" placeholder="Jot something down. Notes stay on this device."></textarea>`;
+    body.querySelector("textarea").value = store.get("gc.notes." + id) || "";
+  }
+  return el;
+}
+
+function buildBoard(){
+  const drafts = {};
+  document.querySelectorAll(".ai-input").forEach((t) => (drafts[t.closest(".widget").dataset.wid] = t.value));
+  const board = $("board");
+  board.innerHTML = "";
+  layout.columns.forEach((col, ci) => {
+    if (ci > 0) {
+      const d = document.createElement("div");
+      d.className = "divider"; d.dataset.div = ci; d.tabIndex = state.editing ? 0 : -1;
+      d.setAttribute("role", "separator"); d.setAttribute("aria-label", "Resize columns with left and right arrows");
+      d.innerHTML = "<span></span>";
+      board.appendChild(d);
+    }
+    const c = document.createElement("div");
+    c.className = "column"; c.dataset.col = ci; c.style.flexGrow = col.fr;
+    for (const id of col.ids) c.appendChild(shell(id));
+    c.insertAdjacentHTML("beforeend", `<button class="drop-empty" data-add-to="${ci}">Add widget here</button>`);
+    board.appendChild(c);
+  });
+  document.querySelectorAll(".ai-input").forEach((t) => { const id = t.closest(".widget").dataset.wid; if (drafts[id]) t.value = drafts[id]; });
+  $("colCount").textContent = plural(layout.columns.length, "column");
+  renderData(); renderLog();
+}
+
+function renderData(){
+  document.querySelectorAll(".widget").forEach((el) => {
+    const w = layout.widgets[el.dataset.wid];
+    const def = w && TYPES[w.type];
+    if (!def?.render) return;
+    const out = def.render(w.f);
+    el.querySelector(".w-body").innerHTML = out.html;
+    el.querySelector(".count").textContent = out.count || "";
+  });
+}
+
+function render(){
+  const now = new Date();
+  $("weekday").textContent = now.toLocaleDateString(undefined, { weekday: "long" });
+  $("dateline").textContent = now.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+  renderData();
+}
+
+/* ---------- Customize mode ---------- */
+function setEditing(on){
+  state.editing = on;
+  document.body.classList.toggle("editing", on);
+  $("editBar").hidden = !on;
+  $("customizeBtn").hidden = on;
+  document.querySelectorAll(".divider").forEach((d) => (d.tabIndex = on ? 0 : -1));
+  if (!on) saveLayout();
+}
+
+function addWidget(preset, colIndex){
+  const id = newId();
+  layout.widgets[id] = makeWidget(preset.type, preset);
+  let ci = colIndex;
+  if (ci == null || !layout.columns[ci]) {
+    ci = 0;
+    layout.columns.forEach((c, i) => { if (c.ids.length < layout.columns[ci].ids.length) ci = i; });
+  }
+  layout.columns[ci].ids.push(id);
+  saveLayout(); buildBoard(); maybeRefetch();
+  const el = document.querySelector(`[data-wid="${id}"]`);
+  if (el) { el.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" }); el.classList.add("flash"); }
+}
+
+function removeWidget(id){
+  const ci = findCol(id); if (ci < 0) return;
+  const pos = layout.columns[ci].ids.indexOf(id);
+  const w = layout.widgets[id];
+  layout.columns[ci].ids.splice(pos, 1);
+  delete layout.widgets[id];
+  saveLayout(); buildBoard();
+  toast(`Removed ${widgetName(w)}`, false, { label: "Undo", fn: () => {
+    layout.widgets[id] = w;
+    const col = layout.columns[Math.min(ci, layout.columns.length - 1)];
+    col.ids.splice(Math.min(pos, col.ids.length), 0, id);
+    saveLayout(); buildBoard();
+  } });
+}
+
+function moveWidget(id, dir){
+  const ci = findCol(id); if (ci < 0) return;
+  const ids = layout.columns[ci].ids, pos = ids.indexOf(id);
+  const prev = layout.columns[ci - 1], next = layout.columns[ci + 1];
+  if (dir === "up" && pos > 0) [ids[pos - 1], ids[pos]] = [ids[pos], ids[pos - 1]];
+  else if (dir === "down" && pos < ids.length - 1) [ids[pos + 1], ids[pos]] = [ids[pos], ids[pos + 1]];
+  else if ((dir === "left" || (dir === "up" && collapsed())) && prev) { ids.splice(pos, 1); prev.ids.splice(dir === "up" ? prev.ids.length : Math.min(pos, prev.ids.length), 0, id); }
+  else if ((dir === "right" || (dir === "down" && collapsed())) && next) { ids.splice(pos, 1); next.ids.splice(dir === "down" ? 0 : Math.min(pos, next.ids.length), 0, id); }
+  else return;
+  saveLayout(); buildBoard();
+  document.querySelector(`[data-wid="${id}"] [data-handle]`)?.focus();
+}
+
+function setColumns(n){
+  n = Math.max(1, Math.min(4, n));
+  while (layout.columns.length < n) layout.columns.push({ fr: 1, ids: [] });
+  while (layout.columns.length > n) { const gone = layout.columns.pop(); layout.columns[layout.columns.length - 1].ids.push(...gone.ids); }
+  saveLayout(); buildBoard();
+}
+
+/* Dragging a widget: the widget itself moves through the page as the placeholder,
+   and a small label follows your finger or pointer. */
+let drag = null;
+function startDrag(e, el){
+  e.preventDefault();
+  const ghost = document.createElement("div");
+  ghost.className = "drag-ghost"; ghost.textContent = el.querySelector("h2").textContent;
+  document.body.appendChild(ghost);
+  document.body.classList.add("drag-active");
+  el.classList.add("dragging");
+  drag = { el, ghost, x: e.clientX, y: e.clientY };
+  positionGhost();
+  document.addEventListener("pointermove", onDragMove);
+  document.addEventListener("pointerup", endDrag);
+  document.addEventListener("pointercancel", endDrag);
+  requestAnimationFrame(autoScroll);
+}
+function positionGhost(){ drag.ghost.style.left = drag.x + "px"; drag.ghost.style.top = drag.y + "px"; }
+function onDragMove(e){ drag.x = e.clientX; drag.y = e.clientY; positionGhost(); placeDragged(); }
+function placeDragged(){
+  const stacked = collapsed();
+  let best = null, bestD = Infinity;
+  for (const c of document.querySelectorAll(".column")) {
+    const r = c.getBoundingClientRect();
+    const a = stacked ? drag.y : drag.x, lo = stacked ? r.top : r.left, hi = stacked ? r.bottom : r.right;
+    const d = a < lo ? lo - a : a > hi ? a - hi : 0;
+    if (d < bestD) { bestD = d; best = c; }
+  }
+  if (!best) return;
+  let before = best.querySelector(":scope > .drop-empty");
+  for (const it of best.querySelectorAll(":scope > .widget")) {
+    if (it === drag.el) continue;
+    const r = it.getBoundingClientRect();
+    if (drag.y < r.top + r.height / 2) { before = it; break; }
+  }
+  if (drag.el.parentElement !== best || drag.el.nextElementSibling !== before) best.insertBefore(drag.el, before);
+}
+function autoScroll(){
+  if (!drag) return;
+  const m = 80;
+  const dy = drag.y < m ? -(m - drag.y) / 3 : drag.y > innerHeight - m ? (drag.y - (innerHeight - m)) / 3 : 0;
+  if (dy) { scrollBy(0, dy); placeDragged(); }
+  requestAnimationFrame(autoScroll);
+}
+function endDrag(){
+  if (!drag) return;
+  document.removeEventListener("pointermove", onDragMove);
+  document.removeEventListener("pointerup", endDrag);
+  document.removeEventListener("pointercancel", endDrag);
+  drag.ghost.remove(); drag.el.classList.remove("dragging"); document.body.classList.remove("drag-active");
+  document.querySelectorAll(".column").forEach((c, i) => {
+    layout.columns[i].ids = [...c.querySelectorAll(":scope > .widget")].map((w) => w.dataset.wid);
+  });
+  drag = null;
+  saveLayout();
+}
+
+/* Resizing height from the bottom edge */
+function startResize(e, el){
+  e.preventDefault();
+  const id = el.dataset.wid, startY = e.clientY, startH = el.getBoundingClientRect().height;
+  el.classList.add("fixed");
+  document.body.classList.add("drag-active");
+  const move = (ev) => { el.style.height = Math.round(Math.min(1600, Math.max(140, startH + ev.clientY - startY))) + "px"; };
+  const up = () => {
+    document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerup", up);
+    document.removeEventListener("pointercancel", up);
+    document.body.classList.remove("drag-active");
+    layout.widgets[id].height = Math.round(parseFloat(el.style.height));
+    saveLayout();
+  };
+  document.addEventListener("pointermove", move);
+  document.addEventListener("pointerup", up);
+  document.addEventListener("pointercancel", up);
+}
+function setHeight(id, h){
+  const el = document.querySelector(`[data-wid="${id}"]`);
+  layout.widgets[id].height = h;
+  if (el) { el.classList.toggle("fixed", !!h); el.style.height = h ? h + "px" : ""; }
+  saveLayout();
+}
+
+/* Resizing column widths from the dividers */
+function startDivider(e, d){
+  e.preventDefault();
+  const i = +d.dataset.div, L = layout.columns[i - 1], R = layout.columns[i];
+  const total = layout.columns.reduce((s, c) => s + c.fr, 0);
+  const cols = document.querySelectorAll(".column");
+  const usable = $("board").getBoundingClientRect().width - (layout.columns.length - 1) * d.getBoundingClientRect().width;
+  const pxPerFr = usable / total, startX = e.clientX, l0 = L.fr, r0 = R.fr;
+  d.classList.add("active"); document.body.classList.add("drag-active");
+  const move = (ev) => {
+    const min = 0.3;
+    const dfr = Math.max(min - l0, Math.min(r0 - min, (ev.clientX - startX) / pxPerFr));
+    L.fr = +(l0 + dfr).toFixed(3); R.fr = +(r0 - dfr).toFixed(3);
+    cols[i - 1].style.flexGrow = L.fr; cols[i].style.flexGrow = R.fr;
+  };
+  const up = () => {
+    document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerup", up);
+    document.removeEventListener("pointercancel", up);
+    d.classList.remove("active"); document.body.classList.remove("drag-active");
+    saveLayout();
+  };
+  document.addEventListener("pointermove", move);
+  document.addEventListener("pointerup", up);
+  document.addEventListener("pointercancel", up);
+}
+function nudgeDivider(d, dir){
+  const i = +d.dataset.div, L = layout.columns[i - 1], R = layout.columns[i];
+  const step = 0.1 * dir;
+  if (L.fr + step < 0.3 || R.fr - step < 0.3) return;
+  L.fr = +(L.fr + step).toFixed(3); R.fr = +(R.fr - step).toFixed(3);
+  const cols = document.querySelectorAll(".column");
+  cols[i - 1].style.flexGrow = L.fr; cols[i].style.flexGrow = R.fr;
+  saveLayout();
+}
+
+/* ---------- Widget settings dialog (built from FIELDS, so every filter works the same way) ---------- */
+let editingId = null;
+function fieldHtml(key, val){
+  const s = FIELDS[key];
+  const hint = s.hint ? `<small>${esc(s.hint)}</small>` : "";
+  if (s.kind === "check") return `<label class="check-field"><input type="checkbox" name="${key}"${val ? " checked" : ""}>${esc(s.label)}</label>`;
+  if (s.kind === "number") return `<label class="field"><span>${esc(s.label)}</span><input type="number" inputmode="numeric" name="${key}" min="${s.min}" max="${s.max}" value="${esc(val)}">${hint}</label>`;
+  if (s.kind === "text") return `<label class="field"><span>${esc(s.label)}</span><input name="${key}" value="${esc(val)}" autocomplete="off">${hint}</label>`;
+  if (s.kind === "select") return `<label class="field"><span>${esc(s.label)}</span><select name="${key}">${s.options.map(([v, l]) => `<option value="${v}"${String(val) === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+  const items = s.kind === "calendars" ? state.calendars : state.lists;
+  const on = val || (s.kind === "calendars" ? defaultCalIds() : state.lists.map((l) => l.id));
+  if (!items.length) return `<fieldset><legend>${esc(s.label)}</legend><small>Connect Google to choose ${s.kind === "calendars" ? "calendars" : "task lists"}.</small></fieldset>`;
+  return `<fieldset><legend>${esc(s.label)}</legend>${items.map((it) => `<label class="check-field"><input type="checkbox" name="${key}" value="${esc(it.id)}"${on.includes(it.id) ? " checked" : ""}>${s.kind === "calendars" ? `<span class="swatch"${/^#[0-9a-f]{3,8}$/i.test(it.color || "") ? ` style="--c:${it.color}"` : ""}></span>` : ""}${esc(it.title)}</label>`).join("")}</fieldset>`;
+}
+function readField(form, key){
+  const s = FIELDS[key];
+  const el = form.querySelector(`[name="${key}"]`);
+  if (s.kind === "check") return el.checked;
+  if (s.kind === "number") { const v = Math.round(+el.value); return Math.min(s.max, Math.max(s.min, Number.isFinite(v) ? v : s.min)); }
+  if (s.kind === "text") return el.value.trim();
+  if (s.kind === "select") return s.num ? +el.value : el.value;
+  const boxes = [...form.querySelectorAll(`[name="${key}"]`)];
+  if (!boxes.length) return null;
+  const on = boxes.filter((b) => b.checked).map((b) => b.value);
+  const all = s.kind === "calendars" ? defaultCalIds() : state.lists.map((l) => l.id);
+  return on.length === all.length && all.every((id) => on.includes(id)) ? null : on;
+}
+function openWidgetSettings(id){
+  editingId = id;
+  const w = layout.widgets[id], def = TYPES[w.type];
+  const heights = [["fit", "Fit content"], ["260", "Short"], ["400", "Medium"], ["560", "Tall"], ["760", "Extra tall"]];
+  const hv = w.height ? String(w.height) : "fit";
+  if (!heights.some(([v]) => v === hv)) heights.push([hv, `Custom (${w.height} px)`]);
+  $("wdH").textContent = `Edit ${widgetName(w)}`;
+  $("wdType").textContent = def.desc;
+  $("wdForm").innerHTML = `
+    <label class="field"><span>Name</span><input name="title" value="${esc(w.title)}" placeholder="${esc(def.name)}" autocomplete="off"></label>
+    <label class="field"><span>Height</span><select name="height">${heights.map(([v, l]) => `<option value="${v}"${v === hv ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
+      <small>Fixed heights scroll inside. While customizing you can also drag the bottom edge.</small></label>
+    ${def.fields.length ? `<h3 class="section-title">Filters</h3>` : ""}
+    ${def.fields.map((k) => fieldHtml(k, w.f[k])).join("")}`;
+  $("wdialog").showModal(); $("wdH").focus();
+}
+function saveWidgetSettings(){
+  const form = $("wdForm"), w = layout.widgets[editingId];
+  if (!w) return;
+  w.title = form.querySelector('[name="title"]').value.trim();
+  const hv = form.querySelector('[name="height"]').value;
+  w.height = hv === "fit" ? null : +hv;
+  for (const k of TYPES[w.type].fields) w.f[k] = readField(form, k);
+  saveLayout(); $("wdialog").close(); buildBoard(); maybeRefetch();
+  toast("Widget updated");
+}
+function duplicateWidget(){
+  const w = layout.widgets[editingId]; if (!w) return;
+  const ci = findCol(editingId), id = newId();
+  layout.widgets[id] = JSON.parse(JSON.stringify(w));
+  layout.widgets[id].title = `${widgetName(w)} copy`;
+  layout.columns[ci].ids.splice(layout.columns[ci].ids.indexOf(editingId) + 1, 0, id);
+  saveLayout(); $("wdialog").close(); buildBoard();
+  document.querySelector(`[data-wid="${id}"]`)?.classList.add("flash");
+}
+function openAddDialog(colIndex){
+  state.addTarget = colIndex ?? null;
+  $("presetList").innerHTML = PRESETS.map((p, i) =>
+    `<button class="preset" data-preset="${i}"><strong>${esc(p.title || TYPES[p.type].name)}</strong><span>${esc(p.desc || TYPES[p.type].desc)}</span></button>`).join("");
+  $("adialog").showModal(); $("adH").focus();
 }
 
 /* ---------- Google sign-in (Google Identity Services, token model) ---------- */
@@ -378,13 +1081,16 @@ function initTokenClient(){
     scope: SCOPES.join(" "),
     callback: (resp) => {
       if (resp.error) { setStatus("Sign-in failed: " + resp.error, true); return; }
-      if (!google.accounts.oauth2.hasGrantedAllScopes(resp, ...SCOPES)) {
-        toast("Allow both calendar and tasks access so everything can sync.", true);
-      }
+      if (!google.accounts.oauth2.hasGrantedAllScopes(resp, ...CORE_SCOPES)) toast("Allow calendar and tasks access so everything can sync.", true);
       state.token = resp.access_token;
       state.tokenExp = Date.now() + (Number(resp.expires_in || 3600) - 60) * 1000;
       store.set("gc.token", JSON.stringify({ token: state.token, exp: state.tokenExp }));
-      if (state.demo) { state.demo = false; state.events = []; state.tasks = []; state.lists = []; }
+      store.set("gc.scopes", SCOPE_VERSION);
+      if (state.demo) {
+        state.demo = false; state.events = []; state.tasks = []; state.lists = []; state.calendars = [];
+        for (const w of Object.values(layout.widgets)) { if ("calendars" in w.f) w.f.calendars = null; if ("lists" in w.f) w.f.lists = null; }
+        saveLayout();
+      }
       store.set("gc.connected", "1");
       updateChrome(); render(); refresh();
     },
@@ -393,30 +1099,23 @@ function initTokenClient(){
     },
   });
 }
-
 function connect(){
   if (!clientId()) { openSettings("Add your Google OAuth client ID to connect."); return; }
   initTokenClient();
   if (!tokenClient) { setStatus("Google sign-in is still loading. Try again in a moment.", true); return; }
   // Must run directly inside the tap handler so iOS Safari allows the pop-up.
-  tokenClient.requestAccessToken({ prompt: store.get("gc.connected") ? "" : "consent" });
+  const upToDate = store.get("gc.connected") && store.get("gc.scopes") === SCOPE_VERSION;
+  tokenClient.requestAccessToken({ prompt: upToDate ? "" : "consent" });
 }
-
-function expireSession(){
-  state.token = null; state.tokenExp = 0;
-  store.del("gc.token");
-  updateChrome();
-}
-
+function expireSession(){ state.token = null; state.tokenExp = 0; store.del("gc.token"); updateChrome(); }
 function signOut(){
   if (state.token && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(state.token, () => {});
   expireSession();
-  ["gc.connected", "gc.cache"].forEach(store.del);
+  ["gc.connected", "gc.cache", "gc.scopes"].forEach(store.del);
   state.demo = true; loadDemo();
   render(); updateChrome(); setStatus("");
   toast("Disconnected from Google");
 }
-
 async function gfetch(url, opts = {}){
   if (!tokenValid()) { expireSession(); throw new AuthError("Session ended"); }
   const r = await fetch(url, { ...opts, headers: { Authorization: "Bearer " + state.token, "Content-Type": "application/json", ...(opts.headers || {}) } });
@@ -435,26 +1134,51 @@ async function refresh(){
   if (!tokenValid()) { expireSession(); return; }
   state.syncing = true; setStatus("Syncing…");
   try {
-    const t0 = startOfDay(new Date());
-    const t1 = addDays(t0, CONFIG.UPCOMING_DAYS + 1);
+    const days = fetchDays();
+    const t0 = startOfDay(new Date()), t1 = addDays(t0, days + 1);
+
+    let cals;
+    try {
+      const cl = await gfetch(`${CAL}/users/me/calendarList?maxResults=50`);
+      cals = (cl.items || []).filter((c) => !c.deleted).map((c) => ({
+        id: c.id, title: c.summaryOverride || c.summary || c.id, color: c.backgroundColor || "", primary: !!c.primary, selected: !!(c.primary || c.selected),
+      })).sort((a, b) => b.primary - a.primary);
+    } catch (err) {
+      if (err instanceof AuthError) throw err;
+      cals = [];
+    }
+    if (!cals.length) cals = [{ id: "primary", title: "Calendar", color: "", primary: true, selected: true }];
+
     const evParams = new URLSearchParams({ singleEvents: "true", orderBy: "startTime", timeMin: t0.toISOString(), timeMax: t1.toISOString(), maxResults: "250" });
-    const [ev, lists] = await Promise.all([
-      gfetch(`${CAL}/calendars/primary/events?${evParams}`),
+    const [evResults, lists] = await Promise.all([
+      Promise.allSettled(cals.slice(0, 25).map((c) => gfetch(`${CAL}/calendars/${enc(c.id)}/events?${evParams}`).then((r) => ({ c, items: r.items || [] })))),
       gfetch(`${TASKS}/users/@me/lists?maxResults=100`),
     ]);
+    if (evResults.some((r) => r.status === "rejected" && r.reason instanceof AuthError)) throw new AuthError("Session ended");
+
+    const seen = new Set(), events = [];
+    for (const r of evResults) {
+      if (r.status !== "fulfilled") continue;
+      for (const e of r.value.items) {
+        if (e.status === "cancelled" || (e.attendees || []).some((a) => a.self && a.responseStatus === "declined")) continue;
+        const n = normEvent(e, r.value.c);
+        const key = (e.iCalUID || e.id) + "|" + n.start.getTime();
+        if (seen.has(key)) continue;
+        seen.add(key); events.push(n);
+      }
+    }
+    events.sort((a, b) => a.start - b.start);
+
     const listItems = (lists.items || []).map((l) => ({ id: l.id, title: l.title }));
     const tkParams = new URLSearchParams({ showCompleted: "false", showHidden: "false", maxResults: "100" });
     const perList = await Promise.all(listItems.map((l) =>
       gfetch(`${TASKS}/lists/${enc(l.id)}/tasks?${tkParams}`).then((r) =>
         (r.items || []).filter((t) => t.status !== "completed" && !t.deleted && t.title).map((t) => normTask(t, l)))
     ));
-    state.events = (ev.items || [])
-      .filter((e) => e.status !== "cancelled" && !(e.attendees || []).some((a) => a.self && a.responseStatus === "declined"))
-      .map(normEvent);
-    state.tasks = perList.flat();
-    state.lists = listItems;
-    state.lastSync = new Date();
-    saveCache(); render();
+
+    state.calendars = cals; state.events = events; state.tasks = perList.flat(); state.lists = listItems;
+    state.lastSync = new Date(); state.fetchedDays = days;
+    saveCache(); render(); updateChrome();
     setStatus("Synced " + fmtTime(state.lastSync));
   } catch (err) {
     if (!(err instanceof AuthError)) setStatus("Sync failed: " + err.message, true);
@@ -463,149 +1187,32 @@ async function refresh(){
   }
 }
 
-/* ---------- Rendering ---------- */
-function eventRow(e, now){
-  const t0 = startOfDay(new Date());
-  let cls = "row event", when, sub = "", badge = "";
-  if (e.allDay) {
-    when = "All day";
-  } else {
-    when = e.start < t0 ? "Earlier" : fmtTime(e.start);
-    sub = "to " + fmtTime(e.end);
-    if (now) {
-      if (e.end <= now) cls += " past";
-      else if (e.start <= now) { cls += " current"; badge = `<span class="badge">Now</span>`; }
-    }
-  }
-  const title = e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : esc(e.title);
-  const meta = [
-    e.location ? `<div class="meta">${esc(e.location)}</div>` : "",
-    e.details ? `<div class="meta clamp">${esc(e.details)}</div>` : "",
-  ].join("");
-  return `<li class="${cls}"><div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
-    <div class="mark"><span class="tick"></span></div>
-    <div class="body"><div class="title">${title}${badge}</div>${meta}</div></li>`;
-}
-
-function taskRow(t, when, sub = "", overdue = false){
-  const notes = notesWithoutTime(t.notes);
-  const showList = state.lists.length > 1 && t.listTitle;
-  const meta = [
-    notes ? `<div class="meta clamp">${esc(notes)}</div>` : "",
-    showList ? `<div class="meta">${esc(t.listTitle)}</div>` : "",
-  ].join("");
-  return `<li class="row task${overdue ? " overdue" : ""}" data-task="${esc(t.id)}" data-list="${esc(t.listId)}">
-    <div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
-    <div class="mark"><button class="check" data-complete aria-label="Mark ${esc(t.title)} complete"></button></div>
-    <div class="body"><div class="title">${esc(t.title)}</div>${meta}</div></li>`;
-}
-
-const nowRow = (now) => `<li class="now"><div class="when"><span class="hl">${fmtTime(now)}</span></div><div class="now-line" aria-hidden="true"></div></li>`;
-
-function renderToday(){
-  const now = new Date(), t0 = startOfDay(now), t1 = addDays(t0, 1);
-  const anytime = [], timed = [];
-  let nEvents = 0, nTasks = 0;
-
-  for (const e of state.events) {
-    if (!(e.start < t1 && e.end > t0)) continue;
-    nEvents++;
-    if (e.allDay) anytime.push(eventRow(e));
-    else timed.push({ at: e.start < t0 ? t0 : e.start, html: eventRow(e, now) });
-  }
-  const dueSoon = state.tasks.filter((t) => t.due && t.due < t1).sort((a, b) => a.due - b.due);
-  for (const t of dueSoon) {
-    nTasks++;
-    if (t.due < t0) anytime.push(taskRow(t, "Overdue", fmtShort(t.due), true));
-    else if (t.at) timed.push({ at: t.at, html: taskRow(t, fmtTime(t.at), "due") });
-    else anytime.push(taskRow(t, "Today", "due"));
-  }
-  timed.sort((a, b) => a.at - b.at);
-
-  const parts = [...anytime];
-  let placed = false;
-  for (const x of timed) {
-    if (!placed && x.at > now) { parts.push(nowRow(now)); placed = true; }
-    parts.push(x.html);
-  }
-  if (timed.length && !placed) parts.push(nowRow(now));
-
-  const bits = [];
-  if (nEvents) bits.push(`${nEvents} event${nEvents > 1 ? "s" : ""}`);
-  if (nTasks) bits.push(`${nTasks} task${nTasks > 1 ? "s" : ""}`);
-  $("todaySummary").textContent = bits.join(" and ");
-  $("todayList").innerHTML = parts.length
-    ? `<ol class="rail">${parts.join("")}</ol>`
-    : `<p class="empty">Nothing on today. Add something below by describing it.</p>`;
-}
-
-function grouped(items, keyOf, rowOf){
-  const groups = new Map();
-  for (const it of items) { const k = keyOf(it); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(it); }
-  let html = "";
-  for (const [label, rows] of groups) html += `<h3 class="day">${esc(label)}</h3><ol class="rail">${rows.map(rowOf).join("")}</ol>`;
-  return html;
-}
-
-function renderUpcomingEvents(){
-  const t1 = addDays(startOfDay(new Date()), 1);
-  const up = state.events.filter((e) => e.start >= t1).sort((a, b) => a.start - b.start);
-  const shown = up.slice(0, CONFIG.UPCOMING_LIMIT);
-  if (!shown.length) { $("eventsList").innerHTML = `<p class="empty">Nothing in the next ${CONFIG.UPCOMING_DAYS} days.</p>`; return; }
-  let html = grouped(shown, (e) => fmtDay(e.start), (e) => eventRow(e));
-  if (up.length > shown.length) html += `<a class="more" href="https://calendar.google.com" target="_blank" rel="noopener">${up.length - shown.length} more in Google Calendar</a>`;
-  $("eventsList").innerHTML = html;
-}
-
-function renderUpcomingTasks(){
-  const t1 = addDays(startOfDay(new Date()), 1);
-  const dated = state.tasks.filter((t) => t.due && t.due >= t1).sort((a, b) => (a.at || a.due) - (b.at || b.due));
-  const undated = state.tasks.filter((t) => !t.due);
-  const all = [...dated, ...undated];
-  const shown = all.slice(0, CONFIG.UPCOMING_LIMIT);
-  if (!shown.length) { $("tasksList").innerHTML = `<p class="empty">No upcoming tasks.</p>`; return; }
-  let html = grouped(shown,
-    (t) => t.due ? fmtDay(t.due) : "No date",
-    (t) => taskRow(t, t.at ? fmtTime(t.at) : "Any time", t.at ? "due" : ""));
-  if (all.length > shown.length) html += `<a class="more" href="https://tasks.google.com" target="_blank" rel="noopener">${all.length - shown.length} more in Google Tasks</a>`;
-  $("tasksList").innerHTML = html;
-}
-
-function render(){
-  const now = new Date();
-  $("weekday").textContent = now.toLocaleDateString(undefined, { weekday: "long" });
-  $("dateline").textContent = now.toLocaleDateString(undefined, { month: "long", day: "numeric" });
-  renderToday(); renderUpcomingEvents(); renderUpcomingTasks();
-}
-
 function updateChrome(){
-  const connected = !state.demo;
-  const live = tokenValid();
+  const connected = !state.demo, live = tokenValid();
   $("refreshBtn").hidden = !live;
   $("connectBtn").hidden = live;
   $("connectBtn").textContent = connected ? "Reconnect" : "Connect Google Calendar";
   $("signOutBtn").hidden = !connected;
-
   const n = $("notice");
+  n.hidden = false;
   if (state.demo) {
-    n.hidden = false;
     $("noticeText").textContent = clientId()
       ? "This is sample data. Connect Google Calendar to see your own schedule."
       : "This is sample data. Add your Google client ID in Settings, then connect to see your own schedule.";
     $("noticeBtn").textContent = clientId() ? "Connect Google Calendar" : "Open settings";
   } else if (!live) {
-    n.hidden = false;
     $("noticeText").textContent = "Your Google session ended, so this may be out of date. Reconnect to sync again.";
     $("noticeBtn").textContent = "Reconnect";
-  } else {
-    n.hidden = true;
-  }
+  } else if (store.get("gc.scopes") !== SCOPE_VERSION) {
+    $("noticeText").textContent = "Reconnect once so the app can show all your calendars, not just the main one.";
+    $("noticeBtn").textContent = "Reconnect";
+  } else n.hidden = true;
 }
 
 /* ---------- Completing tasks ---------- */
 async function completeTask(row){
   const id = row.dataset.task, listId = row.dataset.list;
-  row.classList.add("done");
+  document.querySelectorAll(`.row[data-task="${CSS.escape(id)}"]`).forEach((r) => r.classList.add("done"));
   row.querySelector("[data-complete]").disabled = true;
   try {
     if (!state.demo) await gfetch(`${TASKS}/lists/${enc(listId)}/tasks/${enc(id)}`, { method: "PATCH", body: JSON.stringify({ status: "completed" }) });
@@ -614,8 +1221,7 @@ async function completeTask(row){
     setTimeout(render, 350);
     toast("Task completed");
   } catch (err) {
-    row.classList.remove("done");
-    row.querySelector("[data-complete]").disabled = false;
+    render();
     toast(err instanceof AuthError ? "Reconnect Google to complete tasks." : "Couldn't complete task: " + err.message, true);
   }
 }
@@ -644,34 +1250,27 @@ Rules:
 - "reply" is one or two plain sentences saying what you prepared. The person reviews items before anything is added.
 - If the person asks to change something you proposed before, return the complete corrected list.`;
 }
-
 function parseLooseJSON(raw){
   const s = raw.replace(/```(?:json)?/gi, "").trim();
   const a = s.indexOf("{"), b = s.lastIndexOf("}");
   if (a < 0 || b < a) throw new Error("The AI's answer wasn't readable. Try rephrasing.");
   return JSON.parse(s.slice(a, b + 1));
 }
-
 function normHHMM(v){
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || "").trim());
   if (!m || +m[1] > 23 || +m[2] > 59) return null;
   return `${pad(+m[1])}:${m[2]}`;
 }
-
 function cleanItems(arr){
   if (!Array.isArray(arr)) return [];
   return arr.map((x) => ({
     kind: x.kind === "task" ? "task" : "event",
     title: String(x.title || "").trim().slice(0, 200),
     date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : null,
-    startTime: normHHMM(x.startTime),
-    endTime: normHHMM(x.endTime),
-    allDay: !!x.allDay,
-    location: String(x.location || "").trim(),
-    notes: String(x.notes || "").trim(),
+    startTime: normHHMM(x.startTime), endTime: normHHMM(x.endTime), allDay: !!x.allDay,
+    location: String(x.location || "").trim(), notes: String(x.notes || "").trim(),
   })).filter((x) => x.title && (x.kind === "task" || x.date));
 }
-
 function eventTimes(it){
   const start = parseYmd(it.date); const [sh, sm] = it.startTime.split(":").map(Number); start.setHours(sh, sm, 0, 0);
   let end;
@@ -679,7 +1278,6 @@ function eventTimes(it){
   else end = new Date(start.getTime() + 60 * 60000);
   return { start, end };
 }
-
 function describe(it){
   if (it.kind === "event") {
     const d = fmtDay(parseYmd(it.date));
@@ -691,8 +1289,11 @@ function describe(it){
   return `due ${dayInSentence(parseYmd(it.date))}${it.startTime ? ` at ${fmtHHMM(it.startTime)}` : ""}`;
 }
 
-async function callGemini(){
-  const model = (settings.model || CONFIG.DEFAULT_MODEL).trim();
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function geminiError(message, { retryable = false, skipModel = false } = {}){
+  const e = new Error(message); e.retryable = retryable; e.skipModel = skipModel; return e;
+}
+async function geminiOnce(model){
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${enc(model)}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": settings.geminiKey },
@@ -705,43 +1306,62 @@ async function callGemini(){
   if (!r.ok) {
     let msg = r.statusText;
     try { const j = await r.json(); msg = j.error?.message || msg; } catch {}
-    if (r.status === 429) throw new Error("Gemini's free-tier limit was reached. Wait a minute and send again.");
-    if (r.status === 404) throw new Error(`Gemini couldn't find the model "${model}". Check the model name in Settings.`);
-    if (r.status === 400 && /api key/i.test(msg)) throw new Error("Gemini rejected the API key. Check it in Settings.");
-    throw new Error("Gemini error: " + msg);
+    if ([500, 502, 503, 504].includes(r.status)) throw geminiError("Gemini's servers are busy right now.", { retryable: true });
+    if (r.status === 429) throw geminiError("Gemini's free-tier limit was reached.", { retryable: true });
+    if (r.status === 404) throw geminiError(`Gemini couldn't find the model "${model}". Check the model name in Settings.`, { skipModel: true });
+    if (r.status === 400 && /api key/i.test(msg)) throw geminiError("Gemini rejected the API key. Check it in Settings.");
+    throw geminiError("Gemini error: " + msg);
   }
   const data = await r.json();
   const parts = data.candidates?.[0]?.content?.parts || [];
   const raw = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("");
-  if (!raw) throw new Error("Gemini sent back an empty answer. Try rephrasing.");
+  if (!raw) throw geminiError("Gemini sent back an empty answer.", { retryable: true });
   return { raw, parsed: parseLooseJSON(raw) };
 }
+/* Tries the main model a few times with growing waits, then each fallback model. */
+async function callGemini(){
+  const primary = (settings.model || CONFIG.DEFAULT_MODEL).trim();
+  const models = [primary, ...CONFIG.FALLBACK_MODELS.filter((m) => m !== primary)];
+  const waits = [1500, 4000];
+  let lastErr;
+  for (const [mi, model] of models.entries()) {
+    for (let attempt = 0; attempt <= waits.length; attempt++) {
+      try {
+        if (mi > 0 && attempt === 0) setAiStatus("Main model is busy. Trying a lighter one…");
+        return await geminiOnce(model);
+      } catch (err) {
+        lastErr = err;
+        if (err.skipModel && models.length === 1) throw err;
+        if (!err.retryable) { if (err.skipModel) break; throw err; }
+        if (attempt < waits.length) { setAiStatus("Gemini is busy. Retrying…"); await sleep(waits[attempt]); }
+      }
+    }
+  }
+  throw lastErr?.retryable ? geminiError(lastErr.message + " Wait a minute, then tap Try again.") : lastErr;
+}
+function setAiStatus(text){ state.aiStatus = text; renderLog(); }
 
-async function sendAI(){
-  const input = $("aiInput");
-  const text = input.value.trim();
+async function sendAI(retryText, inputEl){
+  const text = (retryText ?? inputEl?.value ?? "").trim();
   if (!text || state.aiBusy) return;
   if (!settings.geminiKey) { openSettings("Add a Gemini API key to use AI task adding."); return; }
-  input.value = "";
+  if (retryText === undefined && inputEl) inputEl.value = "";
   state.log.push({ role: "user", text });
   state.history.push({ role: "user", text });
-  state.aiBusy = true; $("aiSend").disabled = true; renderLog();
+  state.aiBusy = true; renderLog();
   try {
     const { raw, parsed } = await callGemini();
     state.history.push({ role: "model", text: raw });
     const items = cleanItems(parsed.items);
     if (items.length) for (const m of state.log) if (m.prop?.status === "pending") m.prop.status = "replaced";
-    state.log.push({
-      role: "ai",
-      text: String(parsed.reply || (items.length ? "Here's what I put together." : "I didn't find anything to add.")),
-      prop: items.length ? { items, status: "pending" } : null,
-    });
+    state.log.push({ role: "ai", text: String(parsed.reply || (items.length ? "Here's what I put together." : "I didn't find anything to add.")),
+                     prop: items.length ? { items, status: "pending" } : null });
   } catch (err) {
     state.history.pop();
-    state.log.push({ role: "error", text: err.message });
+    state.log.push({ role: "error", text: err.message, retry: text });
   } finally {
     state.history = state.history.slice(-10);
-    state.aiBusy = false; $("aiSend").disabled = false; renderLog();
+    state.aiBusy = false; state.aiStatus = ""; renderLog();
   }
 }
 
@@ -753,26 +1373,21 @@ function propHtml(p, i){
       <div><div class="title">${esc(it.title)}</div><div class="meta">${it.kind === "event" ? "Event" : "Task"}, ${esc(describe(it))}</div>${it.notes ? `<div class="meta">${esc(it.notes)}</div>` : ""}</div>
       ${editable ? `<button class="link" data-remove="${i}:${j}" aria-label="Remove ${esc(it.title)}">Remove</button>` : "<span></span>"}</li>`).join("");
   let foot;
-  if (editable) {
-    const label = p.items.length === 1 ? "Add 1 item" : `Add ${p.items.length} items`;
-    foot = `<div class="prop-actions"><button class="btn primary" data-add="${i}">${label}</button><button class="btn" data-discard="${i}">Discard</button></div>`;
-  } else if (p.status === "adding") foot = `<p class="prop-status">Adding…</p>`;
+  if (editable) foot = `<div class="prop-actions"><button class="btn primary" data-add="${i}">${p.items.length === 1 ? "Add 1 item" : `Add ${p.items.length} items`}</button><button class="btn" data-discard="${i}">Discard</button></div>`;
+  else if (p.status === "adding") foot = `<p class="prop-status">Adding…</p>`;
   else foot = `<p class="prop-status">${esc(p.result)}</p>`;
   return `<ul class="props">${rows}</ul>${foot}`;
 }
-
 function renderLog(){
-  const el = $("aiLog");
-  if (!state.log.length && !state.aiBusy) {
-    el.innerHTML = `<p class="hint">Describe what you need to do in your own words. You'll review everything before it's added.</p>`;
-    return;
-  }
-  el.innerHTML = state.log.map((m, i) => {
+  let html;
+  if (!state.log.length && !state.aiBusy) html = `<p class="hint">Describe what you need to do in your own words. You'll review everything before it's added.</p>`;
+  else html = state.log.map((m, i) => {
     if (m.role === "user") return `<div class="msg user">${esc(m.text)}</div>`;
-    if (m.role === "error") return `<div class="msg error">${esc(m.text)}</div>`;
+    if (m.role === "error") return `<div class="msg error"><p>${esc(m.text)}</p>${m.retry && i === state.log.length - 1 && !state.aiBusy ? `<button class="btn" data-retry="${i}">Try again</button>` : ""}</div>`;
     return `<div class="msg ai"><p>${esc(m.text)}</p>${m.prop ? propHtml(m.prop, i) : ""}</div>`;
-  }).join("") + (state.aiBusy ? `<div class="msg thinking">Reading your request…</div>` : "");
-  el.scrollTop = el.scrollHeight;
+  }).join("") + (state.aiBusy ? `<div class="msg thinking">${esc(state.aiStatus || "Reading your request…")}</div>` : "");
+  document.querySelectorAll(".ai-log").forEach((el) => { el.innerHTML = html; el.scrollTop = el.scrollHeight; });
+  document.querySelectorAll("[data-ai-send]").forEach((b) => (b.disabled = state.aiBusy));
 }
 
 async function createItem(it){
@@ -780,11 +1395,13 @@ async function createItem(it){
     if (it.kind === "event") {
       const allDay = it.allDay || !it.startTime;
       const { start, end } = allDay ? { start: parseYmd(it.date), end: addDays(parseYmd(it.date), 1) } : eventTimes(it);
-      state.events.push({ kind: "event", id: "n" + Math.random(), title: it.title, start, end, allDay, location: it.location, details: it.notes, link: "" });
+      const cal = state.calendars[0] || {};
+      state.events.push({ kind: "event", id: "n" + Math.random(), title: it.title, start, end, allDay, location: it.location, details: it.notes, link: "", calId: cal.id, color: cal.color });
     } else {
       const due = it.date ? parseYmd(it.date) : null;
       const notes = it.startTime ? `Due at ${fmtHHMM(it.startTime)}${it.notes ? "\n" + it.notes : ""}` : it.notes;
-      state.tasks.push({ kind: "task", id: "n" + Math.random(), listId: "demo", listTitle: "My Tasks", title: it.title, due, at: taskTime(due, notes), notes });
+      const list = state.lists[0] || {};
+      state.tasks.push({ kind: "task", id: "n" + Math.random(), listId: list.id, listTitle: list.title, title: it.title, due, at: taskTime(due, notes), notes });
     }
     return;
   }
@@ -792,14 +1409,11 @@ async function createItem(it){
     const body = { summary: it.title };
     if (it.location) body.location = it.location;
     if (it.notes) body.description = it.notes;
-    if (it.allDay || !it.startTime) {
-      body.start = { date: it.date };
-      body.end = { date: ymd(addDays(parseYmd(it.date), 1)) };
-    } else {
+    if (it.allDay || !it.startTime) { body.start = { date: it.date }; body.end = { date: ymd(addDays(parseYmd(it.date), 1)) }; }
+    else {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const { start, end } = eventTimes(it);
-      body.start = { dateTime: localISO(start), timeZone: tz };
-      body.end = { dateTime: localISO(end), timeZone: tz };
+      body.start = { dateTime: localISO(start), timeZone: tz }; body.end = { dateTime: localISO(end), timeZone: tz };
     }
     return gfetch(`${CAL}/calendars/primary/events`, { method: "POST", body: JSON.stringify(body) });
   }
@@ -810,28 +1424,30 @@ async function createItem(it){
   if (it.date) body.due = `${it.date}T00:00:00.000Z`;
   return gfetch(`${TASKS}/lists/${enc(listId)}/tasks`, { method: "POST", body: JSON.stringify(body) });
 }
-
 async function addProposal(i){
-  const entry = state.log[i]; const p = entry?.prop;
+  const p = state.log[i]?.prop;
   if (!p || p.status !== "pending") return;
   if (!state.demo && !tokenValid()) { toast("Reconnect Google first, then tap Add again.", true); updateChrome(); return; }
   p.status = "adding"; renderLog();
-  const failed = [];
-  let added = 0;
+  const failed = []; let added = 0;
   for (const it of p.items) {
     try { await createItem(it); added++; }
     catch (err) { failed.push(`${it.title} (${err instanceof AuthError ? "session ended" : err.message})`); }
   }
   p.status = "done";
-  p.result = failed.length
-    ? `Added ${added} of ${p.items.length}. Not added: ${failed.join("; ")}.`
-    : `Added ${added} item${added === 1 ? "" : "s"}${state.demo ? " to the sample schedule" : ""}.`;
+  p.result = failed.length ? `Added ${added} of ${p.items.length}. Not added: ${failed.join("; ")}.`
+                           : `Added ${plural(added, "item")}${state.demo ? " to the sample schedule" : ""}.`;
   renderLog();
   if (state.demo) render(); else refresh();
-  toast(failed.length ? "Some items weren't added" : (added === 1 ? "Item added" : `${added} items added`), !!failed.length);
+  toast(failed.length ? "Some items weren't added" : `${plural(added, "item")} added`, !!failed.length);
 }
 
-/* ---------- Settings dialog ---------- */
+/* ---------- App settings dialog ---------- */
+function applyLook(){
+  const root = document.documentElement;
+  if (settings.theme === "auto") delete root.dataset.theme; else root.dataset.theme = settings.theme;
+  if (settings.density === "compact") root.dataset.density = "compact"; else delete root.dataset.density;
+}
 function openSettings(message){
   $("settingsMsg").textContent = message || "Saved on this device only.";
   $("setClient").value = CONFIG.CLIENT_ID || settings.clientId;
@@ -841,83 +1457,146 @@ function openSettings(message){
     : "From Google Cloud Console, Credentials. You can also paste it into CONFIG at the top of the script so every device has it.";
   $("setKey").value = settings.geminiKey;
   $("setModel").value = settings.model || CONFIG.DEFAULT_MODEL;
-  const sel = $("setList");
-  const opts = [`<option value="">Default list</option>`]
-    .concat(state.demo ? [] : state.lists.map((l) => `<option value="${esc(l.id)}">${esc(l.title)}</option>`));
-  sel.innerHTML = opts.join("");
-  sel.value = settings.taskListId || "";
+  $("setTheme").value = settings.theme;
+  $("setDensity").value = settings.density;
+  $("setList").innerHTML = [`<option value="">Default list</option>`]
+    .concat(state.demo ? [] : state.lists.map((l) => `<option value="${esc(l.id)}">${esc(l.title)}</option>`)).join("");
+  $("setList").value = settings.taskListId || "";
   updateChrome();
-  $("settings").showModal();
+  $("settings").showModal(); $("setH").focus();
 }
-
 function saveSettingsFromDialog(){
   const newClient = $("setClient").value.trim();
   if (!CONFIG.CLIENT_ID && newClient !== settings.clientId) { settings.clientId = newClient; tokenClient = null; initTokenClient(); }
   settings.geminiKey = $("setKey").value.trim();
   settings.model = $("setModel").value.trim() || CONFIG.DEFAULT_MODEL;
   settings.taskListId = $("setList").value;
-  saveSettings();
+  settings.theme = $("setTheme").value;
+  settings.density = $("setDensity").value;
+  saveSettings(); applyLook();
   $("settings").close();
   updateChrome();
   toast("Settings saved");
 }
+async function copyLayout(){
+  const text = JSON.stringify(layout);
+  try { await navigator.clipboard.writeText(text); toast("Layout copied. Paste it in Settings on another device."); }
+  catch { window.prompt("Copy this layout, then paste it on another device:", text); }
+}
+function pasteLayout(){
+  const text = window.prompt("Paste a layout you copied from another device:");
+  if (!text) return;
+  let l = null;
+  try { l = normalizeLayout(JSON.parse(text)); } catch {}
+  if (!l) { toast("That doesn't look like a layout from this app.", true); return; }
+  layout = l; saveLayout(); buildBoard(); maybeRefetch();
+  $("settings").close();
+  toast("Layout applied");
+}
 
 /* ---------- Small UI helpers ---------- */
-function setStatus(text, isError = false){
-  const el = $("status"); el.textContent = text; el.classList.toggle("error", isError);
-}
+function setStatus(text, isError = false){ const el = $("status"); el.textContent = text; el.classList.toggle("error", isError); }
 let toastTimer;
-function toast(text, isError = false){
-  const el = $("toast"); el.textContent = text; el.classList.toggle("error", isError); el.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), 2800);
+function toast(text, isError = false, action = null){
+  const el = $("toast"), btn = $("toastAction");
+  $("toastText").textContent = text; el.classList.toggle("error", isError); el.hidden = false;
+  btn.hidden = !action;
+  btn.onclick = action ? () => { el.hidden = true; action.fn(); } : null;
+  if (action) btn.textContent = action.label;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), action ? 6000 : 2800);
 }
 
 /* ---------- Wiring ---------- */
 function bind(){
   $("connectBtn").addEventListener("click", connect);
-  $("refreshBtn").addEventListener("click", refresh);
+  $("refreshBtn").addEventListener("click", () => refresh());
   $("settingsBtn").addEventListener("click", () => openSettings());
+  $("customizeBtn").addEventListener("click", () => setEditing(true));
+  $("doneEdit").addEventListener("click", () => setEditing(false));
+  $("addWidgetBtn").addEventListener("click", () => openAddDialog());
+  $("colMinus").addEventListener("click", () => setColumns(layout.columns.length - 1));
+  $("colPlus").addEventListener("click", () => setColumns(layout.columns.length + 1));
+  $("resetLayout").addEventListener("click", () => {
+    if (!confirm("Reset to the starting layout? Your widgets, sizes, and filters on this device will be replaced.")) return;
+    layout = defaultLayout(); saveLayout(); buildBoard();
+  });
   $("noticeBtn").addEventListener("click", () => (state.demo && !clientId() ? openSettings("Add your Google OAuth client ID to connect.") : connect()));
   $("saveSet").addEventListener("click", saveSettingsFromDialog);
   $("cancelSet").addEventListener("click", () => $("settings").close());
   $("signOutBtn").addEventListener("click", () => { $("settings").close(); signOut(); });
-  $("aiSend").addEventListener("click", sendAI);
-  $("aiInput").addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendAI(); }
+  $("copyLayout").addEventListener("click", copyLayout);
+  $("pasteLayout").addEventListener("click", pasteLayout);
+  $("wdSave").addEventListener("click", saveWidgetSettings);
+  $("wdCancel").addEventListener("click", () => $("wdialog").close());
+  $("wdDuplicate").addEventListener("click", duplicateWidget);
+  $("adCancel").addEventListener("click", () => $("adialog").close());
+  $("presetList").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-preset]"); if (!b) return;
+    $("adialog").close(); addWidget(PRESETS[+b.dataset.preset], state.addTarget);
   });
 
+  const board = $("board");
+  board.addEventListener("pointerdown", (e) => {
+    if (!state.editing || e.button > 0) return;
+    const h = e.target.closest("[data-handle]"); if (h) { startDrag(e, h.closest(".widget")); return; }
+    const r = e.target.closest("[data-resize]"); if (r) { startResize(e, r.closest(".widget")); return; }
+    const d = e.target.closest(".divider"); if (d && !collapsed()) startDivider(e, d);
+  });
+  board.addEventListener("dblclick", (e) => { const r = e.target.closest("[data-resize]"); if (r) setHeight(r.closest(".widget").dataset.wid, null); });
+
   document.addEventListener("click", (e) => {
-    const c = e.target.closest("[data-complete]");
-    if (c) { completeTask(c.closest(".row")); return; }
-    const add = e.target.closest("[data-add]");
-    if (add) { addProposal(+add.dataset.add); return; }
-    const dis = e.target.closest("[data-discard]");
+    const t = e.target;
+    const wid = t.closest(".widget")?.dataset.wid;
+    if (t.closest("[data-wedit]")) return openWidgetSettings(wid);
+    if (t.closest("[data-wremove]")) return removeWidget(wid);
+    const addTo = t.closest("[data-add-to]"); if (addTo) return openAddDialog(+addTo.dataset.addTo);
+    const c = t.closest("[data-complete]"); if (c) return completeTask(c.closest(".row"));
+    const send = t.closest("[data-ai-send]"); if (send) return sendAI(undefined, send.closest(".widget").querySelector(".ai-input"));
+    const add = t.closest("[data-add]"); if (add) return addProposal(+add.dataset.add);
+    const retry = t.closest("[data-retry]");
+    if (retry) { const i = +retry.dataset.retry, text = state.log[i]?.retry; if (text) { state.log.splice(i - 1, 2); sendAI(text); } return; }
+    const dis = t.closest("[data-discard]");
     if (dis) { const p = state.log[+dis.dataset.discard]?.prop; if (p) { p.status = "discarded"; renderLog(); } return; }
-    const rm = e.target.closest("[data-remove]");
-    if (rm) {
-      const [i, j] = rm.dataset.remove.split(":").map(Number);
-      const p = state.log[i]?.prop;
-      if (p) { p.items.splice(j, 1); if (!p.items.length) p.status = "discarded"; renderLog(); }
+    const rm = t.closest("[data-remove]");
+    if (rm) { const [i, j] = rm.dataset.remove.split(":").map(Number); const p = state.log[i]?.prop;
+      if (p) { p.items.splice(j, 1); if (!p.items.length) p.status = "discarded"; renderLog(); } }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const t = e.target;
+    if (t.classList?.contains("ai-input") && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendAI(undefined, t); return; }
+    const dirs = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+    if (t.matches?.("[data-handle]") && dirs[e.key]) { e.preventDefault(); moveWidget(t.closest(".widget").dataset.wid, dirs[e.key]); return; }
+    if (t.matches?.("[data-resize]")) {
+      const el = t.closest(".widget"), id = el.dataset.wid;
+      if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); const h = el.getBoundingClientRect().height + (e.key === "ArrowDown" ? 40 : -40); setHeight(id, Math.round(Math.max(140, Math.min(1600, h)))); }
+      if (e.key === "Escape") { e.preventDefault(); setHeight(id, null); }
+      return;
     }
+    if (t.classList?.contains("divider") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); nudgeDivider(t, e.key === "ArrowRight" ? 1 : -1); return; }
+    if (e.key === "Escape" && state.editing && !document.querySelector("dialog[open]")) setEditing(false);
+  });
+
+  let notesTimer;
+  document.addEventListener("input", (e) => {
+    if (!e.target.classList?.contains("notes")) return;
+    const id = e.target.closest(".widget").dataset.wid, val = e.target.value;
+    clearTimeout(notesTimer); notesTimer = setTimeout(() => store.set("gc.notes." + id, val), 300);
   });
 
   // Auto-update: poll while visible, and sync right away when you come back to the tab/app.
   setInterval(() => { if (document.visibilityState === "visible") refresh(); }, CONFIG.REFRESH_MINUTES * 60000);
-  setInterval(render, 60000); // keeps the "now" line moving
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState !== "visible") return;
-    render(); updateChrome(); refresh();
-  });
+  setInterval(() => { if (!drag) render(); }, 60000); // keeps the "now" line and countdowns moving
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); updateChrome(); refresh(); } });
 }
 
 function init(){
+  applyLook();
   const saved = getJSON("gc.token", null);
   if (saved && saved.exp > Date.now() + 30000) { state.token = saved.token; state.tokenExp = saved.exp; }
-  const wasConnected = !!store.get("gc.connected");
-  if (wasConnected) { state.demo = false; loadCache(); }
-  else loadDemo();
+  if (store.get("gc.connected")) { state.demo = false; loadCache(); } else loadDemo();
 
-  bind(); render(); renderLog(); updateChrome();
+  bind(); buildBoard(); render(); updateChrome();
   if (state.lastSync && !state.demo) setStatus("Last synced " + dayInSentence(state.lastSync) + " at " + fmtTime(state.lastSync));
 
   const s = document.createElement("script");
