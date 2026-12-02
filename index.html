@@ -71,6 +71,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.primary:not(:disabled):hover{background:color-mix(in srgb, var(--event) 85%, var(--ink))}
 .btn.danger{color:var(--danger)}
 .btn:disabled{opacity:.5;cursor:default}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
+a.btn.primary{color:var(--on-accent, #fff)}
 .link{background:none;border:0;padding:6px 4px;color:var(--muted);font-size:.85rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 
 .notice{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;
@@ -267,6 +269,67 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .toast.error{background:var(--danger);color:#fff}
 .toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px}
 
+/* Notes widget on the dashboard */
+.w-notes{cursor:pointer}
+.editing .w-notes{cursor:default}
+.today-note{display:block;color:inherit;text-decoration:none;border:1px solid var(--rule);border-radius:max(6px, calc(var(--radius) - 6px));padding:12px 14px;background:var(--paper)}
+.today-note:hover{border-color:color-mix(in srgb, var(--event) 55%, var(--rule))}
+.tn-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.tn-title{font-weight:800}
+.tn-line{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.6}
+.tn-line.done{color:var(--muted);text-decoration:line-through}
+.tn-empty{color:var(--muted)}
+.note-links{list-style:none;margin:10px 0 0;padding:0}
+.note-links a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 2px;border-bottom:1px solid var(--rule);color:inherit;text-decoration:none}
+.note-links a:hover .nl-t{text-decoration:underline}
+.nl-t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.nl-m{color:var(--muted);font-size:.85rem;white-space:nowrap}
+.note-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* Notes page */
+.notes-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:8px 0 20px}
+.notes-top h1{margin:0;font-size:clamp(1.9rem,4.5vw,2.6rem);font-weight:800;letter-spacing:-0.025em;line-height:1;flex:1 1 auto}
+.notes-sync{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.notes-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--gap);align-items:start}
+.notes-side{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto;padding:12px}
+.notes-side input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px;margin-bottom:6px}
+.side-h{font-size:.85rem;font-weight:800;color:var(--muted);margin:14px 10px 4px}
+.note-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:9px 10px;border-radius:max(6px, calc(var(--radius) - 8px));color:inherit;text-decoration:none}
+.note-item:hover{background:var(--paper)}
+.note-item.active{background:color-mix(in srgb, var(--event) 15%, var(--surface))}
+.note-item .t{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note-item .m{font-size:.78rem;color:var(--muted);white-space:nowrap;align-self:center}
+.note-item .p{grid-column:1 / -1;color:var(--muted);font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pin{font-size:.72rem;font-weight:800;color:var(--event);margin-left:4px}
+.note-panel{max-width:880px;padding:calc(var(--pad) + 4px) calc(var(--pad) + 8px)}
+.editor-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.day-nav{display:flex;gap:6px}
+.day-nav .btn{min-width:40px}
+.note-panel .editor-title{display:block;width:100%;margin:10px 0 4px;padding:2px 0;border:0;background:none;font-size:clamp(1.5rem,3.2vw,2.1rem);font-weight:800;letter-spacing:-0.02em;line-height:1.15}
+.note-panel .editor-title:focus{outline:none}
+.editor-title .rel{display:inline-block;font-size:.5em;vertical-align:.45em;margin-left:6px}
+.day-sched{margin:8px 0 4px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:8px 0}
+.day-sched summary{cursor:pointer;font-weight:800;padding:4px 0;color:var(--muted)}
+.day-sched .rail{margin-top:6px}
+.note-tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;background:var(--surface)}
+.note-body{display:block;width:100%;min-height:52vh;margin:0;padding:0;border:0;resize:none;background-color:transparent;font-size:1.06rem;line-height:1.75;
+  background-attachment:local;overflow:hidden}
+.note-body:focus{outline:none}
+:root:not([data-paper="plain"]):not([data-paper="dots"]) .note-body{
+  background-image:linear-gradient(to bottom, transparent calc(1.75em - 1px), color-mix(in srgb, var(--event) 20%, var(--rule)) calc(1.75em - 1px));background-size:100% 1.75em}
+:root[data-paper="dots"] .note-body{background-image:radial-gradient(color-mix(in srgb, var(--ink) 22%, transparent) 1px, transparent 1.4px);background-size:1.75em 1.75em;background-position:0 1.3em}
+.note-foot{color:var(--muted);font-size:.85rem;margin-top:10px;min-height:1.2em}
+.editor-empty{max-width:880px}
+.mobile-only{display:none !important}
+@media (max-width:799px){
+  .notes-layout{grid-template-columns:1fr}
+  .notes-side{position:static;max-height:none}
+  .notes-view.has-note .notes-side{display:none}
+  .notes-view:not(.has-note) .notes-editor{display:none}
+  .mobile-only{display:inline-flex !important}
+  .note-panel{padding:var(--pad)}
+}
+
 @media (max-width:480px){:root{--when-w:82px}.when{font-size:.9rem}.when small{font-size:.76rem}.date h1{font-size:2.3rem}.wk-day{grid-template-columns:84px minmax(0,1fr)}}
 @media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
 </style>
@@ -279,11 +342,13 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
       <span id="status" class="status" role="status"></span>
       <button id="refreshBtn" class="btn" hidden>Refresh</button>
       <button id="connectBtn" class="btn primary">Connect Google Calendar</button>
+      <a id="notesBtn" class="btn" href="#/notes">Notes</a>
       <button id="customizeBtn" class="btn">Customize</button>
       <button id="settingsBtn" class="btn">Settings</button>
     </div>
   </header>
 
+  <div id="dashView">
   <div id="notice" class="notice" hidden>
     <p id="noticeText"></p>
     <button id="noticeBtn" class="btn primary"></button>
@@ -305,6 +370,26 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
   </div>
 
   <main id="board" class="board"></main>
+  </div>
+
+  <div id="notesView" class="notes-view" hidden>
+    <header class="notes-top">
+      <a class="btn" href="#/">Back to planner</a>
+      <h1>Notes</h1>
+      <div class="notes-sync">
+        <span id="notesStatus" class="status" role="status"></span>
+        <button id="notesConnect" class="btn small" hidden>Reconnect</button>
+        <button id="newNoteBtn" class="btn primary">New note</button>
+      </div>
+    </header>
+    <div class="notes-layout">
+      <aside class="panel notes-side" aria-label="All notes">
+        <input id="notesSearch" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off">
+        <div id="notesList"></div>
+      </aside>
+      <section id="notesEditor" class="notes-editor" aria-label="Note editor"></section>
+    </div>
+  </div>
 </div>
 
 <!-- App settings -->
@@ -386,7 +471,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 
 /* ---------- Config ---------- */
 const CONFIG = {
-  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",                    // paste your OAuth client ID here (it's not a secret)
+  CLIENT_ID: "",                    // paste your OAuth client ID here (it's not a secret)
   DEFAULT_MODEL: "gemini-flash-latest",
   FALLBACK_MODELS: ["gemini-3.5-flash-lite"],  // tried in order if the main model is busy
   REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
@@ -398,8 +483,9 @@ const CORE_SCOPES = [
   "https://www.googleapis.com/auth/tasks",
 ];
 const CALLIST_SCOPE = "https://www.googleapis.com/auth/calendar.calendarlist.readonly";
-const SCOPES = [...CORE_SCOPES, CALLIST_SCOPE];
-const SCOPE_VERSION = "2";
+const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.appdata";   // a hidden app-only folder, used to sync notes
+const SCOPES = [...CORE_SCOPES, CALLIST_SCOPE, DRIVE_SCOPE];
+const SCOPE_VERSION = "3";
 const CAL = "https://www.googleapis.com/calendar/v3";
 const TASKS = "https://tasks.googleapis.com/tasks/v1";
 const $ = (id) => document.getElementById(id);
@@ -417,7 +503,7 @@ const store = {
 const getJSON = (k, fallback) => { try { const v = store.get(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
 
 const LOOK_DEFAULTS = { theme: "auto", tone: "slate", accent: "blue", now: "yellow", font: "atkinson", size: "default",
-                        radius: "soft", card: "outline", bg: "plain", density: "comfortable", header: "large" };
+                        radius: "soft", card: "outline", bg: "plain", density: "comfortable", header: "large", paper: "lined" };
 const savedSettings = getJSON("gc.settings", {});
 const settings = Object.assign({ clientId: "", geminiKey: "", model: CONFIG.DEFAULT_MODEL, taskListId: "", eventCalId: "" }, savedSettings);
 settings.look = { ...LOOK_DEFAULTS, ...(savedSettings.theme ? { theme: savedSettings.theme } : {}),
@@ -461,6 +547,7 @@ const LOOK_SELECTS = {
   bg:      ["Background", [["plain", "Plain"], ["dots", "Dot grid"], ["grid", "Graph paper"], ["glow", "Soft glow"]]],
   density: ["Spacing", [["comfortable", "Comfortable"], ["compact", "Compact"]]],
   header:  ["Date header", [["large", "Large"], ["compact", "Compact"]]],
+  paper:   ["Note paper", [["lined", "Lined"], ["dots", "Dotted"], ["plain", "Plain"]]],
 };
 const IMP_COLORS = { light: ["#2E8B57", "#B98A00", "#C62828"], dark: ["#6CCB8F", "#F2CC4B", "#F27474"] };
 const darkMedia = matchMedia("(prefers-color-scheme: dark)");
@@ -566,6 +653,7 @@ function loadCache(){
   state.lists = c.lists || [];
   state.calendars = c.calendars || [];
   state.lastSync = c.lastSync ? new Date(c.lastSync) : null;
+  state.fetchedDays = c.fetchedDays || 0;
   return true;
 }
 
@@ -834,7 +922,8 @@ const TYPES = {
             defaults: { overdueT: true, undated: true, taskDays: 0, limit: 15, lists: null, importance: null, include: "", exclude: "" },
             fields: ["importance", "overdueT", "undated", "taskDays", "limit", "lists", "include", "exclude"], render: renderPriorities },
   ai:     { name: "Add with AI", desc: "Describe events and tasks in your own words.", defaults: {}, fields: [] },
-  notes:  { name: "Notes", desc: "A scratchpad saved on this device.", defaults: {}, fields: [] },
+  notes:  { name: "Notes", desc: "Today's note and your recent notes. Tap it to open the notes page.",
+            defaults: { daily: true, recent: 3 }, fields: ["daily", "recent"], render: (f) => renderNotesWidget(f) },
 };
 const PRESETS = [
   { type: "today" }, { type: "priorities" },
@@ -862,6 +951,8 @@ const FIELDS = {
   calendars:{ kind: "calendars", label: "Calendars" },
   lists:    { kind: "lists", label: "Task lists" },
   importance:{ kind: "importance", label: "Importance" },
+  daily:    { kind: "check", label: "Show today's note" },
+  recent:   { kind: "number", label: "Recent notes to list", min: 0, max: 8 },
   include:  { kind: "text", label: "Only show items containing", hint: "Separate words with commas. Matches titles, locations, and notes." },
   exclude:  { kind: "text", label: "Hide items containing", hint: "Separate words with commas." },
 };
@@ -875,10 +966,10 @@ function makeWidget(type, extra = {}){
 function defaultLayout(){
   const widgets = {};
   const add = (type) => { const id = newId(); widgets[id] = makeWidget(type); return id; };
-  const a = add("today"), b = add("ai"), c = add("events"), d = add("tasks");
+  const a = add("today"), b = add("ai"), c = add("events"), d = add("tasks"), e = add("notes");
   return window.innerWidth < 700
-    ? { v: 1, columns: [{ fr: 1, ids: [a, b, c, d] }], widgets }
-    : { v: 1, columns: [{ fr: 1.6, ids: [a, b] }, { fr: 1, ids: [c, d] }], widgets };
+    ? { v: 1, columns: [{ fr: 1, ids: [a, e, b, c, d] }], widgets }
+    : { v: 1, columns: [{ fr: 1.6, ids: [a, b] }, { fr: 1, ids: [e, c, d] }], widgets };
 }
 function normalizeLayout(l){
   if (!l || !Array.isArray(l.columns) || !l.columns.length || typeof l.widgets !== "object") return null;
@@ -935,10 +1026,6 @@ function shell(id){
         placeholder="Dentist Thursday at 3, and finish the problem set by Friday 5pm"></textarea>
       <button class="btn primary" data-ai-send>Send</button></div>`;
   }
-  if (w.type === "notes") {
-    body.innerHTML = `<textarea class="notes" aria-label="${esc(name)}" placeholder="Jot something down. Notes stay on this device."></textarea>`;
-    body.querySelector("textarea").value = store.get("gc.notes." + id) || "";
-  }
   return el;
 }
 
@@ -982,6 +1069,7 @@ function render(){
   $("weekday").textContent = now.toLocaleDateString(undefined, { weekday: "long" });
   $("dateline").textContent = now.toLocaleDateString(undefined, { month: "long", day: "numeric" });
   renderData();
+  if (!$("notesView").hidden) refreshDaySchedule();
 }
 
 /* ---------- Customize mode ---------- */
@@ -1298,7 +1386,7 @@ async function gfetch(url, opts = {}){
   if (!r.ok) {
     let msg = r.statusText || "Request failed";
     try { const j = await r.json(); msg = j.error?.message || msg; } catch {}
-    throw new Error(msg);
+    const err = new Error(msg); err.status = r.status; throw err;
   }
   return r.status === 204 ? null : r.json();
 }
@@ -1355,6 +1443,7 @@ async function refresh(){
     state.calendars = cals; state.events = events; state.tasks = perList.flat(); state.lists = listItems;
     state.lastSync = new Date(); state.fetchedDays = days;
     saveCache(); render(); updateChrome();
+    syncNotes();
     setStatus("Synced " + fmtTime(state.lastSync));
   } catch (err) {
     if (!(err instanceof AuthError)) setStatus("Sync failed: " + err.message, true);
@@ -1380,7 +1469,7 @@ function updateChrome(){
     $("noticeText").textContent = "Your Google session ended, so this may be out of date. Reconnect to sync again.";
     $("noticeBtn").textContent = "Reconnect";
   } else if (store.get("gc.scopes") !== SCOPE_VERSION) {
-    $("noticeText").textContent = "Reconnect once so the app can show all your calendars, not just the main one.";
+    $("noticeText").textContent = "Reconnect once so your notes sync across devices and all your calendars show up.";
     $("noticeBtn").textContent = "Reconnect";
   } else n.hidden = true;
 }
@@ -1681,7 +1770,7 @@ function applyLook(look = settings.look){
   }
   set("--font", font.family);
   root.dataset.theme = mode;
-  root.dataset.card = L.card; root.dataset.bg = L.bg; root.dataset.radius = L.radius; root.dataset.header = L.header;
+  root.dataset.card = L.card; root.dataset.bg = L.bg; root.dataset.radius = L.radius; root.dataset.header = L.header; root.dataset.paper = L.paper;
   if (L.density === "compact") root.dataset.density = "compact"; else delete root.dataset.density;
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", tone[0]));
 }
@@ -1698,7 +1787,7 @@ function lookFormHtml(L){
     <fieldset><legend>Color palette</legend>${radios("tone", TONES, (k, t) => `<span class="chip tone" style="--c:${t[mode][0]};--c2:${t[mode][2]}"></span>`)}</fieldset>
     <fieldset><legend>Accent color</legend><small>Main buttons, focus rings, and events when you only have one calendar.</small>${radios("accent", ACCENTS, (k, a) => `<span class="chip" style="--c:${a[mode]}"></span>`)}</fieldset>
     <fieldset><legend>Current-time highlighter</legend>${radios("now", NOWS, (k, n) => `<span class="chip" style="--c:${n[mode][0]}"></span>`)}</fieldset>
-    <div class="two-up">${["font", "size", "radius", "card", "bg", "density", "header"].map(select).join("")}</div>`;
+    <div class="two-up">${["font", "size", "radius", "card", "bg", "density", "header", "paper"].map(select).join("")}</div>`;
 }
 function readLookForm(){
   const form = $("lookForm"), L = {};
@@ -1764,6 +1853,393 @@ function pasteLayout(){
   layout = l; saveLayout(); buildBoard(); maybeRefetch();
   $("settings").close();
   toast("Layout applied");
+}
+
+/* ---------- Notes: daily notes plus free notes, saved locally and synced through Google Drive ---------- */
+const NOTES_KEY = "gc.notesdb";
+const NOTES_FILE = "planner-notes.json";
+const DRIVE = "https://www.googleapis.com/drive/v3", DRIVE_UP = "https://www.googleapis.com/upload/drive/v3";
+let notesDb = getJSON(NOTES_KEY, null) || { v: 1, items: {} };
+if (!notesDb.items) notesDb.items = {};
+const notesSync = { fileId: store.get("gc.notesFile") || null, busy: false, again: false, timer: null };
+let currentNoteId = null;
+
+const dayId = (d) => "day-" + ymd(d);
+const isDayId = (id) => /^day-\d{4}-\d{2}-\d{2}$/.test(id || "");
+const notesNarrow = () => matchMedia("(max-width: 799px)").matches;
+const saveNotesLocal = () => store.set(NOTES_KEY, JSON.stringify(notesDb));
+const getNote = (id) => { const n = notesDb.items[id]; return n && !n.deleted ? n : null; };
+const hasContent = (n) => !!((n.title || "").trim() || (n.body || "").trim());
+const liveNotes = () => Object.values(notesDb.items).filter((n) => !n.deleted && hasContent(n));
+const longDate = (d) => d.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+function noteTitle(n){
+  if (isDayId(n.id)) return parseYmd(n.id.slice(4)).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+  return (n.title || "").trim() || (n.body || "").trim().split("\n")[0].slice(0, 80) || "Untitled";
+}
+function notePreview(n){
+  const lines = (n.body || "").split("\n").map((l) => l.trim()).filter(Boolean);
+  if (!isDayId(n.id) && !(n.title || "").trim()) lines.shift();
+  return lines[0] || "";
+}
+function relTime(ts){
+  if (!ts) return "";
+  const d = new Date(ts), diff = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86400000);
+  return diff === 0 ? fmtTime(d) : diff === 1 ? "Yesterday" : fmtShort(d);
+}
+function checklist(body){
+  const lines = (body || "").split("\n");
+  const total = lines.filter((l) => /^\s*[☐☑] /.test(l)).length;
+  return total ? { total, done: lines.filter((l) => /^\s*☑ /.test(l)).length } : null;
+}
+function ensureNote(id){
+  let n = getNote(id);
+  if (!n) {
+    n = { id, title: "", body: "", pinned: false, created: Date.now(), updated: Date.now() };
+    notesDb.items[id] = n;
+  }
+  return n;
+}
+function touchNote(n){
+  n.updated = Date.now();
+  saveNotesLocal();
+  const foot = $("noteFoot"); if (foot) foot.textContent = "Saved";
+  clearTimeout(touchNote.listTimer); touchNote.listTimer = setTimeout(renderNotesList, 400);
+  scheduleSync();
+}
+function tombstone(id){ notesDb.items[id] = { id, deleted: true, updated: Date.now() }; saveNotesLocal(); }
+function cleanupEmpty(id){
+  const n = getNote(id);
+  if (n && !isDayId(id) && !hasContent(n)) { tombstone(id); scheduleSync(); }
+}
+function migrateScratchpads(){
+  if (store.get("gc.notesMigrated")) return;
+  for (const id of Object.keys(layout.widgets)) {
+    const text = store.get("gc.notes." + id);
+    if (text && text.trim()) {
+      const nid = "n-" + newId();
+      notesDb.items[nid] = { id: nid, title: "Scratchpad", body: text, pinned: true, created: Date.now(), updated: Date.now() };
+    }
+  }
+  saveNotesLocal(); store.set("gc.notesMigrated", "1");
+}
+
+/* Sync: the whole notes collection is one small JSON file in Drive's hidden app folder.
+   Each note keeps its own "updated" time, so edits from different devices merge note by note. */
+function mergeNotes(a, b){
+  const out = { v: 1, items: {} }, cutoff = Date.now() - 30 * 86400000;
+  const ids = new Set([...Object.keys(a.items || {}), ...Object.keys(b.items || {})]);
+  for (const id of ids) {
+    const x = a.items?.[id], y = b.items?.[id];
+    const pick = !x ? y : !y ? x : (y.updated || 0) > (x.updated || 0) ? y : x;
+    if (pick.deleted && (pick.updated || 0) < cutoff) continue;
+    out.items[id] = pick;
+  }
+  return out;
+}
+function setNotesStatus(kind, detail = ""){
+  const text = {
+    syncing: "Syncing…",
+    synced: "Synced across your devices",
+    local: "Saved on this device. Connect Google to sync across devices.",
+    offline: "Saved on this device. Reconnect to sync.",
+    scope: "Saved on this device. Reconnect once to turn on syncing.",
+    nodrive: "Saved on this device. Turn on the Google Drive API in Cloud Console to sync.",
+    error: "Saved on this device. Sync didn't finish" + (detail ? `: ${detail}` : "."),
+  }[kind] || "";
+  const el = $("notesStatus"); el.textContent = text; el.classList.toggle("error", kind === "error" || kind === "nodrive");
+  const btn = $("notesConnect");
+  btn.hidden = !["local", "offline", "scope"].includes(kind);
+  btn.textContent = kind === "local" ? "Connect Google" : "Reconnect";
+}
+function scheduleSync(delay = 1500){
+  clearTimeout(notesSync.timer);
+  notesSync.timer = setTimeout(syncNotes, delay);
+}
+async function uploadNotes(data){
+  const json = JSON.stringify(data);
+  if (notesSync.fileId) {
+    return gfetch(`${DRIVE_UP}/files/${enc(notesSync.fileId)}?uploadType=media&fields=id`, { method: "PATCH", body: json });
+  }
+  const boundary = "planner" + Math.random().toString(36).slice(2);
+  const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name: NOTES_FILE, parents: ["appDataFolder"] })}\r\n` +
+               `--${boundary}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${boundary}--`;
+  const r = await gfetch(`${DRIVE_UP}/files?uploadType=multipart&fields=id`, { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body });
+  notesSync.fileId = r.id; store.set("gc.notesFile", r.id);
+}
+async function syncNotes(){
+  if (state.demo) { setNotesStatus("local"); return; }
+  if (!tokenValid()) { setNotesStatus("offline"); return; }
+  if (store.get("gc.scopes") !== SCOPE_VERSION) { setNotesStatus("scope"); return; }
+  if (notesSync.busy) { notesSync.again = true; return; }
+  notesSync.busy = true; setNotesStatus("syncing");
+  try {
+    if (!notesSync.fileId) {
+      const q = enc(`name='${NOTES_FILE}'`);
+      const r = await gfetch(`${DRIVE}/files?spaces=appDataFolder&q=${q}&fields=files(id)`);
+      notesSync.fileId = r.files?.[0]?.id || null;
+      if (notesSync.fileId) store.set("gc.notesFile", notesSync.fileId);
+    }
+    let remote = { v: 1, items: {} };
+    if (notesSync.fileId) {
+      try { remote = (await gfetch(`${DRIVE}/files/${enc(notesSync.fileId)}?alt=media`)) || remote; }
+      catch (err) { if (err.status === 404) { notesSync.fileId = null; store.del("gc.notesFile"); } else throw err; }
+    }
+    const openBefore = currentNoteId ? notesDb.items[currentNoteId]?.updated : null;
+    const merged = mergeNotes(notesDb, remote);   // merge with the latest local copy, including edits made while downloading
+    const needsUpload = !notesSync.fileId || Object.values(merged.items).some((m) => {
+      const r = remote.items?.[m.id]; return !r || (m.updated || 0) > (r.updated || 0);
+    }) || Object.keys(remote.items || {}).some((id) => !merged.items[id]);
+    notesDb = merged; saveNotesLocal();
+    if (needsUpload) await uploadNotes({ v: 1, items: notesDb.items });
+    setNotesStatus("synced");
+    // Refresh what's on screen if another device changed it, unless you're typing in it right now.
+    const editing = document.activeElement && $("notesEditor").contains(document.activeElement);
+    if (!$("notesView").hidden) {
+      renderNotesList();
+      if (currentNoteId && notesDb.items[currentNoteId]?.updated !== openBefore && !editing) renderEditor();
+    }
+    renderData();
+  } catch (err) {
+    if (err instanceof AuthError) setNotesStatus("offline");
+    else if (err.status === 403 && /has not been used|is disabled|not enabled/i.test(err.message)) setNotesStatus("nodrive");
+    else if (err.status === 403) setNotesStatus("scope");
+    else setNotesStatus("error", err.message);
+  } finally {
+    notesSync.busy = false;
+    if (notesSync.again) { notesSync.again = false; scheduleSync(500); }
+  }
+}
+
+/* Dashboard widget */
+function renderNotesWidget(f){
+  let html = "";
+  const tid = dayId(new Date()), today = getNote(tid);
+  if (f.daily) {
+    const lines = (today?.body || "").split("\n").filter((l) => l.trim()).slice(0, 5);
+    const prog = checklist(today?.body);
+    html += `<a class="today-note" href="#/notes/${tid}">
+      <div class="tn-head"><span class="tn-title">Today's note</span>${prog ? `<span class="count">${prog.done} of ${prog.total} checked</span>` : ""}</div>
+      ${lines.length ? lines.map((l) => `<div class="tn-line${/^\s*☑ /.test(l) ? " done" : ""}">${esc(l)}</div>`).join("") : `<div class="tn-empty">Tap to plan your day.</div>`}</a>`;
+  }
+  if (f.recent > 0) {
+    const items = liveNotes().filter((n) => n.id !== tid).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated).slice(0, f.recent);
+    if (items.length) html += `<ul class="note-links">${items.map((n) => `<li><a href="#/notes/${enc(n.id)}"><span class="nl-t">${esc(noteTitle(n))}${n.pinned ? `<span class="pin">Pinned</span>` : ""}</span><span class="nl-m">${esc(relTime(n.updated))}</span></a></li>`).join("")}</ul>`;
+  }
+  html += `<div class="note-actions"><a class="btn small" href="#/notes">All notes</a><button class="btn small" data-new-note>New note</button></div>`;
+  const n = liveNotes().length;
+  return { html, count: n ? plural(n, "note") : "" };
+}
+
+/* Notes page */
+function route(){
+  const m = location.hash.match(/^#\/notes(?:\/([^?]+))?/);
+  const onNotes = !!m;
+  $("dashView").hidden = onNotes;
+  $("notesView").hidden = !onNotes;
+  document.querySelector(".top").hidden = onNotes;
+  if (onNotes) {
+    if (state.editing) setEditing(false);
+    let id = m[1] ? decodeURIComponent(m[1]) : null;
+    if (!id && !notesNarrow()) { id = dayId(new Date()); history.replaceState(null, "", "#/notes/" + id); }
+    openNote(id);
+    syncNotes();
+    window.scrollTo(0, 0);
+  } else {
+    if (currentNoteId) cleanupEmpty(currentNoteId);
+    currentNoteId = null;
+    renderData();
+  }
+}
+function openNote(id){
+  if (currentNoteId && currentNoteId !== id) cleanupEmpty(currentNoteId);
+  currentNoteId = id;
+  $("notesView").classList.toggle("has-note", !!id);
+  renderNotesList();
+  renderEditor();
+}
+function renderNotesList(){
+  const q = $("notesSearch").value.trim().toLowerCase();
+  const tid = dayId(new Date());
+  const item = (n, label, preview) => `<a class="note-item${n.id === currentNoteId ? " active" : ""}" href="#/notes/${enc(n.id)}"${n.id === currentNoteId ? ' aria-current="page"' : ""}>
+      <span class="t">${esc(label || noteTitle(n))}${n.pinned ? `<span class="pin">Pinned</span>` : ""}</span><span class="m">${esc(relTime(n.updated))}</span>
+      <span class="p">${esc(preview ?? notePreview(n)) || "&nbsp;"}</span></a>`;
+  const section = (title, list) => list.length ? `<div class="side-h">${title}</div>${list.map((n) => item(n)).join("")}` : "";
+  const all = liveNotes();
+  let html;
+  if (q) {
+    const hits = all.filter((n) => (noteTitle(n) + "\n" + (n.body || "")).toLowerCase().includes(q)).sort((a, b) => b.updated - a.updated);
+    html = hits.length ? section("Results", hits) : `<p class="empty">No notes match.</p>`;
+  } else {
+    const today = getNote(tid) || { id: tid, body: "", updated: null };
+    html = `<div class="side-h">Today</div>` + item(today, "Today's note", notePreview(today) || "Plan your day");
+    html += section("Pinned", all.filter((n) => n.pinned && n.id !== tid).sort((a, b) => b.updated - a.updated));
+    html += section("Notes", all.filter((n) => !isDayId(n.id) && !n.pinned).sort((a, b) => b.updated - a.updated));
+    html += section("Past and future days", all.filter((n) => isDayId(n.id) && !n.pinned && n.id !== tid).sort((a, b) => b.id.localeCompare(a.id)));
+  }
+  $("notesList").innerHTML = html;
+}
+function scheduleInner(d){
+  const t0 = startOfDay(new Date()), d0 = startOfDay(d), d1 = addDays(d0, 1);
+  if (d0 < t0) return `<p class="empty">Schedules show from today onward.</p>`;
+  if (!state.demo && d0 >= addDays(t0, (state.fetchedDays || CONFIG.MIN_FETCH_DAYS) + 1)) return `<p class="empty">This day is further ahead than the planner loads.</p>`;
+  const isToday = +d0 === +t0;
+  const rows = [
+    ...state.events.filter((e) => e.start < d1 && e.end > d0 && calOk(e, {})).map((e) => ({ at: e.allDay ? 0 : e.start.getTime(), html: eventRow(e, isToday ? new Date() : null) })),
+    ...state.tasks.filter((t) => t.due && t.due >= d0 && t.due < d1).map((t) => ({ at: t.at ? t.at.getTime() : d1.getTime() - 1, html: taskRow(t, t.at ? fmtTime(t.at) : "Any time", t.at ? "due" : "") })),
+  ].sort((a, b) => a.at - b.at);
+  return rows.length ? `<ol class="rail">${rows.map((r) => r.html).join("")}</ol>` : `<p class="empty">Nothing scheduled.</p>`;
+}
+function refreshDaySchedule(){
+  const el = $("daySched");
+  if (el && isDayId(currentNoteId)) el.innerHTML = scheduleInner(parseYmd(currentNoteId.slice(4)));
+}
+function renderEditor(){
+  const ed = $("notesEditor"), id = currentNoteId;
+  if (!id) { ed.innerHTML = ""; return; }
+  const daily = isDayId(id), n = getNote(id);
+  if (!daily && !n) {
+    ed.innerHTML = `<div class="panel editor-empty"><p class="empty">This note isn't here anymore.</p><a class="btn" href="#/notes">All notes</a></div>`;
+    return;
+  }
+  let head;
+  if (daily) {
+    const d = parseYmd(id.slice(4)), rel = fmtDay(d);
+    const relLabel = /^(Today|Tomorrow|Yesterday)$/.test(rel) ? rel : "";
+    const open = store.get("gc.schedOpen") !== "0";
+    head = `<div class="editor-head">
+        <a class="btn small mobile-only" href="#/notes">All notes</a>
+        <div class="day-nav">
+          <a class="btn small" href="#/notes/${dayId(addDays(d, -1))}" aria-label="Previous day">‹</a>
+          <a class="btn small" href="#/notes/${dayId(addDays(d, 1))}" aria-label="Next day">›</a>
+          ${relLabel === "Today" ? "" : `<a class="btn small" href="#/notes/${dayId(new Date())}">Today</a>`}
+        </div>
+      </div>
+      <h2 class="editor-title">${esc(longDate(d))}${relLabel ? ` <span class="badge rel">${relLabel}</span>` : ""}</h2>
+      <details class="day-sched"${open ? " open" : ""}><summary>Schedule</summary><div id="daySched">${scheduleInner(d)}</div></details>`;
+  } else {
+    head = `<div class="editor-head"><a class="btn small mobile-only" href="#/notes">All notes</a></div>
+      <input class="editor-title" id="noteTitle" placeholder="Untitled" aria-label="Note title" autocomplete="off" value="${esc(n.title)}">`;
+  }
+  ed.innerHTML = `<div class="panel note-panel">${head}
+    <div class="note-tools" role="toolbar" aria-label="Note tools">
+      <button class="btn small" data-fmt="check" title="Ctrl or ⌘ + Shift + C">Checklist</button>
+      <button class="btn small" data-fmt="toggle" title="Ctrl or ⌘ + Enter">Check off</button>
+      <button class="btn small" data-fmt="bullet">Bullet</button>
+      <span class="w-spacer"></span>
+      <button class="btn small" data-note-pin>${n?.pinned ? "Unpin" : "Pin"}</button>
+      <button class="btn small danger" data-note-del>${daily ? "Clear" : "Delete"}</button>
+    </div>
+    <textarea class="note-body" id="noteBody" aria-label="${daily ? "Note for " + esc(longDate(parseYmd(id.slice(4)))) : "Note"}"
+      placeholder="${daily ? "Plan your day, jot down thoughts, or start a checklist." : "Start writing…"}">${esc(n?.body || "")}</textarea>
+    <div class="note-foot" id="noteFoot">${n && hasContent(n) ? "Edited " + relTime(n.updated) : ""}</div>
+  </div>`;
+  grow($("noteBody"));
+}
+function grow(ta){ if (!ta) return; ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
+function newNote(){
+  const id = "n-" + newId();
+  notesDb.items[id] = { id, title: "", body: "", pinned: false, created: Date.now(), updated: Date.now() };
+  saveNotesLocal();
+  location.hash = "#/notes/" + id;
+  setTimeout(() => $("noteTitle")?.focus(), 60);
+}
+function deleteNote(){
+  const id = currentNoteId, n = getNote(id);
+  if (!n || !hasContent(n)) return;
+  const backup = { ...n };
+  tombstone(id); scheduleSync(300);
+  toast(isDayId(id) ? "Note cleared" : "Note deleted", false, { label: "Undo", fn: () => {
+    notesDb.items[id] = { ...backup, updated: Date.now() }; saveNotesLocal(); scheduleSync(300);
+    if (location.hash !== "#/notes/" + id) location.hash = "#/notes/" + id; else openNote(id);
+  } });
+  if (isDayId(id)) openNote(id); else location.hash = "#/notes";
+}
+
+/* Editing helpers: checklists (☐ / ☑), bullets, and numbered lists continue when you press Enter. */
+const LIST_PREFIX = /^(\s*)(• |- |☐ |☑ |(\d+)\. )/;
+function replaceRange(ta, start, end, text){
+  ta.focus();
+  ta.setSelectionRange(start, end);
+  const ok = text ? document.execCommand?.("insertText", false, text) : document.execCommand?.("delete");
+  if (!ok) { ta.setRangeText(text, start, end, "end"); ta.dispatchEvent(new Event("input", { bubbles: true })); }
+}
+function lineRange(ta){
+  const v = ta.value, s = ta.selectionStart, e = ta.selectionEnd;
+  const ls = v.lastIndexOf("\n", s - 1) + 1;
+  let le = v.indexOf("\n", Math.max(e, s)); if (le < 0) le = v.length;
+  return { ls, le };
+}
+function formatLines(ta, kind){
+  const { ls, le } = lineRange(ta);
+  const lines = ta.value.slice(ls, le).split("\n");
+  let out;
+  if (kind === "toggle") {
+    const anyBox = lines.some((l) => /^\s*[☐☑] /.test(l));
+    out = lines.map((l) => !anyBox ? (l.trim() ? l.replace(/^(\s*)(• |- |\d+\. )?/, "$1☑ ") : l)
+      : /^\s*☐ /.test(l) ? l.replace(/^(\s*)☐ /, "$1☑ ") : l.replace(/^(\s*)☑ /, "$1☐ "));
+  } else {
+    const prefix = kind === "check" ? "☐ " : "• ";
+    const has = kind === "check" ? /^(\s*)[☐☑] / : /^(\s*)(•|-) /;
+    const all = lines.some((l) => l.trim()) && lines.every((l) => !l.trim() || has.test(l));
+    out = lines.map((l) => (lines.length > 1 && !l.trim()) ? l : all ? l.replace(has, "$1") : l.replace(/^(\s*)(• |- |☐ |☑ |\d+\. )?/, "$1" + prefix));
+  }
+  const text = out.join("\n");
+  if (text !== ta.value.slice(ls, le)) replaceRange(ta, ls, le, text);
+}
+function bindNotes(){
+  $("newNoteBtn").addEventListener("click", newNote);
+  $("notesConnect").addEventListener("click", connect);
+  $("notesSearch").addEventListener("input", renderNotesList);
+  const ed = $("notesEditor");
+  ed.addEventListener("input", (e) => {
+    if (e.target.id === "noteBody") { const n = ensureNote(currentNoteId); n.body = e.target.value; touchNote(n); grow(e.target); }
+    else if (e.target.id === "noteTitle") { const n = ensureNote(currentNoteId); n.title = e.target.value; touchNote(n); }
+  });
+  ed.addEventListener("keydown", (e) => {
+    const ta = e.target;
+    if (ta.id === "noteTitle" && e.key === "Enter") { e.preventDefault(); $("noteBody").focus(); return; }
+    if (ta.id !== "noteBody") return;
+    const mod = e.metaKey || e.ctrlKey;
+    if (mod && e.key === "Enter") { e.preventDefault(); formatLines(ta, "toggle"); return; }
+    if (mod && e.shiftKey && (e.key === "c" || e.key === "C")) { e.preventDefault(); formatLines(ta, "check"); return; }
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing || mod || ta.selectionStart !== ta.selectionEnd) return;
+    const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf("\n", s - 1) + 1, line = v.slice(ls, s);
+    const m = line.match(LIST_PREFIX);
+    if (!m) return;
+    e.preventDefault();
+    if (!line.slice(m[0].length).trim()) { replaceRange(ta, ls, s, m[1]); return; }   // Enter on an empty item ends the list
+    const next = m[3] ? `${+m[3] + 1}. ` : m[2] === "☑ " ? "☐ " : m[2];
+    replaceRange(ta, s, s, "\n" + m[1] + next);
+  });
+  // Tapping a checkbox at the start of a line ticks it.
+  ed.addEventListener("click", (e) => {
+    const ta = e.target; if (ta.id !== "noteBody" || ta.selectionStart !== ta.selectionEnd) return;
+    const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf("\n", s - 1) + 1;
+    const lead = (v.slice(ls).match(/^\s*/) || [""])[0].length;
+    if (s - ls - lead > 1 || s < ls + lead) return;
+    const ch = v[ls + lead];
+    if ((ch === "☐" || ch === "☑") && v[ls + lead + 1] === " ") {
+      replaceRange(ta, ls + lead, ls + lead + 1, ch === "☐" ? "☑" : "☐");
+      ta.setSelectionRange(ls + lead + 2, ls + lead + 2);
+    }
+  });
+  ed.addEventListener("pointerdown", (e) => { if (e.target.closest("[data-fmt]")) e.preventDefault(); });   // keep the cursor in the note
+  ed.addEventListener("click", (e) => {
+    const f = e.target.closest("[data-fmt]");
+    if (f) { const ta = $("noteBody"); if (ta) formatLines(ta, f.dataset.fmt); return; }
+    if (e.target.closest("[data-note-pin]")) {
+      const n = ensureNote(currentNoteId); n.pinned = !n.pinned; touchNote(n);
+      e.target.closest("[data-note-pin]").textContent = n.pinned ? "Unpin" : "Pin"; renderNotesList(); return;
+    }
+    if (e.target.closest("[data-note-del]")) deleteNote();
+  });
+  ed.addEventListener("toggle", (e) => { if (e.target.classList?.contains("day-sched")) store.set("gc.schedOpen", e.target.open ? "1" : "0"); }, true);
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("[data-new-note]")) { newNote(); return; }
+    const w = e.target.closest(".w-notes");
+    if (w && !state.editing && !e.target.closest("a, button")) location.hash = "#/notes";
+  });
+  window.addEventListener("resize", () => { if (!$("notesView").hidden) grow($("noteBody")); });
 }
 
 /* ---------- Small UI helpers ---------- */
@@ -1866,17 +2342,13 @@ function bind(){
     if (e.key === "Escape" && state.editing && !document.querySelector("dialog[open]")) setEditing(false);
   });
 
-  let notesTimer;
-  document.addEventListener("input", (e) => {
-    if (!e.target.classList?.contains("notes")) return;
-    const id = e.target.closest(".widget").dataset.wid, val = e.target.value;
-    clearTimeout(notesTimer); notesTimer = setTimeout(() => store.set("gc.notes." + id, val), 300);
-  });
 
   // Auto-update: poll while visible, and sync right away when you come back to the tab/app.
   setInterval(() => { if (document.visibilityState === "visible") refresh(); }, CONFIG.REFRESH_MINUTES * 60000);
   setInterval(() => { if (!drag) render(); }, 60000); // keeps the "now" line and countdowns moving
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); updateChrome(); refresh(); } });
+  bindNotes();
+  window.addEventListener("hashchange", route);
 }
 
 function init(){
@@ -1885,7 +2357,8 @@ function init(){
   if (saved && saved.exp > Date.now() + 30000) { state.token = saved.token; state.tokenExp = saved.exp; }
   if (store.get("gc.connected")) { state.demo = false; loadCache(); } else loadDemo();
 
-  bind(); buildBoard(); render(); updateChrome();
+  migrateScratchpads();
+  bind(); buildBoard(); render(); updateChrome(); route();
   if (state.lastSync && !state.demo) setStatus("Last synced " + dayInSentence(state.lastSync) + " at " + fmtTime(state.lastSync));
 
   const s = document.createElement("script");
