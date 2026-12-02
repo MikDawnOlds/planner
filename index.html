@@ -13,27 +13,34 @@
 :root{
   color-scheme: light;
   --paper:#EEF1F5; --surface:#FFFFFF; --ink:#17253A; --muted:#5A6A80; --rule:#D6DDE7;
-  --event:#2D5CAB; --task:#2E7A57; --now:#F4C534; --now-ink:#3A2C00; --danger:#B3261E;
-  --when-w:96px; --gap:20px; --pad:18px; --row:8px;
-  font-family:"Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --event:#2D5CAB; --task:#6B7A90; --now:#F4C534; --now-ink:#3A2C00; --danger:#B3261E;
+  --imp-low:#2E8B57; --imp-med:#B98A00; --imp-high:#C62828;
+  --when-w:96px; --gap:20px; --pad:18px; --row:8px; --radius:16px; --btn-radius:999px;
+  --font:"Atkinson Hyperlegible Next";
+  font-family:var(--font), system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     color-scheme: dark;
     --paper:#121A27; --surface:#18222F; --ink:#E2E8F1; --muted:#97A5B9; --rule:#2A374B;
-    --event:#8DB2F2; --task:#72C69E; --now:#E8C14A; --now-ink:#2A2000; --danger:#F2867E;
+    --event:#8DB2F2; --task:#8E9BB0; --now:#E8C14A; --now-ink:#2A2000; --danger:#F2867E;
+    --imp-low:#6CCB8F; --imp-med:#F2CC4B; --imp-high:#F27474;
   }
 }
 :root[data-theme="dark"]{
   color-scheme: dark;
   --paper:#121A27; --surface:#18222F; --ink:#E2E8F1; --muted:#97A5B9; --rule:#2A374B;
-  --event:#8DB2F2; --task:#72C69E; --now:#E8C14A; --now-ink:#2A2000; --danger:#F2867E;
+  --event:#8DB2F2; --task:#8E9BB0; --now:#E8C14A; --now-ink:#2A2000; --danger:#F2867E;
+  --imp-low:#6CCB8F; --imp-med:#F2CC4B; --imp-high:#F27474;
 }
 :root[data-density="compact"]{ --gap:12px; --pad:12px; --row:4px }
 
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--paper);color:var(--ink);line-height:1.45;font-size:16px}
+html{-webkit-text-size-adjust:100%;font-size:16px}
+body{margin:0;background-color:var(--paper);color:var(--ink);line-height:1.45;font-size:1rem;min-height:100vh}
+:root[data-bg="dots"] body{background-image:radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1.4px);background-size:18px 18px}
+:root[data-bg="grid"] body{background-image:linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px),linear-gradient(90deg, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);background-size:24px 24px}
+:root[data-bg="glow"] body{background-image:radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--event) 22%, transparent), transparent 70%);background-repeat:no-repeat}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--event);outline-offset:2px;border-radius:6px}
 [hidden]{display:none !important}
@@ -46,14 +53,22 @@ button,input,select,textarea{font:inherit;color:inherit}
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin:8px 0 22px}
 .date .weekday{display:block;font-size:1.1rem;font-weight:600;color:var(--muted)}
 .date h1{margin:0;font-size:clamp(2.3rem,6vw,3.6rem);font-weight:800;line-height:1;letter-spacing:-0.025em}
+:root[data-header="compact"] .top{align-items:center;margin:4px 0 16px}
+:root[data-header="compact"] .date{display:flex;align-items:baseline;gap:.45em}
+:root[data-header="compact"] .date h1{font-size:1.6rem}
+:root[data-card="shadow"] .panel{border-color:transparent;box-shadow:0 1px 2px rgba(15,25,45,.06),0 8px 28px rgba(15,25,45,.09)}
+:root[data-card="shadow"][data-theme="dark"] .panel{box-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)}
+:root[data-card="flat"] .panel{border-color:transparent;box-shadow:none}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .status{font-size:.9rem;color:var(--muted);margin-right:4px}
 .status.error{color:var(--danger)}
 
-.btn{font-weight:600;font-size:.95rem;border-radius:999px;padding:.55em 1.1em;border:1px solid var(--rule);
+.btn{font-weight:600;font-size:.95rem;border-radius:var(--btn-radius);padding:.55em 1.1em;border:1px solid var(--rule);
   background:var(--surface);cursor:pointer;min-height:40px}
 .btn.small{min-height:36px;padding:.3em .85em;font-size:.85rem}
-.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.primary{background:var(--event);color:var(--on-accent, #fff);border-color:var(--event)}
+.btn:not(:disabled):hover{border-color:color-mix(in srgb, var(--ink) 35%, var(--rule))}
+.btn.primary:not(:disabled):hover{background:color-mix(in srgb, var(--event) 85%, var(--ink))}
 .btn.danger{color:var(--danger)}
 .btn:disabled{opacity:.5;cursor:default}
 .link{background:none;border:0;padding:6px 4px;color:var(--muted);font-size:.85rem;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
@@ -87,12 +102,16 @@ button,input,select,textarea{font:inherit;color:inherit}
   .stepper{display:none !important}
 }
 
-.panel{background:var(--surface);border:1px solid var(--rule);border-radius:16px;padding:var(--pad) var(--pad) calc(var(--pad) - 4px)}
+.panel{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:var(--pad) var(--pad) calc(var(--pad) - 4px)}
 .panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:10px}
 .panel h2{margin:0;font-size:1.15rem;font-weight:800;letter-spacing:-0.01em}
 .count{color:var(--muted);font-size:.9rem;white-space:nowrap}
 
 .widget{position:relative;display:flex;flex-direction:column;min-height:0}
+.widget.has-accent::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:5px;background:var(--w-accent);border-radius:var(--radius) var(--radius) 0 0}
+:root[data-radius="sharp"] .widget.has-accent::before{border-radius:0}
+.widget.no-title .panel-head{display:none}
+.editing .widget.no-title .panel-head{display:flex;opacity:.55}
 .widget.fixed{overflow:hidden}
 .widget.fixed .w-body{flex:1;min-height:0;overflow-y:auto}
 .w-ai .w-body,.w-notes .w-body{display:flex;flex-direction:column}
@@ -140,9 +159,14 @@ body.drag-active{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .badge{display:inline-block;font-size:.75rem;font-weight:800;padding:0 .45em;border-radius:4px;margin-left:6px;vertical-align:1px;background:var(--now);color:var(--now-ink)}
 .row.overdue .when{color:var(--danger)}
 .check{width:32px;height:32px;margin-top:-4px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
-.check::before{content:"";width:16px;height:16px;border:2px solid var(--task);border-radius:4px;background:var(--surface)}
-.check:hover::before{background:color-mix(in srgb, var(--task) 18%, var(--surface))}
-.row.done .check::before{background:var(--task);box-shadow:inset 0 0 0 3px var(--surface)}
+.check::before{content:"";width:16px;height:16px;border:2px solid var(--tc, var(--task));border-radius:4px;background:var(--surface)}
+.check:hover::before{background:color-mix(in srgb, var(--tc, var(--task)) 18%, var(--surface))}
+.row.done .check::before{background:var(--tc, var(--task));box-shadow:inset 0 0 0 3px var(--surface)}
+.imp-1{--tc:var(--imp-low)} .imp-2{--tc:var(--imp-med)} .imp-3{--tc:var(--imp-high)}
+.row.imp-3 .check::before,.row.imp-2 .check::before,.row.imp-1 .check::before{border-width:2.5px}
+.pill{display:inline-block;font-size:.72rem;font-weight:800;padding:.05em .55em;border-radius:999px;margin-left:6px;vertical-align:1px;white-space:nowrap;
+  background:color-mix(in srgb, var(--tc) 18%, var(--surface));color:color-mix(in srgb, var(--tc) 62%, var(--ink));border:1px solid color-mix(in srgb, var(--tc) 45%, transparent)}
+.day .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--tc, var(--muted));margin-right:7px;vertical-align:1px}
 .row.done .title{text-decoration:line-through}
 .row.done{opacity:.5;transition:opacity .3s}
 
@@ -192,7 +216,9 @@ body.drag-active{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .props{list-style:none;margin:6px 0 10px;padding:0;border-top:1px solid var(--rule)}
 .prop{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:start;padding:9px 0;border-bottom:1px solid var(--rule)}
 .shape{width:12px;height:12px;margin-top:6px;border:2px solid var(--c, var(--event));border-radius:50%}
-.task > .shape,.prop.task .shape,.wk.task .shape{border-color:var(--task);border-radius:3px}
+.task > .shape,.prop.task .shape,.wk.task .shape{border-color:var(--tc, var(--task));border-radius:3px}
+.prop-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.mini{font-size:16px;padding:3px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);max-width:100%}
 .prop-actions{display:flex;flex-wrap:wrap;gap:8px}
 .prop-status{color:var(--muted);font-size:.9rem;margin:0}
 .composer{display:flex;gap:8px;align-items:flex-end;border-top:1px solid var(--rule);padding-top:12px}
@@ -203,7 +229,7 @@ body.drag-active{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .widget.fixed .notes{resize:none;min-height:0}
 
 /* Dialogs */
-dialog{border:1px solid var(--rule);border-radius:16px;background:var(--surface);color:var(--ink);padding:20px;width:min(540px, calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto}
+dialog{border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);color:var(--ink);padding:20px;width:min(540px, calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow-y:auto}
 dialog::backdrop{background:rgba(10,16,26,.45)}
 dialog h2{margin:0 0 4px;font-size:1.25rem}
 dialog h2:focus{outline:none}
@@ -220,6 +246,18 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:22px}
 .dialog-actions div{display:flex;flex-wrap:wrap;gap:8px}
 .inline-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+#lookDialog::backdrop{background:rgba(10,16,26,.12)}
+@media (min-width:1000px){#lookDialog{margin:16px 16px 16px auto;max-height:calc(100dvh - 32px)}}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.swatch-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;color:var(--muted);cursor:pointer;width:64px}
+.swatch-opt input{position:absolute;opacity:0;pointer-events:none}
+.swatch-opt .chip{width:40px;height:40px;border-radius:50%;background:var(--c);border:3px solid var(--surface);box-shadow:0 0 0 1px var(--rule)}
+.swatch-opt .chip.tone{border-radius:10px;background:linear-gradient(135deg, var(--c) 50%, var(--c2) 50%)}
+.swatch-opt input:checked + .chip{box-shadow:0 0 0 2px var(--ink)}
+.swatch-opt input:focus-visible + .chip{outline:3px solid var(--event);outline-offset:2px}
+.swatch-opt input:checked ~ span:last-child{color:var(--ink);font-weight:600}
+.two-up{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+@media (max-width:420px){.two-up{grid-template-columns:1fr}}
 .preset{display:block;width:100%;text-align:left;border:1px solid var(--rule);background:var(--paper);border-radius:12px;padding:10px 14px;margin-top:8px;cursor:pointer}
 .preset strong{display:block}
 .preset span{color:var(--muted);font-size:.9rem}
@@ -255,6 +293,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
     <p>Drag Move to rearrange. Drag a widget's bottom edge to change its height, or the bars between columns to change widths.</p>
     <div class="editbar-actions">
       <button id="addWidgetBtn" class="btn">Add widget</button>
+      <button id="lookBtn" class="btn">Appearance</button>
       <div class="stepper" role="group" aria-label="Number of columns">
         <button id="colMinus" class="btn small" aria-label="Fewer columns">−</button>
         <span id="colCount"></span>
@@ -284,17 +323,17 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
     <input id="setModel" autocomplete="off" spellcheck="false">
     <small>gemini-flash-latest always points at Google's current Flash model.</small>
   </label>
+  <label class="field"><span>Add new events to</span>
+    <select id="setCal"></select>
+  </label>
   <label class="field"><span>Add new tasks to</span>
     <select id="setList"></select>
+    <small>The AI can still pick a different calendar or list when you name one.</small>
   </label>
 
   <h3 class="section-title">Look</h3>
-  <label class="field"><span>Theme</span>
-    <select id="setTheme"><option value="auto">Match this device</option><option value="light">Light</option><option value="dark">Dark</option></select>
-  </label>
-  <label class="field"><span>Spacing</span>
-    <select id="setDensity"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select>
-  </label>
+  <p class="dialog-msg">Colors, fonts, corners, background, and spacing.</p>
+  <div class="inline-actions"><button id="openLook" class="btn small">Change appearance</button></div>
 
   <h3 class="section-title">Layout</h3>
   <p class="dialog-msg">Each device keeps its own layout. Copy one here and paste it on another device to match them.</p>
@@ -306,6 +345,17 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
   <div class="dialog-actions">
     <button id="signOutBtn" class="btn danger">Disconnect Google</button>
     <div><button id="cancelSet" class="btn">Cancel</button><button id="saveSet" class="btn primary">Save</button></div>
+  </div>
+</dialog>
+
+<!-- Appearance -->
+<dialog id="lookDialog" aria-labelledby="lookH">
+  <h2 id="lookH" tabindex="-1">Appearance</h2>
+  <p class="dialog-msg">Changes show on the page right away. Saved on this device.</p>
+  <div id="lookForm"></div>
+  <div class="dialog-actions">
+    <button id="lookReset" class="btn">Reset to default</button>
+    <div><button id="lookCancel" class="btn">Cancel</button><button id="lookSave" class="btn primary">Save</button></div>
   </div>
 </dialog>
 
@@ -336,7 +386,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 
 /* ---------- Config ---------- */
 const CONFIG = {
-  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",                    // paste your OAuth client ID here (it's not a secret)
+  CLIENT_ID: "",                    // paste your OAuth client ID here (it's not a secret)
   DEFAULT_MODEL: "gemini-flash-latest",
   FALLBACK_MODELS: ["gemini-3.5-flash-lite"],  // tried in order if the main model is busy
   REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
@@ -366,10 +416,56 @@ const store = {
 };
 const getJSON = (k, fallback) => { try { const v = store.get(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
 
-const settings = Object.assign(
-  { clientId: "", geminiKey: "", model: CONFIG.DEFAULT_MODEL, taskListId: "", theme: "auto", density: "comfortable" },
-  getJSON("gc.settings", {})
-);
+const LOOK_DEFAULTS = { theme: "auto", tone: "slate", accent: "blue", now: "yellow", font: "atkinson", size: "default",
+                        radius: "soft", card: "outline", bg: "plain", density: "comfortable", header: "large" };
+const savedSettings = getJSON("gc.settings", {});
+const settings = Object.assign({ clientId: "", geminiKey: "", model: CONFIG.DEFAULT_MODEL, taskListId: "", eventCalId: "" }, savedSettings);
+settings.look = { ...LOOK_DEFAULTS, ...(savedSettings.theme ? { theme: savedSettings.theme } : {}),
+                  ...(savedSettings.density ? { density: savedSettings.density } : {}), ...(savedSettings.look || {}) };
+delete settings.theme; delete settings.density;
+
+/* Appearance: every option maps to CSS variables or a data- attribute on <html>. */
+const TONES = {
+  slate:    { label: "Slate",    light: ["#EEF1F5", "#FFFFFF", "#17253A", "#5A6A80", "#D6DDE7"], dark: ["#121A27", "#18222F", "#E2E8F1", "#97A5B9", "#2A374B"] },
+  sand:     { label: "Sand",     light: ["#F3EFE7", "#FFFDF9", "#2B2620", "#6E665B", "#E3DBCD"], dark: ["#1B1814", "#24201B", "#EDE6DA", "#A89F92", "#3A342C"] },
+  graphite: { label: "Graphite", light: ["#F1F1F2", "#FFFFFF", "#1E1F22", "#62656C", "#DCDDE0"], dark: ["#131416", "#1C1D20", "#E7E8EA", "#9A9DA4", "#2F3135"] },
+  forest:   { label: "Forest",   light: ["#EEF2EE", "#FFFFFF", "#1C2A22", "#5B6B60", "#D5DFD7"], dark: ["#111813", "#18211B", "#E1EAE3", "#97A89C", "#29362D"] },
+};
+const ACCENTS = {
+  blue:     { label: "Blue",     light: "#2D5CAB", dark: "#8DB2F2" },
+  teal:     { label: "Teal",     light: "#0F7C80", dark: "#5CC8C8" },
+  violet:   { label: "Violet",   light: "#6A4BC4", dark: "#B59CF5" },
+  rose:     { label: "Rose",     light: "#B83A6B", dark: "#F08AB0" },
+  orange:   { label: "Orange",   light: "#C4561B", dark: "#F2A06B" },
+  graphite: { label: "Graphite", light: "#3C4656", dark: "#B7C0CE" },
+};
+const NOWS = {
+  yellow: { label: "Yellow", light: ["#F4C534", "#3A2C00"], dark: ["#E8C14A", "#2A2000"] },
+  pink:   { label: "Pink",   light: ["#FF8FC2", "#4A0F2C"], dark: ["#F27AB5", "#2E0619"] },
+  cyan:   { label: "Cyan",   light: ["#5ED6E8", "#05333A"], dark: ["#4CC7DA", "#032328"] },
+  lime:   { label: "Lime",   light: ["#B7E34A", "#283600"], dark: ["#A7D63C", "#1C2600"] },
+};
+const FONTS = {
+  atkinson: { label: "Hyperlegible (default)", family: '"Atkinson Hyperlegible Next"', css: "Atkinson+Hyperlegible+Next:wght@400;600;800" },
+  grotesk:  { label: "Space Grotesk", family: '"Space Grotesk"', css: "Space+Grotesk:wght@400;600;700" },
+  rounded:  { label: "Nunito (rounded)", family: '"Nunito"', css: "Nunito:wght@400;600;800" },
+  serif:    { label: "Literata (serif)", family: '"Literata"', css: "Literata:opsz,wght@7..72,400;7..72,600;7..72,800" },
+  system:   { label: "This device's font", family: "system-ui", css: null },
+};
+const LOOK_SELECTS = {
+  theme:   ["Theme", [["auto", "Match this device"], ["light", "Light"], ["dark", "Dark"]]],
+  font:    ["Font", Object.entries(FONTS).map(([k, f]) => [k, f.label])],
+  size:    ["Text size", [["small", "Small"], ["default", "Default"], ["large", "Large"]]],
+  radius:  ["Corners", [["sharp", "Sharp"], ["soft", "Soft"], ["round", "Round"]]],
+  card:    ["Widget style", [["outline", "Outlined"], ["shadow", "Floating"], ["flat", "Flat"]]],
+  bg:      ["Background", [["plain", "Plain"], ["dots", "Dot grid"], ["grid", "Graph paper"], ["glow", "Soft glow"]]],
+  density: ["Spacing", [["comfortable", "Comfortable"], ["compact", "Compact"]]],
+  header:  ["Date header", [["large", "Large"], ["compact", "Compact"]]],
+};
+const IMP_COLORS = { light: ["#2E8B57", "#B98A00", "#C62828"], dark: ["#6CCB8F", "#F2CC4B", "#F27474"] };
+const darkMedia = matchMedia("(prefers-color-scheme: dark)");
+const loadedFonts = new Set(["atkinson"]);
+
 const saveSettings = () => store.set("gc.settings", JSON.stringify(settings));
 const clientId = () => (CONFIG.CLIENT_ID || settings.clientId || "").trim();
 
@@ -424,7 +520,20 @@ function taskTime(due, notes){
   if (h > 23 || min > 59) return null;
   const d = new Date(due); d.setHours(h, min, 0, 0); return d;
 }
-const notesWithoutTime = (n) => (n || "").trim().replace(/^due at[^\n]*\n?/i, "").trim();
+
+/* Importance lives in a task's notes as !Importance_low, !Importance_medium, or !Importance_high. */
+const IMP_RE = /!importance_(low|medium|med|high)\b/i;
+const IMP = { 3: { name: "High", tag: "!Importance_high" }, 2: { name: "Medium", tag: "!Importance_medium" }, 1: { name: "Low", tag: "!Importance_low" } };
+function parseImportance(notes){
+  const m = (notes || "").match(IMP_RE);
+  if (!m) return 0;
+  const v = m[1].toLowerCase();
+  return v === "high" ? 3 : v === "low" ? 1 : 2;
+}
+const notesWithoutTime = (n) => (n || "").trim().replace(/^due at[^\n]*\n?/i, "")
+  .replace(/!importance_(low|medium|med|high)\b/gi, "").replace(/[ \t]+\n/g, "\n").replace(/\n{2,}/g, "\n").trim();
+const buildNotes = (time, notes, importance) =>
+  [time ? `Due at ${fmtHHMM(time)}` : "", notes || "", IMP[importance]?.tag || ""].filter(Boolean).join("\n");
 
 /* ---------- Normalizing Google data ---------- */
 function normEvent(e, cal){
@@ -441,7 +550,7 @@ function normTask(t, list){
   const due = t.due ? parseYmd(t.due) : null;
   return {
     kind: "task", id: t.id, listId: list.id, listTitle: list.title,
-    title: t.title || "(No title)", due, at: taskTime(due, t.notes), notes: t.notes || "",
+    title: t.title || "(No title)", due, at: taskTime(due, t.notes), notes: t.notes || "", importance: parseImportance(t.notes),
   };
 }
 
@@ -453,7 +562,7 @@ function loadCache(){
   const c = getJSON("gc.cache", null);
   if (!c) return false;
   state.events = (c.events || []).map((e) => ({ ...e, start: new Date(e.start), end: new Date(e.end) }));
-  state.tasks = (c.tasks || []).map((t) => ({ ...t, due: t.due ? new Date(t.due) : null, at: t.at ? new Date(t.at) : null }));
+  state.tasks = (c.tasks || []).map((t) => ({ ...t, due: t.due ? new Date(t.due) : null, at: t.at ? new Date(t.at) : null, importance: parseImportance(t.notes) }));
   state.lists = c.lists || [];
   state.calendars = c.calendars || [];
   state.lastSync = c.lastSync ? new Date(c.lastSync) : null;
@@ -464,14 +573,14 @@ function loadCache(){
 function loadDemo(){
   const t0 = startOfDay(new Date());
   const at = (day, h, m) => { const d = addDays(t0, day); d.setHours(h, m, 0, 0); return d; };
-  const cals = { p: { id: "demo-personal", title: "Personal", color: "#7986CB", primary: true, selected: true },
-                 s: { id: "demo-school", title: "School", color: "#33B679", primary: false, selected: true } };
+  const cals = { p: { id: "demo-personal", title: "Personal", color: "#7986CB", primary: true, selected: true, role: "owner" },
+                 s: { id: "demo-school", title: "School", color: "#33B679", primary: false, selected: true, role: "owner" } };
   const ev = (id, c, title, start, end, location = "", details = "") =>
     ({ kind:"event", id, title, start, end, allDay:false, location, details, link:"", calId: cals[c].id, color: cals[c].color });
   const lists = { m: { id: "demo-mine", title: "My Tasks" }, s: { id: "demo-classes", title: "Classes" } };
   const tk = (id, l, title, day, notes = "") => {
     const due = day === null ? null : addDays(t0, day);
-    return { kind:"task", id, listId: lists[l].id, listTitle: lists[l].title, title, due, at: taskTime(due, notes), notes };
+    return { kind:"task", id, listId: lists[l].id, listTitle: lists[l].title, title, due, at: taskTime(due, notes), notes, importance: parseImportance(notes) };
   };
   state.calendars = [cals.p, cals.s];
   state.lists = [lists.m, lists.s];
@@ -486,11 +595,12 @@ function loadDemo(){
     { kind:"event", id:"e7", title:"Weekend trip", start:addDays(t0,4), end:addDays(t0,6), allDay:true, location:"", details:"", link:"", calId: cals.p.id, color: cals.p.color },
   ];
   state.tasks = [
-    tk("t1", "m", "Pay phone bill", -1),
-    tk("t2", "s", "Submit lab report", 0, "Due at 11:59 PM"),
-    tk("t3", "s", "Email advisor about spring classes", 0),
-    tk("t4", "s", "Read chapter 6", 1),
-    tk("t5", "s", "Problem set 4", 3, "Due at 5:00 PM\nQuestions 1 through 8"),
+    tk("t1", "m", "Pay phone bill", -1, "!Importance_high"),
+    tk("t2", "s", "Submit lab report", 0, "Due at 11:59 PM\n!Importance_high"),
+    tk("t3", "s", "Email advisor about spring classes", 0, "!Importance_low"),
+    tk("t4", "s", "Read chapter 6", 1, "!Importance_medium"),
+    tk("t5", "s", "Problem set 4", 3, "Due at 5:00 PM\nQuestions 1 through 8\n!Importance_medium"),
+    tk("t7", "m", "Buy printer paper", 2, "!Importance_low"),
     tk("t6", "m", "Renew library books", null),
   ];
   state.lastSync = null;
@@ -511,6 +621,17 @@ function calOk(e, f){
   return (f.calendars || defaultCalIds()).includes(e.calId);
 }
 const listOk = (t, f) => !f.lists || f.lists.includes(t.listId);
+const impOk = (t, f) => !f.importance || f.importance.includes(t.importance || 0);
+const writableCals = () => state.calendars.filter((c) => !c.role || c.role === "owner" || c.role === "writer");
+function defaultEventCal(){
+  const w = writableCals();
+  if (settings.eventCalId && w.some((c) => c.id === settings.eventCalId)) return settings.eventCalId;
+  return (w.find((c) => c.primary) || w[0])?.id || "primary";
+}
+function defaultListId(){
+  if (settings.taskListId && state.lists.some((l) => l.id === settings.taskListId)) return settings.taskListId;
+  return state.lists[0]?.id || "@default";
+}
 const tickStyle = (e) => (state.calendars.length > 1 && /^#[0-9a-f]{3,8}$/i.test(e.color || "") ? ` style="--c:${e.color}"` : "");
 
 /* ---------- Rows (shared by all list widgets) ---------- */
@@ -532,14 +653,16 @@ function eventRow(e, now){
     <div class="mark"><span class="tick"${tickStyle(e)}></span></div>
     <div class="body"><div class="title">${title}${badge}</div>${meta}</div></li>`;
 }
-function taskRow(t, when, sub = "", overdue = false){
+function taskRow(t, when, sub = "", overdue = false, opts = {}){
   const notes = notesWithoutTime(t.notes);
+  const imp = t.importance || 0;
+  const pill = imp && opts.pill !== false ? `<span class="pill">${IMP[imp].name}</span>` : "";
   const meta = (notes ? `<div class="meta clamp">${esc(notes)}</div>` : "") +
     (state.lists.length > 1 && t.listTitle ? `<div class="meta">${esc(t.listTitle)}</div>` : "");
-  return `<li class="row task${overdue ? " overdue" : ""}" data-task="${esc(t.id)}" data-list="${esc(t.listId)}">
+  return `<li class="row task imp-${imp}${overdue ? " overdue" : ""}" data-task="${esc(t.id)}" data-list="${esc(t.listId)}">
     <div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
-    <div class="mark"><button class="check" data-complete aria-label="Mark ${esc(t.title)} complete"></button></div>
-    <div class="body"><div class="title">${esc(t.title)}</div>${meta}</div></li>`;
+    <div class="mark"><button class="check" data-complete aria-label="Mark ${esc(t.title)} complete${imp ? `, ${IMP[imp].name.toLowerCase()} importance` : ""}"></button></div>
+    <div class="body"><div class="title">${esc(t.title)}${pill}</div>${meta}</div></li>`;
 }
 const nowRow = (now) => `<li class="now"><div class="when"><span class="hl">${fmtTime(now)}</span></div><div class="now-line" aria-hidden="true"></div></li>`;
 function grouped(items, keyOf, rowOf){
@@ -564,7 +687,7 @@ function renderToday(f){
     else timed.push({ at: e.start < t0 ? t0 : e.start, html: eventRow(e, now) });
   }
   if (f.tasks) for (const t of [...state.tasks].sort((a, b) => (a.due || 0) - (b.due || 0))) {
-    if (!t.due || t.due >= t1 || !listOk(t, f) || !textOk(t, f)) continue;
+    if (!t.due || t.due >= t1 || !listOk(t, f) || !impOk(t, f) || !textOk(t, f)) continue;
     if (t.due < t0) { if (!f.overdue) continue; nT++; anytime.push(taskRow(t, "Overdue", fmtShort(t.due), true)); continue; }
     nT++;
     if (t.at) timed.push({ at: t.at, html: taskRow(t, fmtTime(t.at), "due") });
@@ -598,7 +721,7 @@ function renderTasks(f){
   const t0 = startOfDay(new Date()), t1 = addDays(t0, 1);
   const limitDay = f.taskDays > 0 ? addDays(t0, f.taskDays + 1) : null;
   const pick = state.tasks.filter((t) => {
-    if (!listOk(t, f) || !textOk(t, f)) return false;
+    if (!listOk(t, f) || !impOk(t, f) || !textOk(t, f)) return false;
     if (!t.due) return f.undated;
     if (t.due < t0) return f.overdueT;
     if (t.due < t1) return f.todayT;
@@ -628,7 +751,8 @@ function renderNext(f){
       <div class="meta">${esc(fmtDay(next.start))}, ${fmtTime(next.start)} to ${fmtTime(next.end)}${next.location ? `, ${esc(next.location)}` : ""}</div></div>`;
   if (f.tasks) {
     const key = (t) => t.at || addDays(t.due, 1);
-    const t = state.tasks.filter((t) => t.due && listOk(t, f) && textOk(t, f) && (t.at ? t.at > now : t.due >= t0)).sort((a, b) => key(a) - key(b))[0];
+    const t = state.tasks.filter((t) => t.due && listOk(t, f) && impOk(t, f) && textOk(t, f) && (t.at ? t.at > now : t.due >= t0))
+      .sort((a, b) => key(a) - key(b) || (b.importance || 0) - (a.importance || 0))[0];
     if (t) html += `<div class="nx"><div class="meta">Next task</div><ol class="rail">${taskRow(t, t.at ? fmtTime(t.at) : "Any time", dayInSentence(t.due))}</ol></div>`;
   }
   return { html: html || `<p class="empty">Nothing else scheduled.</p>` };
@@ -645,8 +769,8 @@ function renderWeek(f){
         items.push({ sort: e.allDay ? 0 : e.start.getTime(), html: `<li class="wk"><span class="shape"${tickStyle(e)}></span><span class="wk-time">${e.allDay ? "All day" : fmtTime(e.start)}</span><span class="wk-text">${esc(e.title)}</span></li>` });
     }
     if (f.tasks) for (const t of state.tasks) {
-      if (t.due && t.due >= d0 && t.due < d1 && listOk(t, f) && textOk(t, f))
-        items.push({ sort: t.at ? t.at.getTime() : d1.getTime(), html: `<li class="wk task"><span class="shape"></span><span class="wk-time">${t.at ? fmtTime(t.at) : "Task"}</span><span class="wk-text">${esc(t.title)}</span></li>` });
+      if (t.due && t.due >= d0 && t.due < d1 && listOk(t, f) && impOk(t, f) && textOk(t, f))
+        items.push({ sort: t.at ? t.at.getTime() : d1.getTime(), html: `<li class="wk task imp-${t.importance || 0}"><span class="shape"></span><span class="wk-time">${t.at ? fmtTime(t.at) : "Task"}</span><span class="wk-text">${esc(t.title)}</span></li>` });
     }
     items.sort((a, b) => a.sort - b.sort);
     total += items.length;
@@ -660,28 +784,62 @@ function renderWeek(f){
   return { html, count: plural(total, "item") };
 }
 
+function renderPriorities(f){
+  const t0 = startOfDay(new Date());
+  const limitDay = f.taskDays > 0 ? addDays(t0, f.taskDays + 1) : null;
+  const pick = state.tasks.filter((t) => {
+    if (!listOk(t, f) || !impOk(t, f) || !textOk(t, f)) return false;
+    if (!t.due) return f.undated;
+    if (t.due < t0) return f.overdueT;
+    return !limitDay || t.due < limitDay;
+  });
+  // Importance first, then the moment it's due. Date-only tasks count as due at the end of that day.
+  const dueKey = (t) => t.at ? t.at.getTime() : t.due ? addDays(t.due, 1).getTime() - 1 : Infinity;
+  pick.sort((a, b) => (b.importance || 0) - (a.importance || 0) || dueKey(a) - dueKey(b) || a.title.localeCompare(b.title));
+  const shown = pick.slice(0, f.limit);
+  if (!shown.length) return { html: `<p class="empty">No tasks match.</p>` };
+  const labels = { 3: "High importance", 2: "Medium importance", 1: "Low importance", 0: "No importance set" };
+  const groups = new Map();
+  for (const t of shown) { const k = t.importance || 0; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(t); }
+  let html = "";
+  for (const [k, rows] of groups) {
+    html += `<h3 class="day imp-${k}"><span class="dot" aria-hidden="true"></span>${labels[k]}</h3><ol class="rail">${rows.map((t) => {
+      if (!t.due) return taskRow(t, "No date", "", false, { pill: false });
+      if (t.due < t0) return taskRow(t, "Overdue", fmtShort(t.due), true, { pill: false });
+      return taskRow(t, fmtDay(t.due), t.at ? fmtTime(t.at) : "", false, { pill: false });
+    }).join("")}</ol>`;
+  }
+  if (pick.length > shown.length) html += `<a class="more" href="https://tasks.google.com" target="_blank" rel="noopener">${pick.length - shown.length} more in Google Tasks</a>`;
+  return { html, count: plural(pick.length, "task") };
+}
+
 /* ---------- Widget catalog ---------- */
 const TYPES = {
   today:  { name: "Today's schedule", desc: "A timeline of today, with a line showing the current time.",
-            defaults: { events: true, tasks: true, allDay: true, past: true, overdue: true, calendars: null, lists: null, include: "", exclude: "" },
-            fields: ["events", "tasks", "allDay", "past", "overdue", "calendars", "lists", "include", "exclude"], render: renderToday },
+            defaults: { events: true, tasks: true, allDay: true, past: true, overdue: true, calendars: null, lists: null, importance: null, include: "", exclude: "" },
+            fields: ["events", "tasks", "allDay", "past", "overdue", "calendars", "lists", "importance", "include", "exclude"], render: renderToday },
   next:   { name: "Next up", desc: "What's happening now and a countdown to what's next.",
-            defaults: { tasks: true, calendars: null, lists: null, include: "", exclude: "" },
-            fields: ["tasks", "calendars", "lists", "include", "exclude"], render: renderNext },
+            defaults: { tasks: true, calendars: null, lists: null, importance: null, include: "", exclude: "" },
+            fields: ["tasks", "calendars", "lists", "importance", "include", "exclude"], render: renderNext },
   week:   { name: "Week ahead", desc: "A compact look at the coming days.",
-            defaults: { weekDays: 7, events: true, tasks: true, calendars: null, lists: null, include: "", exclude: "" },
-            fields: ["weekDays", "events", "tasks", "calendars", "lists", "include", "exclude"], render: renderWeek },
+            defaults: { weekDays: 7, events: true, tasks: true, calendars: null, lists: null, importance: null, include: "", exclude: "" },
+            fields: ["weekDays", "events", "tasks", "calendars", "lists", "importance", "include", "exclude"], render: renderWeek },
   events: { name: "Upcoming events", desc: "Events coming up, grouped by day.",
             defaults: { from: "tomorrow", days: 14, limit: 10, allDay: true, calendars: null, include: "", exclude: "" },
             fields: ["from", "days", "limit", "allDay", "calendars", "include", "exclude"], render: renderEvents },
   tasks:  { name: "Upcoming tasks", desc: "Open tasks, grouped by due date.",
-            defaults: { overdueT: false, todayT: false, upcoming: true, undated: true, taskDays: 0, limit: 10, lists: null, include: "", exclude: "" },
-            fields: ["overdueT", "todayT", "upcoming", "undated", "taskDays", "limit", "lists", "include", "exclude"], render: renderTasks },
+            defaults: { overdueT: false, todayT: false, upcoming: true, undated: true, taskDays: 0, limit: 10, lists: null, importance: null, include: "", exclude: "" },
+            fields: ["overdueT", "todayT", "upcoming", "undated", "taskDays", "limit", "lists", "importance", "include", "exclude"], render: renderTasks },
+  priorities: { name: "Tasks by importance", desc: "Most important tasks first, then by due date and time.",
+            defaults: { overdueT: true, undated: true, taskDays: 0, limit: 15, lists: null, importance: null, include: "", exclude: "" },
+            fields: ["importance", "overdueT", "undated", "taskDays", "limit", "lists", "include", "exclude"], render: renderPriorities },
   ai:     { name: "Add with AI", desc: "Describe events and tasks in your own words.", defaults: {}, fields: [] },
   notes:  { name: "Notes", desc: "A scratchpad saved on this device.", defaults: {}, fields: [] },
 };
 const PRESETS = [
-  { type: "today" }, { type: "next" }, { type: "week" }, { type: "events" }, { type: "tasks" },
+  { type: "today" }, { type: "priorities" },
+  { type: "priorities", title: "High importance", desc: "Only tasks marked high importance.", f: { importance: [3] } },
+  { type: "next" }, { type: "week" }, { type: "events" }, { type: "tasks" },
   { type: "tasks", title: "Overdue tasks", desc: "Only tasks past their due date.", f: { overdueT: true, todayT: false, upcoming: false, undated: false } },
   { type: "tasks", title: "Tasks without a date", desc: "Open tasks that have no due date.", f: { overdueT: false, todayT: false, upcoming: false, undated: true } },
   { type: "ai" }, { type: "notes" },
@@ -703,6 +861,7 @@ const FIELDS = {
   limit:    { kind: "number", label: "Maximum rows", min: 1, max: 50 },
   calendars:{ kind: "calendars", label: "Calendars" },
   lists:    { kind: "lists", label: "Task lists" },
+  importance:{ kind: "importance", label: "Importance" },
   include:  { kind: "text", label: "Only show items containing", hint: "Separate words with commas. Matches titles, locations, and notes." },
   exclude:  { kind: "text", label: "Hide items containing", hint: "Separate words with commas." },
 };
@@ -710,7 +869,8 @@ const FIELDS = {
 /* ---------- Layout model: columns of widget ids, saved per device ---------- */
 const newId = () => "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function makeWidget(type, extra = {}){
-  return { type, title: extra.title || "", height: null, f: { ...JSON.parse(JSON.stringify(TYPES[type].defaults)), ...(extra.f || {}) } };
+  return { type, title: extra.title || "", height: null, accent: null, showTitle: true,
+           f: { ...JSON.parse(JSON.stringify(TYPES[type].defaults)), ...(extra.f || {}) } };
 }
 function defaultLayout(){
   const widgets = {};
@@ -730,6 +890,7 @@ function normalizeLayout(l){
       if (!w || !TYPES[w.type] || seen.has(id)) continue;
       seen.add(id);
       out.widgets[id] = { type: w.type, title: String(w.title || ""), height: w.height ? Math.max(140, Math.min(1600, +w.height)) : null,
+                          accent: ACCENTS[w.accent] ? w.accent : null, showTitle: w.showTitle !== false,
                           f: { ...JSON.parse(JSON.stringify(TYPES[w.type].defaults)), ...(w.f || {}) } };
       out.columns[i].ids.push(id);
     }
@@ -754,9 +915,10 @@ const maybeRefetch = () => { if (!state.demo && fetchDays() > state.fetchedDays)
 function shell(id){
   const w = layout.widgets[id], def = TYPES[w.type], name = widgetName(w);
   const el = document.createElement("section");
-  el.className = `panel widget w-${w.type}${w.height ? " fixed" : ""}`;
+  el.className = `panel widget w-${w.type}${w.height ? " fixed" : ""}${w.accent ? " has-accent" : ""}${w.showTitle === false ? " no-title" : ""}`;
   el.dataset.wid = id;
   if (w.height) el.style.height = w.height + "px";
+  if (w.accent) el.style.setProperty("--w-accent", `var(--acc-${w.accent})`);
   el.innerHTML = `<div class="w-edit">
       <button class="w-handle" data-handle aria-label="Move ${esc(name)}. Arrow keys also move it."><span class="grip" aria-hidden="true"></span>Move</button>
       <span class="w-spacer"></span>
@@ -1009,6 +1171,11 @@ function fieldHtml(key, val){
   if (s.kind === "number") return `<label class="field"><span>${esc(s.label)}</span><input type="number" inputmode="numeric" name="${key}" min="${s.min}" max="${s.max}" value="${esc(val)}">${hint}</label>`;
   if (s.kind === "text") return `<label class="field"><span>${esc(s.label)}</span><input name="${key}" value="${esc(val)}" autocomplete="off">${hint}</label>`;
   if (s.kind === "select") return `<label class="field"><span>${esc(s.label)}</span><select name="${key}">${s.options.map(([v, l]) => `<option value="${v}"${String(val) === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+  if (s.kind === "importance") {
+    const on = val || [3, 2, 1, 0];
+    const opts = [[3, "High"], [2, "Medium"], [1, "Low"], [0, "No importance"]];
+    return `<fieldset><legend>${esc(s.label)}</legend>${opts.map(([v, l]) => `<label class="check-field imp-${v}"><input type="checkbox" name="${key}" value="${v}"${on.includes(v) ? " checked" : ""}><span class="swatch" style="--c:var(--tc, var(--task))"></span>${l}</label>`).join("")}</fieldset>`;
+  }
   const items = s.kind === "calendars" ? state.calendars : state.lists;
   const on = val || (s.kind === "calendars" ? defaultCalIds() : state.lists.map((l) => l.id));
   if (!items.length) return `<fieldset><legend>${esc(s.label)}</legend><small>Connect Google to choose ${s.kind === "calendars" ? "calendars" : "task lists"}.</small></fieldset>`;
@@ -1023,6 +1190,7 @@ function readField(form, key){
   if (s.kind === "select") return s.num ? +el.value : el.value;
   const boxes = [...form.querySelectorAll(`[name="${key}"]`)];
   if (!boxes.length) return null;
+  if (s.kind === "importance") { const on = boxes.filter((b) => b.checked).map((b) => +b.value); return on.length === 4 ? null : on; }
   const on = boxes.filter((b) => b.checked).map((b) => b.value);
   const all = s.kind === "calendars" ? defaultCalIds() : state.lists.map((l) => l.id);
   return on.length === all.length && all.every((id) => on.includes(id)) ? null : on;
@@ -1037,6 +1205,11 @@ function openWidgetSettings(id){
   $("wdType").textContent = def.desc;
   $("wdForm").innerHTML = `
     <label class="field"><span>Name</span><input name="title" value="${esc(w.title)}" placeholder="${esc(def.name)}" autocomplete="off"></label>
+    <label class="check-field"><input type="checkbox" name="showTitle"${w.showTitle !== false ? " checked" : ""}>Show the name at the top</label>
+    <fieldset><legend>Accent stripe</legend><div class="swatches">
+      <label class="swatch-opt"><input type="radio" name="accent" value=""${!w.accent ? " checked" : ""}><span class="chip" style="--c:var(--surface)"></span><span>None</span></label>
+      ${Object.entries(ACCENTS).map(([k, a]) => `<label class="swatch-opt"><input type="radio" name="accent" value="${k}"${w.accent === k ? " checked" : ""}><span class="chip" style="--c:var(--acc-${k})"></span><span>${a.label}</span></label>`).join("")}
+    </div></fieldset>
     <label class="field"><span>Height</span><select name="height">${heights.map(([v, l]) => `<option value="${v}"${v === hv ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>
       <small>Fixed heights scroll inside. While customizing you can also drag the bottom edge.</small></label>
     ${def.fields.length ? `<h3 class="section-title">Filters</h3>` : ""}
@@ -1047,6 +1220,8 @@ function saveWidgetSettings(){
   const form = $("wdForm"), w = layout.widgets[editingId];
   if (!w) return;
   w.title = form.querySelector('[name="title"]').value.trim();
+  w.showTitle = form.querySelector('[name="showTitle"]').checked;
+  w.accent = form.querySelector('[name="accent"]:checked')?.value || null;
   const hv = form.querySelector('[name="height"]').value;
   w.height = hv === "fit" ? null : +hv;
   for (const k of TYPES[w.type].fields) w.f[k] = readField(form, k);
@@ -1142,12 +1317,13 @@ async function refresh(){
       const cl = await gfetch(`${CAL}/users/me/calendarList?maxResults=50`);
       cals = (cl.items || []).filter((c) => !c.deleted).map((c) => ({
         id: c.id, title: c.summaryOverride || c.summary || c.id, color: c.backgroundColor || "", primary: !!c.primary, selected: !!(c.primary || c.selected),
+        role: c.accessRole || "reader",
       })).sort((a, b) => b.primary - a.primary);
     } catch (err) {
       if (err instanceof AuthError) throw err;
       cals = [];
     }
-    if (!cals.length) cals = [{ id: "primary", title: "Calendar", color: "", primary: true, selected: true }];
+    if (!cals.length) cals = [{ id: "primary", title: "Calendar", color: "", primary: true, selected: true, role: "owner" }];
 
     const evParams = new URLSearchParams({ singleEvents: "true", orderBy: "startTime", timeMin: t0.toISOString(), timeMax: t1.toISOString(), maxResults: "250" });
     const [evResults, lists] = await Promise.all([
@@ -1237,8 +1413,11 @@ function systemPrompt(){
 Now: ${now.toLocaleDateString("en-US", { weekday: "long" })} ${ymd(now)} ${pad(now.getHours())}:${pad(now.getMinutes())} (${tz}).
 Upcoming dates: ${days.join(", ")}.
 
+Calendars that events can go on: ${writableCals().map((c) => c.title).join(", ") || "the main calendar"}. Default: ${(writableCals().find((c) => c.id === defaultEventCal()) || {}).title || "the main calendar"}.
+Task lists: ${state.lists.map((l) => l.title).join(", ") || "the default list"}. Default: ${(state.lists.find((l) => l.id === defaultListId()) || {}).title || "the default list"}.
+
 Respond with ONLY a JSON object, no markdown fences, in exactly this shape:
-{"reply": string, "items": [{"kind": "event" or "task", "title": string, "date": "YYYY-MM-DD" or null, "startTime": "HH:MM" 24-hour or null, "endTime": "HH:MM" 24-hour or null, "allDay": boolean, "location": string, "notes": string}]}
+{"reply": string, "items": [{"kind": "event" or "task", "title": string, "date": "YYYY-MM-DD" or null, "startTime": "HH:MM" 24-hour or null, "endTime": "HH:MM" 24-hour or null, "allDay": boolean, "location": string, "notes": string, "calendar": string, "list": string, "importance": "high" or "medium" or "low" or ""}]}
 
 Rules:
 - "event" is something that happens at a time or on a day: classes, meetings, appointments, shifts, plans with people. "task" is a to-do or deadline.
@@ -1248,6 +1427,10 @@ Rules:
 - Short, clear titles. Extra detail goes in notes. Use "" when there's no location or notes. Never invent details.
 - If the request is too unclear to act on, return an empty items array and ask one short question in "reply".
 - "reply" is one or two plain sentences saying what you prepared. The person reviews items before anything is added.
+- "calendar" (events only): the exact name of a calendar listed above when the person names it or plainly refers to it ("on my work calendar"). Otherwise "".
+- "list" (tasks only): the exact name of a task list listed above when the person names it or plainly refers to it. Otherwise "".
+- "importance" (tasks only): "high" for urgent, ASAP, important, or high priority; "medium" for medium priority; "low" for low priority, no rush, or whenever. Otherwise "". Never guess importance from the topic alone.
+- Leave "calendar" empty for tasks, and "list" and "importance" empty for events.
 - If the person asks to change something you proposed before, return the complete corrected list.`;
 }
 function parseLooseJSON(raw){
@@ -1261,15 +1444,27 @@ function normHHMM(v){
   if (!m || +m[1] > 23 || +m[2] > 59) return null;
   return `${pad(+m[1])}:${m[2]}`;
 }
+function matchName(items, name){
+  const n = String(name || "").trim().toLowerCase();
+  if (!n) return null;
+  return items.find((i) => i.title.toLowerCase() === n)
+      || items.find((i) => i.title.toLowerCase().includes(n) || n.includes(i.title.toLowerCase())) || null;
+}
 function cleanItems(arr){
   if (!Array.isArray(arr)) return [];
-  return arr.map((x) => ({
-    kind: x.kind === "task" ? "task" : "event",
-    title: String(x.title || "").trim().slice(0, 200),
-    date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : null,
-    startTime: normHHMM(x.startTime), endTime: normHHMM(x.endTime), allDay: !!x.allDay,
-    location: String(x.location || "").trim(), notes: String(x.notes || "").trim(),
-  })).filter((x) => x.title && (x.kind === "task" || x.date));
+  return arr.map((x) => {
+    const kind = x.kind === "task" ? "task" : "event";
+    return {
+      kind,
+      title: String(x.title || "").trim().slice(0, 200),
+      date: /^\d{4}-\d{2}-\d{2}$/.test(x.date || "") ? x.date : null,
+      startTime: normHHMM(x.startTime), endTime: normHHMM(x.endTime), allDay: !!x.allDay,
+      location: String(x.location || "").trim(), notes: String(x.notes || "").trim(),
+      calId: kind === "event" ? (matchName(writableCals(), x.calendar)?.id || defaultEventCal()) : null,
+      listId: kind === "task" ? (matchName(state.lists, x.list)?.id || defaultListId()) : null,
+      importance: kind === "task" ? ({ high: 3, medium: 2, med: 2, low: 1 }[String(x.importance || "").toLowerCase()] || 0) : 0,
+    };
+  }).filter((x) => x.title && (x.kind === "task" || x.date));
 }
 function eventTimes(it){
   const start = parseYmd(it.date); const [sh, sm] = it.startTime.split(":").map(Number); start.setHours(sh, sm, 0, 0);
@@ -1369,8 +1564,25 @@ function propHtml(p, i){
   if (p.status === "replaced") return `<p class="prop-status">Replaced by the newer version below.</p>`;
   if (p.status === "discarded") return `<p class="prop-status">Discarded.</p>`;
   const editable = p.status === "pending";
-  const rows = p.items.map((it, j) => `<li class="prop ${it.kind}"><span class="shape" aria-hidden="true"></span>
-      <div><div class="title">${esc(it.title)}</div><div class="meta">${it.kind === "event" ? "Event" : "Task"}, ${esc(describe(it))}</div>${it.notes ? `<div class="meta">${esc(it.notes)}</div>` : ""}</div>
+  const cals = writableCals();
+  const select = (i, j, field, label, opts, val) => `<select class="mini" data-pset="${i}:${j}:${field}" aria-label="${label}">${opts.map(([v, l]) =>
+    `<option value="${esc(v)}"${String(val) === String(v) ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  const impOpts = [[0, "No importance"], [1, "Low importance"], [2, "Medium importance"], [3, "High importance"]];
+  const extras = (it, j) => {
+    if (!editable) {
+      const where = it.kind === "event" ? (cals.length > 1 ? cals.find((c) => c.id === it.calId)?.title : "")
+                                        : [state.lists.length > 1 ? state.lists.find((l) => l.id === it.listId)?.title : "", it.importance ? `${IMP[it.importance].name.toLowerCase()} importance` : ""].filter(Boolean).join(", ");
+      return where ? `<div class="meta">${esc(where)}</div>` : "";
+    }
+    const parts = it.kind === "event"
+      ? (cals.length > 1 ? [select(i, j, "calId", `Calendar for ${it.title}`, cals.map((c) => [c.id, c.title]), it.calId)] : [])
+      : [state.lists.length > 1 ? select(i, j, "listId", `Task list for ${it.title}`, state.lists.map((l) => [l.id, l.title]), it.listId) : "",
+         select(i, j, "importance", `Importance for ${it.title}`, impOpts, it.importance)];
+    return parts.filter(Boolean).length ? `<div class="prop-opts">${parts.join("")}</div>` : "";
+  };
+  const calColor = (it) => { const c = cals.find((c) => c.id === it.calId); return it.kind === "event" && cals.length > 1 && /^#[0-9a-f]{3,8}$/i.test(c?.color || "") ? ` style="--c:${c.color}"` : ""; };
+  const rows = p.items.map((it, j) => `<li class="prop ${it.kind} imp-${it.importance || 0}"><span class="shape" aria-hidden="true"${calColor(it)}></span>
+      <div><div class="title">${esc(it.title)}</div><div class="meta">${it.kind === "event" ? "Event" : "Task"}, ${esc(describe(it))}</div>${it.notes ? `<div class="meta">${esc(it.notes)}</div>` : ""}${extras(it, j)}</div>
       ${editable ? `<button class="link" data-remove="${i}:${j}" aria-label="Remove ${esc(it.title)}">Remove</button>` : "<span></span>"}</li>`).join("");
   let foot;
   if (editable) foot = `<div class="prop-actions"><button class="btn primary" data-add="${i}">${p.items.length === 1 ? "Add 1 item" : `Add ${p.items.length} items`}</button><button class="btn" data-discard="${i}">Discard</button></div>`;
@@ -1395,13 +1607,13 @@ async function createItem(it){
     if (it.kind === "event") {
       const allDay = it.allDay || !it.startTime;
       const { start, end } = allDay ? { start: parseYmd(it.date), end: addDays(parseYmd(it.date), 1) } : eventTimes(it);
-      const cal = state.calendars[0] || {};
+      const cal = state.calendars.find((c) => c.id === it.calId) || state.calendars[0] || {};
       state.events.push({ kind: "event", id: "n" + Math.random(), title: it.title, start, end, allDay, location: it.location, details: it.notes, link: "", calId: cal.id, color: cal.color });
     } else {
       const due = it.date ? parseYmd(it.date) : null;
-      const notes = it.startTime ? `Due at ${fmtHHMM(it.startTime)}${it.notes ? "\n" + it.notes : ""}` : it.notes;
-      const list = state.lists[0] || {};
-      state.tasks.push({ kind: "task", id: "n" + Math.random(), listId: list.id, listTitle: list.title, title: it.title, due, at: taskTime(due, notes), notes });
+      const notes = buildNotes(it.startTime, it.notes, it.importance);
+      const list = state.lists.find((l) => l.id === it.listId) || state.lists[0] || {};
+      state.tasks.push({ kind: "task", id: "n" + Math.random(), listId: list.id, listTitle: list.title, title: it.title, due, at: taskTime(due, notes), notes, importance: it.importance || 0 });
     }
     return;
   }
@@ -1415,10 +1627,10 @@ async function createItem(it){
       const { start, end } = eventTimes(it);
       body.start = { dateTime: localISO(start), timeZone: tz }; body.end = { dateTime: localISO(end), timeZone: tz };
     }
-    return gfetch(`${CAL}/calendars/primary/events`, { method: "POST", body: JSON.stringify(body) });
+    return gfetch(`${CAL}/calendars/${enc(it.calId || defaultEventCal())}/events`, { method: "POST", body: JSON.stringify(body) });
   }
-  const listId = settings.taskListId || "@default";
-  const notes = it.startTime ? `Due at ${fmtHHMM(it.startTime)}${it.notes ? "\n" + it.notes : ""}` : it.notes;
+  const listId = it.listId || defaultListId();
+  const notes = buildNotes(it.startTime, it.notes, it.importance);
   const body = { title: it.title };
   if (notes) body.notes = notes;
   if (it.date) body.due = `${it.date}T00:00:00.000Z`;
@@ -1443,11 +1655,71 @@ async function addProposal(i){
 }
 
 /* ---------- App settings dialog ---------- */
-function applyLook(){
-  const root = document.documentElement;
-  if (settings.theme === "auto") delete root.dataset.theme; else root.dataset.theme = settings.theme;
-  if (settings.density === "compact") root.dataset.density = "compact"; else delete root.dataset.density;
+function applyLook(look = settings.look){
+  const root = document.documentElement, L = { ...LOOK_DEFAULTS, ...look };
+  const mode = L.theme === "dark" || (L.theme === "auto" && darkMedia.matches) ? "dark" : "light";
+  const tone = (TONES[L.tone] || TONES.slate)[mode];
+  const set = (k, v) => root.style.setProperty(k, v);
+  ["--paper", "--surface", "--ink", "--muted", "--rule"].forEach((k, i) => set(k, tone[i]));
+  set("--event", (ACCENTS[L.accent] || ACCENTS.blue)[mode]);
+  set("--on-accent", mode === "dark" ? tone[0] : "#FFFFFF");
+  for (const [k, a] of Object.entries(ACCENTS)) set(`--acc-${k}`, a[mode]);
+  const now = (NOWS[L.now] || NOWS.yellow)[mode];
+  set("--now", now[0]); set("--now-ink", now[1]);
+  ["--imp-low", "--imp-med", "--imp-high"].forEach((k, i) => set(k, IMP_COLORS[mode][i]));
+  set("--task", mode === "dark" ? "#8E9BB0" : "#6B7A90");
+  set("--danger", mode === "dark" ? "#F2867E" : "#B3261E");
+  set("--radius", { sharp: "6px", soft: "16px", round: "26px" }[L.radius] || "16px");
+  set("--btn-radius", L.radius === "sharp" ? "6px" : "999px");
+  root.style.fontSize = { small: "15px", default: "16px", large: "17.5px" }[L.size] || "16px";
+  root.style.colorScheme = mode;
+  const font = FONTS[L.font] || FONTS.atkinson;
+  if (font.css && !loadedFonts.has(L.font)) {
+    const link = document.createElement("link");
+    link.rel = "stylesheet"; link.href = `https://fonts.googleapis.com/css2?family=${font.css}&display=swap`;
+    document.head.appendChild(link); loadedFonts.add(L.font);
+  }
+  set("--font", font.family);
+  root.dataset.theme = mode;
+  root.dataset.card = L.card; root.dataset.bg = L.bg; root.dataset.radius = L.radius; root.dataset.header = L.header;
+  if (L.density === "compact") root.dataset.density = "compact"; else delete root.dataset.density;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", tone[0]));
 }
+darkMedia.addEventListener?.("change", () => { if (settings.look.theme === "auto") applyLook(); });
+
+let lookBefore = null;
+function lookFormHtml(L){
+  const radios = (name, map, chip) => `<div class="swatches">${Object.entries(map).map(([k, v]) =>
+    `<label class="swatch-opt"><input type="radio" name="${name}" value="${k}"${L[name] === k ? " checked" : ""}>${chip(k, v)}<span>${esc(v.label)}</span></label>`).join("")}</div>`;
+  const mode = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+  const select = (k) => { const [label, opts] = LOOK_SELECTS[k];
+    return `<label class="field"><span>${label}</span><select name="${k}">${opts.map(([v, l]) => `<option value="${v}"${L[k] === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`; };
+  return `${select("theme")}
+    <fieldset><legend>Color palette</legend>${radios("tone", TONES, (k, t) => `<span class="chip tone" style="--c:${t[mode][0]};--c2:${t[mode][2]}"></span>`)}</fieldset>
+    <fieldset><legend>Accent color</legend><small>Main buttons, focus rings, and events when you only have one calendar.</small>${radios("accent", ACCENTS, (k, a) => `<span class="chip" style="--c:${a[mode]}"></span>`)}</fieldset>
+    <fieldset><legend>Current-time highlighter</legend>${radios("now", NOWS, (k, n) => `<span class="chip" style="--c:${n[mode][0]}"></span>`)}</fieldset>
+    <div class="two-up">${["font", "size", "radius", "card", "bg", "density", "header"].map(select).join("")}</div>`;
+}
+function readLookForm(){
+  const form = $("lookForm"), L = {};
+  for (const k of Object.keys(LOOK_DEFAULTS)) {
+    const radio = form.querySelector(`[name="${k}"]:checked`), sel = form.querySelector(`select[name="${k}"]`);
+    L[k] = radio ? radio.value : sel ? sel.value : settings.look[k];
+  }
+  return L;
+}
+function openLook(){
+  lookBefore = { ...settings.look };
+  if ($("settings").open) $("settings").close();
+  $("lookForm").innerHTML = lookFormHtml(settings.look);
+  $("lookDialog").showModal(); $("lookH").focus();
+}
+function closeLook(save){
+  if (save) { settings.look = readLookForm(); saveSettings(); toast("Appearance saved"); }
+  else applyLook(lookBefore);
+  $("lookDialog").close();
+}
+
 function openSettings(message){
   $("settingsMsg").textContent = message || "Saved on this device only.";
   $("setClient").value = CONFIG.CLIENT_ID || settings.clientId;
@@ -1457,8 +1729,9 @@ function openSettings(message){
     : "From Google Cloud Console, Credentials. You can also paste it into CONFIG at the top of the script so every device has it.";
   $("setKey").value = settings.geminiKey;
   $("setModel").value = settings.model || CONFIG.DEFAULT_MODEL;
-  $("setTheme").value = settings.theme;
-  $("setDensity").value = settings.density;
+  const cals = state.demo ? [] : writableCals();
+  $("setCal").innerHTML = [`<option value="">Main calendar</option>`].concat(cals.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`)).join("");
+  $("setCal").value = cals.some((c) => c.id === settings.eventCalId) ? settings.eventCalId : "";
   $("setList").innerHTML = [`<option value="">Default list</option>`]
     .concat(state.demo ? [] : state.lists.map((l) => `<option value="${esc(l.id)}">${esc(l.title)}</option>`)).join("");
   $("setList").value = settings.taskListId || "";
@@ -1471,9 +1744,8 @@ function saveSettingsFromDialog(){
   settings.geminiKey = $("setKey").value.trim();
   settings.model = $("setModel").value.trim() || CONFIG.DEFAULT_MODEL;
   settings.taskListId = $("setList").value;
-  settings.theme = $("setTheme").value;
-  settings.density = $("setDensity").value;
-  saveSettings(); applyLook();
+  settings.eventCalId = $("setCal").value;
+  saveSettings();
   $("settings").close();
   updateChrome();
   toast("Settings saved");
@@ -1514,6 +1786,23 @@ function bind(){
   $("customizeBtn").addEventListener("click", () => setEditing(true));
   $("doneEdit").addEventListener("click", () => setEditing(false));
   $("addWidgetBtn").addEventListener("click", () => openAddDialog());
+  $("lookBtn").addEventListener("click", openLook);
+  $("openLook").addEventListener("click", openLook);
+  $("lookSave").addEventListener("click", () => closeLook(true));
+  $("lookCancel").addEventListener("click", () => closeLook(false));
+  $("lookDialog").addEventListener("cancel", () => applyLook(lookBefore));
+  $("lookReset").addEventListener("click", () => { $("lookForm").innerHTML = lookFormHtml(LOOK_DEFAULTS); applyLook(LOOK_DEFAULTS); });
+  $("lookForm").addEventListener("change", (e) => {
+    const L = readLookForm(); applyLook(L);
+    if (e.target.name === "theme") $("lookForm").innerHTML = lookFormHtml(L);  // refresh swatch previews for light/dark
+  });
+  document.addEventListener("change", (e) => {
+    const t = e.target.closest?.("[data-pset]"); if (!t) return;
+    const [i, j, field] = t.dataset.pset.split(":");
+    const it = state.log[+i]?.prop?.items[+j]; if (!it) return;
+    it[field] = field === "importance" ? +t.value : t.value;
+    renderLog();
+  });
   $("colMinus").addEventListener("click", () => setColumns(layout.columns.length - 1));
   $("colPlus").addEventListener("click", () => setColumns(layout.columns.length + 1));
   $("resetLayout").addEventListener("click", () => {
