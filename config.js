@@ -4,5 +4,5 @@
 window.PLANNER_CONFIG = {
   // Your Google OAuth client ID, from Google Cloud Console → Credentials.
   // It ends in .apps.googleusercontent.com and is safe to keep in a public repo.
-  CLIENT_ID: "",
+  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",
 };
