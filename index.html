@@ -167,7 +167,9 @@ a.btn.primary{color:var(--on-accent, #fff)}
 .editing .w-resize{display:block;position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:88px;height:24px;cursor:ns-resize;touch-action:none;border:0;background:none;padding:0}
 .editing .w-resize::before{content:"";position:absolute;left:18px;right:18px;top:10px;height:4px;border-radius:2px;background:var(--muted);opacity:.5}
 .editing .w-resize:hover::before,.editing .w-resize:focus-visible::before{opacity:1;background:var(--event)}
-.widget.dragging{opacity:.4;outline:2px dashed var(--event)}
+.widget.dragging{box-shadow:0 18px 44px rgba(10,20,40,.28);overflow:hidden;opacity:.96;transition:none}
+.drop-slot{border:2px dashed var(--event);border-radius:var(--radius);background:color-mix(in srgb, var(--event) 8%, transparent)}
+.board.free > .drop-slot{margin-bottom:var(--gap)}
 .drag-ghost{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:999px;
   font-weight:800;transform:translate(-50%,-150%);box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
 body.drag-active{user-select:none;-webkit-user-select:none;cursor:grabbing}
@@ -194,7 +196,16 @@ body.free-widths .stepper{display:none !important}
 .rail{list-style:none;margin:0;padding:0;position:relative}
 .rail:has(> li:only-child)::before{display:none}
 .rail::before{content:"";position:absolute;left:calc(var(--when-w) + 15px);top:14px;bottom:14px;width:2px;background:var(--rule)}
-.row{display:grid;grid-template-columns:var(--when-w) 32px minmax(0,1fr);align-items:start;padding:var(--row) 0}
+.row{display:grid;grid-template-columns:var(--when-w) 32px minmax(0,1fr) auto;align-items:start;padding:var(--row) 0}
+.row-del{width:30px;height:30px;margin:-4px -4px 0 4px;padding:6px;border:0;border-radius:8px;background:none;color:var(--muted);cursor:pointer;opacity:0;transition:opacity .15s}
+.row-del svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.row:hover .row-del,.row-del:focus-visible{opacity:1}
+.row-del:hover{color:var(--danger);background:color-mix(in srgb, var(--danger) 10%, transparent)}
+@media (hover:none){ .row-del{opacity:.5} }
+.head-r{display:inline-flex;align-items:center;gap:8px}
+.w-add{display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:.25em .75em}
+.w-add svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.editing .w-add{display:none}
 .when{text-align:right;font-weight:600;font-size:.95rem;font-variant-numeric:tabular-nums;padding-top:1px;white-space:nowrap}
 .when small{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
 .mark{display:flex;justify-content:center;position:relative;z-index:1}
@@ -377,6 +388,18 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .note-item .m{font-size:.78rem;color:var(--muted);white-space:nowrap;align-self:center}
 .note-item .p{grid-column:1 / -1;color:var(--muted);font-size:.88rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pin{font-size:.72rem;font-weight:800;color:var(--event);margin-left:4px}
+.side-row{display:flex;justify-content:space-between;align-items:baseline}
+.side-row .link{font-weight:600;padding:0}
+.side-pad{padding:0 10px}
+.empty.small{font-size:.85rem;margin:4px 10px}
+.folder-toggle{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;border-radius:max(6px, calc(var(--radius) - 8px));background:none;cursor:pointer;font:inherit;color:inherit;text-align:left}
+.folder-toggle:hover{background:var(--paper)}
+.folder-toggle .fname{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-toggle .m{font-size:.78rem;color:var(--muted)}
+.chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:none}
+.folder.open .chev{transform:rotate(45deg)}
+.folder-body{margin-left:14px;padding-left:6px;border-left:2px solid var(--rule)}
+.folder-tools{display:flex;flex-wrap:wrap;gap:2px 10px;padding:2px 10px 8px}
 .note-panel{padding:calc(var(--pad) + 4px) calc(var(--pad) + 8px)}
 .editor-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .day-nav{display:flex;gap:6px}
@@ -447,7 +470,32 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .board-empty p{margin:0 0 12px}
 
 /* Assistant page */
-.as-layout{display:grid;grid-template-columns:minmax(0, 1fr) 320px;gap:var(--gap);align-items:start}
+.as-layout{display:grid;grid-template-columns:minmax(0, 1fr) minmax(340px, 32%);gap:var(--gap);align-items:start}
+.as-side{display:flex;flex-direction:column;gap:var(--gap)}
+.as-cal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.as-cal-head h2{margin:0;font-size:1.1rem}
+.as-box summary{cursor:pointer;font-weight:800;font-size:1.05rem}
+.as-box textarea{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px;resize:vertical}
+.as-box[open] summary{margin-bottom:6px}
+.ap-day{display:grid;grid-template-columns:76px minmax(0, 1fr);gap:8px;padding:7px 0;border-top:1px solid var(--rule)}
+.ap-day.today .ap-label b{background:var(--now);color:var(--now-ink);border-radius:999px;padding:0 .4em}
+.ap-day.free-day{opacity:.7}
+.ap-label{font-size:.85rem;color:var(--muted)}
+.ap-label b{display:inline-block;color:var(--ink);font-size:1rem}
+.ap-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;min-width:0}
+.ap-item{display:flex;gap:6px;align-items:baseline;font-size:.86rem;padding:2px 6px;border-radius:6px;border-left:3px solid var(--c, var(--event));background:color-mix(in srgb, var(--c, var(--event)) 10%, var(--surface));min-width:0}
+.ap-item.task{--c:var(--tc, var(--task))}
+.ap-item .t{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ap-item .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-item.pending{border:2px dashed var(--event);border-left-width:2px;background:color-mix(in srgb, var(--event) 12%, var(--surface));font-weight:700}
+.ap-item.pending::after{content:"Suggested";margin-left:auto;font-size:.7rem;font-weight:800;color:var(--event);white-space:nowrap;padding-left:6px}
+.ap-none{font-size:.85rem;color:var(--muted)}
+.day-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.day-chips label{position:relative}
+.day-chips input{position:absolute;opacity:0;pointer-events:none}
+.day-chips span{display:inline-block;padding:.3em .7em;border:1px solid var(--rule);border-radius:999px;font-weight:600;font-size:.85rem;cursor:pointer}
+.day-chips input:checked + span{background:var(--event);color:var(--on-accent, #fff);border-color:var(--event)}
+.day-chips input:focus-visible + span{outline:3px solid var(--event);outline-offset:2px}
 .as-chat{display:flex;flex-direction:column;min-height:min(72vh, 820px)}
 .as-log{flex:1;display:flex;flex-direction:column;gap:14px;overflow-y:auto;max-height:min(62vh, 760px);padding:4px 2px 14px}
 .as-empty{margin:auto;text-align:center;max-width:46ch}
@@ -457,12 +505,12 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .as-reply li{margin:2px 0}
 .as-starters{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 2px}
 .as-starters .fchip{opacity:1}
-.as-side{position:sticky;top:12px}
+
 .as-side h2{font-size:1.1rem;margin:0 0 4px}
 .as-noteadd{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--paper)}
 .as-pre{white-space:pre-wrap;font:inherit;margin:6px 0 10px;line-height:1.6}
 #asInput{flex:1;min-height:48px;max-height:180px;resize:vertical;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--paper);font-size:16px}
-@media (max-width:899px){ .as-layout{grid-template-columns:1fr} .as-side{position:static} .as-chat{min-height:60vh} }
+@media (max-width:999px){ .as-layout{grid-template-columns:1fr} .as-side{position:static} .as-chat{min-height:60vh} }
 
 /* Calendar page */
 .cal-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
@@ -614,14 +662,45 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
           <button id="asSend" class="btn primary">Send</button>
         </div>
       </section>
-      <aside class="panel as-side" aria-label="What the assistant can see">
-        <h2>What it can see</h2>
-        <label class="check-field"><input type="checkbox" id="asEvents">Events from the past week and next six weeks</label>
-        <label class="check-field"><input type="checkbox" id="asTasks">Open tasks</label>
-        <label class="check-field"><input type="checkbox" id="asNotes">Notes</label>
-        <p id="asSeeing" class="dialog-msg"></p>
-        <p class="dialog-msg">Each question sends what's checked here to Google's Gemini so it can answer. On the free tier, Google may use it to improve its products. Your planner only changes when you tap Add.</p>
-      </aside>
+      <div class="as-side">
+        <section class="panel as-cal" aria-label="Calendar preview">
+          <div class="as-cal-head">
+            <h2 id="apTitle">This week</h2>
+            <div class="cal-nav"><button class="btn small" id="apPrev" aria-label="Previous week">‹</button><button class="btn small" id="apToday">Today</button><button class="btn small" id="apNext" aria-label="Next week">›</button></div>
+          </div>
+          <p class="dialog-msg" id="apLegend">Dashed items are suggestions that haven't been added yet.</p>
+          <div id="apDays"></div>
+        </section>
+        <details class="panel as-box" id="asPrefsBox">
+          <summary>Your preferences</summary>
+          <p class="dialog-msg">The assistant follows these when it plans or schedules anything.</p>
+          <div class="two-up">
+            <label class="field"><span>Day starts</span><input type="time" id="apStart"></label>
+            <label class="field"><span>Day ends</span><input type="time" id="apEnd"></label>
+          </div>
+          <label class="field"><span>Best time for focused work</span>
+            <select id="apFocus"><option value="none">No preference</option><option value="morning">Mornings</option><option value="afternoon">Afternoons</option><option value="evening">Evenings</option></select></label>
+          <div class="two-up">
+            <label class="field"><span>Usual work block</span>
+              <select id="apBlock"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></label>
+            <label class="field"><span>Break between things</span>
+              <select id="apBreak"><option value="0">None</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label>
+          </div>
+          <fieldset><legend>Keep these days free</legend><div class="day-chips" id="apFree"></div></fieldset>
+          <label class="field"><span>Replies</span>
+            <select id="apLength"><option value="short">Short and to the point</option><option value="detailed">More detail</option></select></label>
+          <label class="field"><span>Anything else it should know</span>
+            <textarea id="apOther" rows="3" placeholder="Gym Mon, Wed, Fri at 6 PM. Keep Sunday mornings free."></textarea></label>
+        </details>
+        <details class="panel as-box">
+          <summary>What it can see</summary>
+          <label class="check-field"><input type="checkbox" id="asEvents">Events from the past week and next six weeks</label>
+          <label class="check-field"><input type="checkbox" id="asTasks">Open tasks</label>
+          <label class="check-field"><input type="checkbox" id="asNotes">Notes</label>
+          <p id="asSeeing" class="dialog-msg"></p>
+          <p class="dialog-msg">Each question sends what's checked here, plus your preferences, to Google's Gemini so it can answer. On the free tier, Google may use it to improve its products. Your planner only changes when you tap Add.</p>
+        </details>
+      </div>
     </div>
   </div>
 
@@ -782,7 +861,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 
 /* ---------- Config ---------- */
 const CONFIG = {
-  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",                    // paste your OAuth client ID here (it's not a secret)
+  CLIENT_ID: "",                    // paste your OAuth client ID here (it's not a secret)
   DEFAULT_MODEL: "gemini-flash-latest",
   FALLBACK_MODELS: ["gemini-3.5-flash-lite"],  // tried in order if the main model is busy
   REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
@@ -1071,6 +1150,7 @@ function defaultListId(){
 const tickStyle = (e) => (state.calendars.length > 1 && /^#[0-9a-f]{3,8}$/i.test(e.color || "") ? ` style="--c:${e.color}"` : "");
 
 /* ---------- Rows (shared by all list widgets) ---------- */
+const TRASH = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>`;
 function eventRow(e, now){
   const t0 = startOfDay(new Date());
   let cls = "row event", when, sub = "", badge = "";
@@ -1085,9 +1165,10 @@ function eventRow(e, now){
   }
   const title = `<button class="row-open" data-edit-ev="${esc(e.calId || "")}|${esc(e.id)}">${esc(e.title)}</button>`;
   const meta = (e.location ? `<div class="meta">${esc(e.location)}</div>` : "") + (e.details ? `<div class="meta clamp">${esc(e.details)}</div>` : "");
+  const del = canEditCal(e.calId) ? `<button class="row-del" data-del-ev="${esc(e.calId || "")}|${esc(e.id)}" aria-label="Delete ${esc(e.title)}">${TRASH}</button>` : "";
   return `<li class="${cls}"><div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
     <div class="mark"><span class="tick"${tickStyle(e)}></span></div>
-    <div class="body"><div class="title">${title}${badge}</div>${meta}</div></li>`;
+    <div class="body"><div class="title">${title}${badge}</div>${meta}</div>${del}</li>`;
 }
 function taskRow(t, when, sub = "", overdue = false, opts = {}){
   const notes = notesWithoutTime(t.notes);
@@ -1098,7 +1179,8 @@ function taskRow(t, when, sub = "", overdue = false, opts = {}){
   return `<li class="row task imp-${imp}${overdue ? " overdue" : ""}" data-task="${esc(t.id)}" data-list="${esc(t.listId)}">
     <div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
     <div class="mark"><button class="check" data-complete aria-label="Mark ${esc(t.title)} complete${imp ? `, ${IMP[imp].name.toLowerCase()} importance` : ""}"></button></div>
-    <div class="body"><div class="title"><button class="row-open" data-edit-task="${esc(t.listId)}|${esc(t.id)}">${esc(t.title)}</button>${pill}</div>${meta}</div></li>`;
+    <div class="body"><div class="title"><button class="row-open" data-edit-task="${esc(t.listId)}|${esc(t.id)}">${esc(t.title)}</button>${pill}</div>${meta}</div>
+    <button class="row-del" data-del-task="${esc(t.listId)}|${esc(t.id)}" aria-label="Delete ${esc(t.title)}">${TRASH}</button></li>`;
 }
 const nowRow = (now) => `<li class="now"><div class="when"><span class="hl">${fmtTime(now)}</span></div><div class="now-line" aria-hidden="true"></div></li>`;
 function grouped(items, keyOf, rowOf){
@@ -1384,6 +1466,7 @@ function fetchDays(){
 const maybeRefetch = () => { if (!state.demo && fetchDays() > state.fetchedDays) refresh(); };
 
 /* ---------- Building the board ---------- */
+const ADD_KIND = { today: "event", events: "event", week: "event", next: "event", tasks: "task", priorities: "task" };
 function shell(id){
   const w = layout.widgets[id], def = TYPES[w.type], name = widgetName(w);
   const el = document.createElement("section");
@@ -1397,7 +1480,7 @@ function shell(id){
       <button class="btn small" data-wedit>Edit</button>
       <button class="btn small danger" data-wremove>Remove</button>
     </div>
-    <div class="panel-head"><h2>${esc(name)}</h2><span class="count"></span></div>
+    <div class="panel-head"><h2>${esc(name)}</h2><span class="head-r"><span class="count"></span>${ADD_KIND[w.type] ? `<button class="btn small w-add" data-new-item="${ADD_KIND[w.type]}" data-date="today" aria-label="Add ${ADD_KIND[w.type] === "task" ? "a task" : "an event"} to ${esc(name)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add</button>` : ""}</span></div>
     <div class="w-body"></div>
     <button class="w-resize" data-resize aria-label="Resize ${esc(name)}. Up and down arrows change height, Escape fits content."></button>
     <button class="w-wresize" data-wresize aria-label="Change the width of ${esc(name)}. Left and right arrows change it."></button>`;
@@ -1555,25 +1638,34 @@ function setColumns(n){
   saveLayout(); buildBoard();
 }
 
-/* Dragging a widget: the widget itself moves through the page as the placeholder,
-   and a small label follows your finger or pointer. */
+/* Dragging a widget: the widget lifts off the page and follows your pointer, while a dashed slot shows where it will land.
+   The widget itself never moves in the page while you drag (moving the element under your finger cancels touch drags on
+   iPhone and iPad, and reshuffling it mid-drag is what made things flicker). */
 let drag = null;
+const nextSkipping = (node) => { let n = node?.nextElementSibling; while (n && n === drag?.el) n = n.nextElementSibling; return n; };
 function startDrag(e, el){
   e.preventDefault();
-  const ghost = document.createElement("div");
-  ghost.className = "drag-ghost"; ghost.textContent = el.querySelector("h2").textContent;
-  document.body.appendChild(ghost);
-  document.body.classList.add("drag-active");
+  const r = el.getBoundingClientRect();
+  const ph = document.createElement("div");
+  ph.className = "drop-slot"; ph.style.height = r.height + "px";
+  if (layout.free) { ph.style.gridColumn = el.style.gridColumn; ph.style.gridRowEnd = el.style.gridRowEnd; }
+  el.parentNode.insertBefore(ph, el);
+  drag = { el, ph, css: el.style.cssText, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, lastKey: "" };
+  Object.assign(el.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px",
+    height: Math.min(r.height, innerHeight * 0.5) + "px", zIndex: 45, margin: "0", gridRowEnd: "" });
   el.classList.add("dragging");
-  drag = { el, ghost, x: e.clientX, y: e.clientY };
-  positionGhost();
+  document.body.classList.add("drag-active");
+  try { e.target.setPointerCapture?.(e.pointerId); } catch {}
   document.addEventListener("pointermove", onDragMove);
   document.addEventListener("pointerup", endDrag);
   document.addEventListener("pointercancel", endDrag);
   requestAnimationFrame(autoScroll);
 }
-function positionGhost(){ drag.ghost.style.left = drag.x + "px"; drag.ghost.style.top = drag.y + "px"; }
-function onDragMove(e){ drag.x = e.clientX; drag.y = e.clientY; positionGhost(); placeDragged(); }
+function onDragMove(e){
+  drag.x = e.clientX; drag.y = e.clientY;
+  drag.el.style.left = drag.x - drag.dx + "px"; drag.el.style.top = drag.y - drag.dy + "px";
+  placeDragged();
+}
 function placeFree(){
   const board = $("board");
   let best = null, bestR = null, bestD = Infinity;
@@ -1589,10 +1681,10 @@ function placeFree(){
   const rx = (drag.x - (bestR.left + bestR.width / 2)) / bestR.width, ry = (drag.y - (bestR.top + bestR.height / 2)) / bestR.height;
   const after = Math.abs(rx) > Math.abs(ry) ? rx > 0 : ry > 0;
   const key = best.dataset.wid + (after ? ">" : "<");
-  if (key === drag.lastKey) return;   // only move when the target or side actually changes, so it doesn't flicker
+  if (key === drag.lastKey) return;   // only move the slot when the target or side changes
   drag.lastKey = key;
-  const ref = after ? best.nextElementSibling : best;
-  if (ref !== drag.el && drag.el.nextElementSibling !== ref) board.insertBefore(drag.el, ref);
+  const ref = after ? nextSkipping(best) : best;
+  if (nextSkipping(drag.ph) !== ref) board.insertBefore(drag.ph, ref);
 }
 function placeDragged(){
   if (layout.free) return placeFree();
@@ -1611,7 +1703,7 @@ function placeDragged(){
     const r = it.getBoundingClientRect();
     if (drag.y < r.top + r.height / 2) { before = it; break; }
   }
-  if (drag.el.parentElement !== best || drag.el.nextElementSibling !== before) best.insertBefore(drag.el, before);
+  if (drag.ph.parentElement !== best || nextSkipping(drag.ph) !== before) best.insertBefore(drag.ph, before);
 }
 function autoScroll(){
   if (!drag) return;
@@ -1625,7 +1717,10 @@ function endDrag(){
   document.removeEventListener("pointermove", onDragMove);
   document.removeEventListener("pointerup", endDrag);
   document.removeEventListener("pointercancel", endDrag);
-  drag.ghost.remove(); drag.el.classList.remove("dragging"); document.body.classList.remove("drag-active");
+  const { el, ph, css } = drag;
+  ph.replaceWith(el);
+  el.style.cssText = css;
+  el.classList.remove("dragging"); document.body.classList.remove("drag-active");
   if (layout.free) layout.flow = [...$("board").querySelectorAll(":scope > .widget")].map((w) => w.dataset.wid);
   else document.querySelectorAll(".column").forEach((c, i) => {
     layout.columns[i].ids = [...c.querySelectorAll(":scope > .widget")].map((w) => w.dataset.wid);
@@ -2006,7 +2101,8 @@ Rules:
 - "list" (tasks only): the exact name of a task list listed above when the person names it or plainly refers to it. Otherwise "".
 - "importance" (tasks only): "high" for urgent, ASAP, important, or high priority; "medium" for medium priority; "low" for low priority, no rush, or whenever. Otherwise "". Never guess importance from the topic alone.
 - Leave "calendar" empty for tasks, and "list" and "importance" empty for events.
-- If the person asks to change something you proposed before, return the complete corrected list.`;
+- If the person asks to change something you proposed before, return the complete corrected list.
+- If you have to pick a time yourself, stay between ${fmtHHMM(asPrefs().start)} and ${fmtHHMM(asPrefs().end)}.`;
 }
 function parseLooseJSON(raw){
   const s = raw.replace(/```(?:json)?/gi, "").trim();
@@ -2425,8 +2521,12 @@ function pasteLayout(){
 const NOTES_KEY = "gc.notesdb";
 const NOTES_FILE = "planner-notes.json";
 const DRIVE = "https://www.googleapis.com/drive/v3", DRIVE_UP = "https://www.googleapis.com/upload/drive/v3";
-let notesDb = getJSON(NOTES_KEY, null) || { v: 1, items: {} };
+let notesDb = getJSON(NOTES_KEY, null) || { v: 1, items: {}, folders: {} };
 if (!notesDb.items) notesDb.items = {};
+if (!notesDb.folders) notesDb.folders = {};
+const liveFolders = () => Object.values(notesDb.folders).filter((f) => !f.deleted).sort((a, b) => a.name.localeCompare(b.name));
+const openFolders = () => new Set(getJSON("gc.openFolders", []));
+const lastNoteId = () => { const id = store.get("gc.lastNote"); return id && (isDayId(id) || getNote(id)) ? id : dayId(new Date()); };
 const notesSync = { fileId: store.get("gc.notesFile") || null, busy: false, again: false, timer: null };
 let currentNoteId = null;
 
@@ -2491,17 +2591,19 @@ function migrateScratchpads(){
 
 /* Sync: the whole notes collection is one small JSON file in Drive's hidden app folder.
    Each note keeps its own "updated" time, so edits from different devices merge note by note. */
-function mergeNotes(a, b){
-  const out = { v: 1, items: {} }, cutoff = Date.now() - 30 * 86400000;
-  const ids = new Set([...Object.keys(a.items || {}), ...Object.keys(b.items || {})]);
-  for (const id of ids) {
-    const x = a.items?.[id], y = b.items?.[id];
+function mergeMap(a = {}, b = {}){
+  const out = {}, cutoff = Date.now() - 30 * 86400000;
+  for (const id of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const x = a[id], y = b[id];
     const pick = !x ? y : !y ? x : (y.updated || 0) > (x.updated || 0) ? y : x;
     if (pick.deleted && (pick.updated || 0) < cutoff) continue;
-    out.items[id] = pick;
+    out[id] = pick;
   }
   return out;
 }
+const mergeNotes = (a, b) => ({ v: 1, items: mergeMap(a.items, b.items), folders: mergeMap(a.folders, b.folders) });
+const newerThan = (mine = {}, theirs = {}) => Object.values(mine).some((m) => { const r = theirs[m.id]; return !r || (m.updated || 0) > (r.updated || 0); })
+                                           || Object.keys(theirs).some((id) => !mine[id]);
 function setNotesStatus(kind, detail = ""){
   const text = {
     syncing: "Syncing…",
@@ -2552,11 +2654,9 @@ async function syncNotes(){
     }
     const openBefore = currentNoteId ? notesDb.items[currentNoteId]?.updated : null;
     const merged = mergeNotes(notesDb, remote);   // merge with the latest local copy, including edits made while downloading
-    const needsUpload = !notesSync.fileId || Object.values(merged.items).some((m) => {
-      const r = remote.items?.[m.id]; return !r || (m.updated || 0) > (r.updated || 0);
-    }) || Object.keys(remote.items || {}).some((id) => !merged.items[id]);
+    const needsUpload = !notesSync.fileId || newerThan(merged.items, remote.items || {}) || newerThan(merged.folders, remote.folders || {});
     notesDb = merged; saveNotesLocal();
-    if (needsUpload) await uploadNotes({ v: 1, items: notesDb.items });
+    if (needsUpload) await uploadNotes({ v: 1, items: notesDb.items, folders: notesDb.folders });
     setNotesStatus("synced");
     // Refresh what's on screen if another device changed it, unless you're typing in it right now.
     const editing = document.activeElement && $("notesEditor").contains(document.activeElement);
@@ -2600,7 +2700,7 @@ function updateNotesWidget(el, w){
         <textarea class="note-input${size === "fit" ? " fit" : ""}" data-note-id="${esc(nid)}" aria-label="${esc(label)}"
           placeholder="${isDayId(nid) ? "Plan your day, or start a checklist." : "Write something…"}"${size === "fit" ? "" : ` style="height:${+size}px"`}></textarea>
         <button class="wn-grip" data-note-resize aria-label="Note box height. Drag, or use the up and down arrows. Double-click to fit the text."></button>` : "")
-      + `<ul class="note-links"></ul><div class="note-actions"><a class="btn small" href="#/notes">All notes</a><button class="btn small" data-new-note>New note</button></div>`;
+      + `<ul class="note-links"></ul><div class="note-actions"><a class="btn small" href="#/notes/list">All notes</a><button class="btn small" data-new-note>New note</button></div>`;
   }
   const ta = body.querySelector(".note-input");
   if (ta && document.activeElement !== ta) { const v = getNote(nid)?.body || ""; if (ta.value !== v) ta.value = v; }
@@ -2645,7 +2745,17 @@ function setNoteBoxSize(el, w, size){
 }
 
 /* Notes page */
+/* Updates the address bar without reloading the view. Some embedded previews (like Claude's file viewer) block
+   history.replaceState, so fall back to changing the hash and skip the extra route that would cause. */
+let quietHash = null;
+function setHashQuietly(hash){
+  if (location.hash === hash) return;
+  try { history.replaceState(null, "", hash); }
+  catch { quietHash = hash; location.hash = hash; }
+}
 function route(){
+  if (quietHash && location.hash === quietHash) { quietHash = null; return; }
+  quietHash = null;
   const m = location.hash.match(/^#\/notes(?:\/([^?]+))?/);
   const c = location.hash.match(/^#\/calendar(?:\/(\d{4}-\d{2}-\d{2}))?/);
   const view = m ? "notes" : c ? "calendar" : /^#\/assistant/.test(location.hash) ? "assistant" : "dash";
@@ -2660,7 +2770,10 @@ function route(){
   if (view !== "notes" && currentNoteId) { cleanupEmpty(currentNoteId); currentNoteId = null; }
   if (view === "notes") {
     let id = m[1] ? decodeURIComponent(m[1]) : null;
-    if (!id && !notesNarrow()) { id = dayId(new Date()); history.replaceState(null, "", "#/notes/" + id); }
+    // Opening Notes goes back to the note you were last on. "#/notes/list" is the list itself on a phone.
+    if (id === "list") id = notesNarrow() ? null : lastNoteId();
+    else if (!id) id = lastNoteId();
+    if (id && id !== (m[1] && decodeURIComponent(m[1]))) setHashQuietly("#/notes/" + id);
     openNote(id);
     syncNotes();
     window.scrollTo(0, 0);
@@ -2678,6 +2791,7 @@ function route(){
   }
 }
 function openNote(id){
+  if (id) store.set("gc.lastNote", id);
   if (currentNoteId && currentNoteId !== id) cleanupEmpty(currentNoteId);
   currentNoteId = id;
   $("notesView").classList.toggle("has-note", !!id);
@@ -2700,7 +2814,18 @@ function renderNotesList(){
     const today = getNote(tid) || { id: tid, body: "", updated: null };
     html = `<div class="side-h">Today</div>` + item(today, "Today's note", notePreview(today) || "Plan your day");
     html += section("Pinned", all.filter((n) => n.pinned && n.id !== tid).sort((a, b) => b.updated - a.updated));
-    html += section("Notes", all.filter((n) => !isDayId(n.id) && !n.pinned).sort((a, b) => b.updated - a.updated));
+    const folders = liveFolders(), open = openFolders(), inFolder = (fid) => all.filter((n) => !isDayId(n.id) && !n.pinned && n.folder === fid).sort((a, b) => b.updated - a.updated);
+    const cur = getNote(currentNoteId);
+    html += `<div class="side-h side-row"><span>Folders</span><button class="link" data-folder-new>New folder</button></div>`;
+    html += folders.length ? folders.map((f) => {
+      const notes = inFolder(f.id), isOpen = open.has(f.id) || cur?.folder === f.id;
+      return `<div class="folder${isOpen ? " open" : ""}">
+        <button class="folder-toggle" data-folder-toggle="${esc(f.id)}" aria-expanded="${isOpen}"><span class="chev" aria-hidden="true"></span><span class="fname">${esc(f.name)}</span><span class="m">${notes.length}</span></button>
+        ${isOpen ? `<div class="folder-body">${notes.map((n) => item(n)).join("") || `<p class="empty small">No notes here yet.</p>`}
+          <div class="folder-tools"><button class="link" data-folder-note="${esc(f.id)}">New note here</button><button class="link" data-folder-rename="${esc(f.id)}">Rename</button><button class="link danger-link" data-folder-delete="${esc(f.id)}">Delete folder</button></div></div>` : ""}
+      </div>`;
+    }).join("") : `<p class="empty small side-pad">Group notes into folders, like one per class.</p>`;
+    html += section("Notes", all.filter((n) => !isDayId(n.id) && !n.pinned && !(n.folder && notesDb.folders[n.folder] && !notesDb.folders[n.folder].deleted)).sort((a, b) => b.updated - a.updated));
     html += section("Past and future days", all.filter((n) => isDayId(n.id) && !n.pinned && n.id !== tid).sort((a, b) => b.id.localeCompare(a.id)));
   }
   $("notesList").innerHTML = html;
@@ -2734,7 +2859,7 @@ function renderEditor(){
     const relLabel = /^(Today|Tomorrow|Yesterday)$/.test(rel) ? rel : "";
     const open = store.get("gc.schedOpen") !== "0";
     head = `<div class="editor-head">
-        <a class="btn small mobile-only" href="#/notes">All notes</a>
+        <a class="btn small mobile-only" href="#/notes/list">All notes</a>
         <div class="day-nav">
           <a class="btn small" href="#/notes/${dayId(addDays(d, -1))}" aria-label="Previous day">‹</a>
           <a class="btn small" href="#/notes/${dayId(addDays(d, 1))}" aria-label="Next day">›</a>
@@ -2744,7 +2869,7 @@ function renderEditor(){
       <h2 class="editor-title">${esc(longDate(d))}${relLabel ? ` <span class="badge rel">${relLabel}</span>` : ""}</h2>
       <details class="day-sched"${open ? " open" : ""}><summary>Schedule</summary><div id="daySched">${scheduleInner(d)}</div></details>`;
   } else {
-    head = `<div class="editor-head"><a class="btn small mobile-only" href="#/notes">All notes</a></div>
+    head = `<div class="editor-head"><a class="btn small mobile-only" href="#/notes/list">All notes</a></div>
       <input class="editor-title" id="noteTitle" placeholder="Untitled" aria-label="Note title" autocomplete="off" value="${esc(n.title)}">`;
   }
   ed.innerHTML = `<div class="panel note-panel">${head}
@@ -2753,6 +2878,7 @@ function renderEditor(){
       <button class="btn small" data-fmt="toggle" title="Ctrl or ⌘ + Enter">Check off</button>
       <button class="btn small" data-fmt="bullet">Bullet</button>
       <span class="w-spacer"></span>
+      ${daily ? "" : `<select class="mini" id="noteFolder" aria-label="Folder"><option value="">No folder</option>${liveFolders().map((f) => `<option value="${esc(f.id)}"${n?.folder === f.id ? " selected" : ""}>${esc(f.name)}</option>`).join("")}<option value="__new">New folder…</option></select>`}
       <button class="btn small" data-note-pin>${n?.pinned ? "Unpin" : "Pin"}</button>
       <button class="btn small danger" data-note-del>${daily ? "Clear" : "Delete"}</button>
     </div>
@@ -2763,9 +2889,16 @@ function renderEditor(){
   grow($("noteBody"));
 }
 function grow(ta){ if (!ta) return; ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
-function newNote(){
+function makeFolder(){
+  const name = (window.prompt("Name the folder:") || "").trim(); if (!name) return null;
+  const id = "f-" + newId();
+  notesDb.folders[id] = { id, name, updated: Date.now() }; saveNotesLocal(); scheduleSync();
+  const o = openFolders(); o.add(id); store.set("gc.openFolders", JSON.stringify([...o]));
+  return id;
+}
+function newNote(folder = ""){
   const id = "n-" + newId();
-  notesDb.items[id] = { id, title: "", body: "", pinned: false, created: Date.now(), updated: Date.now() };
+  notesDb.items[id] = { id, title: "", body: "", pinned: false, folder, created: Date.now(), updated: Date.now() };
   saveNotesLocal();
   location.hash = "#/notes/" + id;
   setTimeout(() => $("noteTitle")?.focus(), 60);
@@ -2779,7 +2912,8 @@ function deleteNote(){
     notesDb.items[id] = { ...backup, updated: Date.now() }; saveNotesLocal(); scheduleSync(300);
     if (location.hash !== "#/notes/" + id) location.hash = "#/notes/" + id; else openNote(id);
   } });
-  if (isDayId(id)) openNote(id); else location.hash = "#/notes";
+  if (store.get("gc.lastNote") === id) store.del("gc.lastNote");
+  if (isDayId(id)) openNote(id); else location.hash = "#/notes/list";
 }
 
 /* Editing helpers: checklists (☐ / ☑), bullets, and numbered lists continue when you press Enter. */
@@ -2817,6 +2951,24 @@ function bindNotes(){
   $("newNoteBtn").addEventListener("click", newNote);
   $("notesConnect").addEventListener("click", connect);
   $("notesSearch").addEventListener("input", renderNotesList);
+  $("notesList").addEventListener("click", (e) => {
+    const t = e.target;
+    const tg = t.closest("[data-folder-toggle]");
+    if (tg) { const o = openFolders(), id = tg.dataset.folderToggle; o.has(id) ? o.delete(id) : o.add(id); store.set("gc.openFolders", JSON.stringify([...o])); renderNotesList(); return; }
+    if (t.closest("[data-folder-new]")) { if (makeFolder()) renderNotesList(); return; }
+    const fn = t.closest("[data-folder-note]"); if (fn) return newNote(fn.dataset.folderNote);
+    const rn = t.closest("[data-folder-rename]");
+    if (rn) { const f = notesDb.folders[rn.dataset.folderRename], name = (window.prompt("Rename the folder:", f.name) || "").trim();
+      if (name) { f.name = name; f.updated = Date.now(); saveNotesLocal(); scheduleSync(); renderNotesList(); renderEditor(); } return; }
+    const dl = t.closest("[data-folder-delete]");
+    if (dl) {
+      const f = notesDb.folders[dl.dataset.folderDelete];
+      if (!confirm(`Delete the "${f.name}" folder? Its notes stay, just without a folder.`)) return;
+      for (const n of liveNotes()) if (n.folder === f.id) { n.folder = ""; n.updated = Date.now(); }
+      notesDb.folders[f.id] = { id: f.id, deleted: true, updated: Date.now() };
+      saveNotesLocal(); scheduleSync(); renderNotesList(); renderEditor();
+    }
+  });
   const ed = $("notesEditor");
   ed.addEventListener("input", (e) => {
     if (e.target.id === "noteBody") { const n = ensureNote(currentNoteId); n.body = e.target.value; touchNote(n); grow(e.target); }
@@ -2893,6 +3045,13 @@ function bindNotes(){
     }
     if (e.target.closest("[data-note-del]")) deleteNote();
   });
+  ed.addEventListener("change", (e) => {
+    if (e.target.id !== "noteFolder") return;
+    let fid = e.target.value;
+    if (fid === "__new") { fid = makeFolder(); if (!fid) { e.target.value = getNote(currentNoteId)?.folder || ""; return; } }
+    const n = ensureNote(currentNoteId); n.folder = fid; touchNote(n);
+    renderNotesList(); renderEditor();
+  });
   ed.addEventListener("toggle", (e) => { if (e.target.classList?.contains("day-sched")) store.set("gc.schedOpen", e.target.open ? "1" : "0"); }, true);
   document.addEventListener("click", (e) => { if (e.target.closest("[data-new-note]")) newNote(); });
   window.addEventListener("resize", () => { if (!$("notesView").hidden) grow($("noteBody")); document.querySelectorAll(".note-input.fit").forEach(grow); });
@@ -2927,11 +3086,11 @@ const partOn = (part) => ({ look: settings.syncLook, layout: settings.syncLayout
 function currentPart(part){
   if (part === "look") return { ...settings.look };
   if (part === "layout") { if (pagesDb) activePage().layout = layout; return { pages: JSON.parse(JSON.stringify(pagesDb ? pagesDb.pages : [{ id: "p-main", name: "Main", layout }])) }; }
-  return { eventCalId: settings.eventCalId || "", taskListId: settings.taskListId || "", weekStart: weekStart() };
+  return { eventCalId: settings.eventCalId || "", taskListId: settings.taskListId || "", weekStart: weekStart(), asPrefs: asPrefs() };
 }
 function applyPart(part, data){
   if (part === "look") { settings.look = { ...LOOK_DEFAULTS, ...data }; saveSettings(); applyLook(); return; }
-  if (part === "planner") { settings.eventCalId = data.eventCalId || ""; settings.taskListId = data.taskListId || ""; settings.weekStart = +data.weekStart || 0; saveSettings(); return; }
+  if (part === "planner") { settings.eventCalId = data.eventCalId || ""; settings.taskListId = data.taskListId || ""; settings.weekStart = +data.weekStart || 0; if (data.asPrefs) settings.asPrefs = data.asPrefs; saveSettings(); if (!$("assistantView").hidden) renderAssistant(); return; }
   syncState.applying = true;
   try {
     if (Array.isArray(data?.pages) && data.pages.length) {
@@ -3215,7 +3374,7 @@ function renderCalendar(){
 }
 function selectCalDay(d){
   calState.sel = startOfDay(d);
-  history.replaceState(null, "", "#/calendar/" + ymd(calState.sel));
+  setHashQuietly("#/calendar/" + ymd(calState.sel));
   renderCalendar();
   if (notesNarrow()) $("calDay").scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
 }
@@ -3223,7 +3382,7 @@ function calStep(dir){
   const s = calState.sel;
   if (calState.view === "week") calState.sel = addDays(s, 7 * dir);
   else { const t = new Date(s.getFullYear(), s.getMonth() + dir, 1), last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); calState.sel = new Date(t.getFullYear(), t.getMonth(), Math.min(s.getDate(), last)); }
-  history.replaceState(null, "", "#/calendar/" + ymd(calState.sel));
+  setHashQuietly("#/calendar/" + ymd(calState.sel));
   renderCalendar();
 }
 function bindCalendar(){
@@ -3270,6 +3429,19 @@ function bindCalendar(){
    tasks, and text to add to a note; nothing changes until you tap Add. */
 const asState = { log: getJSON("gc.asLog", []), history: getJSON("gc.asHistory", []), busy: false, status: "" };
 const asSources = () => ({ events: true, tasks: true, notes: true, ...getJSON("gc.asSources", {}) });
+const AS_PREF_DEFAULTS = { start: "08:00", end: "22:00", focus: "none", block: 60, brk: 15, free: [], length: "short", other: "" };
+const asPrefs = () => ({ ...AS_PREF_DEFAULTS, ...(settings.asPrefs || {}) });
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+function prefsText(){
+  const p = asPrefs(), lines = [];
+  lines.push(`- Active hours: ${fmtHHMM(p.start)} to ${fmtHHMM(p.end)}. Don't schedule anything outside these hours unless asked.`);
+  if (p.focus !== "none") lines.push(`- Best time for focused work: ${p.focus}s. Put study and deep-work blocks then when possible.`);
+  lines.push(`- Make work or study blocks about ${p.block} minutes${p.brk ? `, with ${p.brk} minutes between things` : ""}.`);
+  if (p.free.length) lines.push(`- Keep ${p.free.map((d) => WEEKDAYS[d]).join(", ")} free. Don't schedule on those days unless asked.`);
+  lines.push(p.length === "detailed" ? "- Replies can be detailed when it helps." : "- Keep replies short: a few lines or bullets.");
+  if (p.other.trim()) lines.push(`- Other things to keep in mind: ${p.other.trim().replace(/\n+/g, " ")}`);
+  return lines.join("\n");
+}
 const saveAs = () => { store.set("gc.asLog", JSON.stringify(asState.log.slice(-40))); store.set("gc.asHistory", JSON.stringify(asState.history.slice(-12))); };
 const AS_STARTERS = ["Plan my day", "What's due this week?", "Find free time to study this week", "Turn today's note into tasks", "Help me get ready for my busiest day"];
 
@@ -3334,13 +3506,16 @@ Calendars that events can go on: ${writableCals().map((c) => c.title).join(", ")
 Task lists: ${state.lists.map((l) => l.title).join(", ") || "the default list"}.
 Tasks can be marked high, medium, or low importance.
 
+PREFERENCES (follow these whenever you plan or schedule):
+${prefsText()}
+
 ${assistantContext()}
 
 Respond with ONLY a JSON object, no markdown fences:
 {"reply": string, "items": [{"kind": "event" or "task", "title": string, "date": "YYYY-MM-DD" or null, "startTime": "HH:MM" or null, "endTime": "HH:MM" or null, "allDay": boolean, "location": string, "notes": string, "calendar": string, "list": string, "importance": "high" or "medium" or "low" or ""}], "noteAdds": [{"note": string, "text": string}]}
 
 Rules:
-- "reply" is your answer. Keep it short and useful. You may use "- " bullet lines, "1. " numbered lines, and **bold**. No headings or tables.
+- "reply" is your answer, following the reply-length preference. You may use "- " bullet lines, "1. " numbered lines, and **bold**. No headings or tables.
 - Base everything on the data above. Never invent events, tasks, or notes. If something isn't in the data, say you can't see it.
 - When you suggest specific new events or tasks (like study blocks or steps of a project), put them in "items" so the person can add them with one tap. Don't claim they were added.
 - Suggest at most 8 items at a time. Don't schedule over existing events, and respect times the person mentions.
@@ -3366,6 +3541,8 @@ async function sendAssistant(textArg){
     const items = cleanItems(parsed.items);
     const adds = (Array.isArray(parsed.noteAdds) ? parsed.noteAdds : []).map((n) => ({ note: String(n.note || "today").trim(), text: String(n.text || "").trim(), status: "pending" })).filter((n) => n.text).slice(0, 4);
     asState.log.push({ role: "ai", text: String(parsed.reply || "Here's what I found."), prop: items.length ? { items, status: "pending" } : null, adds });
+    const first = items.filter((it) => it.date).map((it) => parseYmd(it.date)).sort((a, b) => a - b)[0];
+    if (first) asCal.start = startOfWeek(first);
   } catch (err) {
     asState.history.pop();
     asState.log.push({ role: "error", text: err.message, retry: text });
@@ -3425,8 +3602,68 @@ function renderAssistant(){
   const counts = [src.events ? plural(calEvents(addDays(startOfDay(new Date()), -7), addDays(startOfDay(new Date()), 43)).length, "event") : "",
                   src.tasks ? plural(state.tasks.length, "task") : "", src.notes ? plural(liveNotes().length, "note") : ""].filter(Boolean);
   $("asSeeing").textContent = counts.length ? `Right now that's ${counts.join(", ")}.` : "The assistant can't see anything right now.";
+  fillPrefs();
+  renderAsCalendar();
+}
+const asCal = { start: null };
+function pendingSuggestions(){
+  const out = [];
+  for (const m of asState.log) if (m.prop?.status === "pending") for (const it of m.prop.items) {
+    if (!it.date) continue;
+    if (it.kind === "event") {
+      const allDay = it.allDay || !it.startTime, cal = state.calendars.find((c) => c.id === it.calId);
+      const { start, end } = allDay ? { start: parseYmd(it.date), end: addDays(parseYmd(it.date), 1) } : eventTimes(it);
+      out.push({ kind: "event", title: it.title, start, end, allDay, color: cal?.color });
+    } else out.push({ kind: "task", title: it.title, due: parseYmd(it.date), at: it.startTime ? atDate(it.date, it.startTime) : null, importance: it.importance });
+  }
+  return out;
+}
+function renderAsCalendar(){
+  if (!asCal.start) asCal.start = startOfWeek(new Date());
+  const start = asCal.start, end = addDays(start, 7), today = startOfDay(new Date()), prefs = asPrefs();
+  const evs = calEvents(start, end), pend = pendingSuggestions();
+  const show = calShow();
+  let html = "";
+  for (let i = 0; i < 7; i++) {
+    const d0 = addDays(start, i), d1 = addDays(d0, 1), rows = [];
+    for (const e of evs) if (e.start < d1 && e.end > d0 && calOk(e, { calendars: show.calendars })) rows.push({ at: e.allDay ? 0 : +e.start, html: `<li class="ap-item" style="--c:${safeColor(e.color)}"><span class="t">${e.allDay ? "All day" : shortTime(e.start)}</span><span class="n">${esc(e.title)}</span></li>` });
+    for (const t of state.tasks) if (t.due && t.due >= d0 && t.due < d1) rows.push({ at: t.at ? +t.at : +d1 - 2, html: `<li class="ap-item task imp-${t.importance || 0}"><span class="t">${t.at ? shortTime(t.at) : "Task"}</span><span class="n">${esc(t.title)}</span></li>` });
+    for (const p of pend) {
+      if (p.kind === "event" && p.start < d1 && p.end > d0) rows.push({ at: p.allDay ? 0 : +p.start, html: `<li class="ap-item pending"><span class="t">${p.allDay ? "All day" : shortTime(p.start)}</span><span class="n">${esc(p.title)}</span></li>` });
+      if (p.kind === "task" && p.due >= d0 && p.due < d1) rows.push({ at: p.at ? +p.at : +d1 - 1, html: `<li class="ap-item pending task imp-${p.importance || 0}"><span class="t">${p.at ? shortTime(p.at) : "Task"}</span><span class="n">${esc(p.title)}</span></li>` });
+    }
+    rows.sort((a, b) => a.at - b.at);
+    const cls = ["ap-day", +d0 === +today ? "today" : "", prefs.free.includes(d0.getDay()) ? "free-day" : ""].filter(Boolean).join(" ");
+    html += `<div class="${cls}"><div class="ap-label">${d0.toLocaleDateString(undefined, { weekday: "short" })}<br><b>${d0.getDate()}</b></div>
+      <ul class="ap-items">${rows.map((r) => r.html).join("") || `<li class="ap-none">${prefs.free.includes(d0.getDay()) ? "Kept free" : "Nothing yet"}</li>`}</ul></div>`;
+  }
+  $("apDays").innerHTML = html;
+  const thisWeek = +start === +startOfWeek(new Date());
+  $("apTitle").textContent = thisWeek ? "This week" : `${start.toLocaleDateString(undefined, { month: "short", day: "numeric" })} – ${addDays(start, 6).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
+  $("apLegend").textContent = pend.length ? `${plural(pend.length, "suggestion")} shown dashed. They're added only when you tap Add.` : "Suggestions from the assistant show up here, dashed, before you add them.";
+  ensureCalRange(start, end);
+}
+function fillPrefs(){
+  const p = asPrefs();
+  $("apStart").value = p.start; $("apEnd").value = p.end; $("apFocus").value = p.focus;
+  $("apBlock").value = String(p.block); $("apBreak").value = String(p.brk); $("apLength").value = p.length;
+  if (document.activeElement !== $("apOther")) $("apOther").value = p.other;
+  const order = [0, 1, 2, 3, 4, 5, 6].map((i) => (i + weekStart()) % 7);
+  $("apFree").innerHTML = order.map((d) => `<label><input type="checkbox" value="${d}"${p.free.includes(d) ? " checked" : ""}><span>${WEEKDAYS[d].slice(0, 3)}</span></label>`).join("");
+}
+function savePrefs(){
+  settings.asPrefs = { start: $("apStart").value || "08:00", end: $("apEnd").value || "22:00", focus: $("apFocus").value,
+    block: +$("apBlock").value, brk: +$("apBreak").value, length: $("apLength").value, other: $("apOther").value,
+    free: [...$("apFree").querySelectorAll("input:checked")].map((x) => +x.value) };
+  saveSettings(); bumpSync("planner"); renderAsCalendar();
 }
 function bindAssistant(){
+  $("apPrev").addEventListener("click", () => { asCal.start = addDays(asCal.start, -7); renderAsCalendar(); });
+  $("apNext").addEventListener("click", () => { asCal.start = addDays(asCal.start, 7); renderAsCalendar(); });
+  $("apToday").addEventListener("click", () => { asCal.start = startOfWeek(new Date()); renderAsCalendar(); });
+  $("asPrefsBox").addEventListener("change", savePrefs);
+  let prefTimer; $("apOther").addEventListener("input", () => { clearTimeout(prefTimer); prefTimer = setTimeout(savePrefs, 500); });
+  if (!store.get("gc.asPrefsSeen")) { $("asPrefsBox").open = true; store.set("gc.asPrefsSeen", "1"); }
   $("asSend").addEventListener("click", () => sendAssistant());
   $("asInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendAssistant(); } });
   $("asClear").addEventListener("click", () => { asState.log = []; asState.history = []; saveAs(); renderAssistant(); $("asInput").focus(); });
@@ -3621,21 +3858,33 @@ async function saveTask(){
   Object.assign(t, local);
   afterItemChange("Task saved");
 }
+async function removeItem(kind, obj){
+  if (kind === "event") {
+    if (!state.demo) await gfetch(`${CAL}/calendars/${enc(obj.calId)}/events/${enc(obj.id)}`, { method: "DELETE" });
+    state.events = state.events.filter((x) => !(x.id === obj.id && x.calId === obj.calId));
+    for (const c of Object.values(calState.cache)) c.events = c.events.filter((x) => !(x.id === obj.id && x.calId === obj.calId));
+  } else {
+    if (!state.demo) await gfetch(`${TASKS}/lists/${enc(obj.listId)}/tasks/${enc(obj.id)}`, { method: "DELETE" });
+    state.tasks = state.tasks.filter((x) => !(x.id === obj.id && x.listId === obj.listId));
+  }
+}
 async function deleteItem(){
   const isEv = itemEd.kind === "event";
   if (!confirm(isEv ? "Delete this event from Google Calendar?" : "Delete this task?")) return;
   try {
-    if (isEv) {
-      const e = findEvent(itemEd.ref); if (!e) return;
-      if (!state.demo) await gfetch(`${CAL}/calendars/${enc(e.calId)}/events/${enc(e.id)}`, { method: "DELETE" });
-      state.events = state.events.filter((x) => x !== e);
-    } else {
-      const t = findTask(itemEd.ref); if (!t) return;
-      if (!state.demo) await gfetch(`${TASKS}/lists/${enc(t.listId)}/tasks/${enc(t.id)}`, { method: "DELETE" });
-      state.tasks = state.tasks.filter((x) => x !== t);
-    }
+    const obj = isEv ? findEvent(itemEd.ref) : findTask(itemEd.ref); if (!obj) return;
+    await removeItem(itemEd.kind, obj);
     afterItemChange(isEv ? "Event deleted" : "Task deleted");
   } catch (err) { itemError(err instanceof AuthError ? "Your Google session ended. Reconnect, then try again." : "Couldn't delete: " + err.message); }
+}
+async function quickDelete(kind, obj){
+  if (!confirm(`Delete "${obj.title}"${kind === "event" ? " from Google Calendar" : ""}?`)) return;
+  try {
+    await removeItem(kind, obj);
+    calState.builtDay = null; render(); renderAssistant();
+    if (!state.demo) refresh();
+    toast(kind === "event" ? "Event deleted" : "Task deleted");
+  } catch (err) { toast(err instanceof AuthError ? "Reconnect Google, then try again." : "Couldn't delete: " + err.message, true); }
 }
 async function completeFromEditor(){
   const t = findTask(itemEd.ref); if (!t) return;
@@ -3662,7 +3911,9 @@ function bindItemEditor(){
     if (state.editing && e.target.closest("#board")) return;
     const ev = e.target.closest("[data-edit-ev]"); if (ev) { e.preventDefault(); return openItemEditor({ kind: "event", ref: ev.dataset.editEv }); }
     const tk = e.target.closest("[data-edit-task]"); if (tk) { e.preventDefault(); return openItemEditor({ kind: "task", ref: tk.dataset.editTask }); }
-    const nw = e.target.closest("[data-new-item]"); if (nw) return openItemEditor({ create: true, kind: nw.dataset.newItem, date: nw.dataset.date || ymd(calState.sel) });
+    const nw = e.target.closest("[data-new-item]"); if (nw) return openItemEditor({ create: true, kind: nw.dataset.newItem, date: nw.dataset.date === "today" ? ymd(new Date()) : nw.dataset.date || ymd(calState.sel) });
+    const dev = e.target.closest("[data-del-ev]"); if (dev) { const ev = findEvent(dev.dataset.delEv); if (ev) quickDelete("event", ev); return; }
+    const dtk = e.target.closest("[data-del-task]"); if (dtk) { const t = findTask(dtk.dataset.delTask); if (t) quickDelete("task", t); return; }
   });
 }
 
@@ -3896,6 +4147,15 @@ function bind(){
   setInterval(() => { if (document.visibilityState === "visible") refresh(); }, CONFIG.REFRESH_MINUTES * 60000);
   setInterval(() => { if (!drag) render(); }, 60000); // keeps the "now" line and countdowns moving
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); updateChrome(); refresh(); } });
+  // In-app links (#/notes, #/calendar, ...) change the hash directly. Embedded previews resolve "#..." links against
+  // a different address, which would navigate the whole frame away instead of switching pages.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.button > 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const h = a.getAttribute("href");
+    if (location.hash !== h) location.hash = h; else route();
+  }, true);
   bindNotes();
   bindCalendar();
   bindAssistant();
