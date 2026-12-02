@@ -372,7 +372,14 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 #settings{width:min(900px, calc(100vw - 24px))}
 #settings.look-mode::backdrop{background:rgba(10,16,26,.25)}
 .set-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.tabs{display:flex;gap:2px;margin:12px 0 4px;border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;gap:2px;margin:12px 0 4px;border-bottom:1px solid var(--rule);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain}
+@media (max-width:759px){
+  #settings[open]{display:flex;flex-direction:column;height:calc(100dvh - 24px);max-height:none;padding:16px 16px 12px;overflow:hidden}
+  #settings .tabs{flex:none;touch-action:pan-x;-webkit-overflow-scrolling:touch}
+  #settings .tab{flex:none}
+  #settings .pane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y}
+  #settings .dialog-actions{flex:none;margin-top:10px}
+}
 @media (min-width:760px){
   #settings{height:min(780px, calc(100dvh - 48px));max-height:none;padding:0;overflow:hidden}
   #settings[open]{display:grid;grid-template-columns:210px minmax(0, 1fr);grid-template-rows:auto auto minmax(0, 1fr) auto}
@@ -442,6 +449,10 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 
 /* Notes page */
 .notes-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:8px 0 20px}
+.notes-head{display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:center;gap:4px 12px}
+.notes-head .sync-line{grid-column:1 / -1;margin:0;min-height:1.4em;display:flex;align-items:baseline;gap:8px;font-size:.88rem;min-width:0}
+.notes-head .sync-line .status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.notes-head .sync-line .link{padding:0;font-weight:600;flex:none}
 .notes-top h1{margin:0;font-size:clamp(1.9rem,4.5vw,2.6rem);font-weight:800;letter-spacing:-0.025em;line-height:1;flex:1 1 auto}
 .notes-sync{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .notes-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--gap);align-items:stretch;height:var(--notes-h, calc(100dvh - 220px));min-height:360px}
@@ -463,7 +474,7 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
 @media (max-width:699px){
   .notes-top{margin:0 0 10px;gap:6px 8px}
   .notes-top h1{font-size:1.6rem}
-  #notesStatus{flex-basis:100%;order:3;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 }
 .notes-side input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px;margin-bottom:6px}
 .side-h{font-size:.85rem;font-weight:800;color:var(--muted);margin:14px 10px 4px}
@@ -516,7 +527,7 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
 .day-sched .rail{margin-top:6px}
 .note-tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0}
 .note-body{display:block;flex:1;width:100%;min-height:calc(1.75em * 4);margin:0;padding:0;border:0;resize:none;background-color:transparent;font-size:1.06rem;line-height:1.75;
-  background-attachment:local;overflow-y:auto;overscroll-behavior:contain}
+  background-attachment:local;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(1.75em * 3)}
 .note-body:focus{outline:none}
 :root:not([data-paper="plain"]):not([data-paper="dots"]) .note-body{
   background-image:linear-gradient(to bottom, transparent calc(1.75em - 1px), color-mix(in srgb, var(--event) 20%, var(--rule)) calc(1.75em - 1px));background-size:100% 1.75em}
@@ -577,6 +588,7 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
 .help details{border:1px solid var(--rule);border-radius:12px;padding:10px 14px;margin-top:10px;background:var(--paper)}
 .help summary{cursor:pointer;font-weight:800}
 .help p{margin:8px 0 0;max-width:68ch;line-height:1.55}
+.link-code{display:inline-block;max-width:100%;overflow-wrap:anywhere;padding:2px 6px;border-radius:6px;background:var(--surface);border:1px solid var(--rule);font-size:.85rem;user-select:all;-webkit-user-select:all}
 #pane-assistant textarea{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px;resize:vertical}
 .as-layout{display:grid;grid-template-columns:minmax(0, 1fr) minmax(340px, 32%);gap:var(--gap);align-items:start}
 .as-side{display:flex;flex-direction:column;gap:var(--gap)}
@@ -751,13 +763,10 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
   </div>
 
   <div id="notesView" class="notes-view" hidden>
-    <header class="notes-top">
+    <header class="notes-top notes-head">
       <h1>Notes</h1>
-      <div class="notes-sync">
-        <span id="notesStatus" class="status" role="status"></span>
-        <button id="notesConnect" class="btn small" hidden>Reconnect</button>
-        <button id="newNoteBtn" class="btn primary">New note</button>
-      </div>
+      <button id="newNoteBtn" class="btn primary">New note</button>
+      <p class="sync-line"><span id="notesStatus" class="status" role="status"></span><button id="notesConnect" class="link" hidden>Reconnect</button></p>
     </header>
     <div class="notes-layout">
       <aside class="panel notes-side" aria-label="All notes">
@@ -906,6 +915,7 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
 
   <section class="pane help" role="tabpanel" id="pane-help" aria-labelledby="tab-help" data-pane="help" hidden>
     <h3 class="pane-title">How to use your planner</h3>
+    <p class="dialog-msg">You're on <b>version 20</b> (December 2, 2026). If this number doesn't change after you upload a new index.html, your browser is still showing the old copy.</p>
     <p class="dialog-msg">Tap a topic to open it.</p>
     <details open><summary>Getting around</summary>
       <p>The tabs switch between <b>Planner</b> (your widgets), <b>Calendar</b>, <b>Notes</b>, and <b>Assistant</b>. On a phone they sit at the bottom and slide away while you scroll down; scroll up a little to bring them back.</p>
@@ -936,6 +946,19 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
     <details><summary>Assistant</summary>
       <p>Ask it to plan your day, find free time, or turn a note into tasks. Its suggestions show up dashed on the calendar beside the chat so you can see how they fit, and nothing is added until you tap Add.</p>
       <p>Set your active hours, focus time, block lengths, and days to keep free in <b>Settings → Assistant</b>, along with what it's allowed to read.</p>
+    </details>
+    <details><summary>Siri and Shortcuts</summary>
+      <p>The Shortcuts app can open special links that tell the planner what to do. Make a shortcut once, and you can run it from Siri, the Action button, or a Home Screen icon.</p>
+      <p><b>"Add to planner":</b> in Shortcuts, tap <b>+</b>, add <b>Ask for Input</b> (Text), then <b>URL Encode</b> (the input), then <b>Open URLs</b> with this link, putting the encoded text at the end:</p>
+      <p><code class="link-code" data-link="#/add?auto=1&amp;text="></code></p>
+      <p>Name it "Add to planner." Now "Hey Siri, add to planner," then say "dentist Thursday at 3," and it's added. Leave out <code>auto=1&amp;</code> if you'd rather review suggestions first.</p>
+      <p><b>Other links:</b> <code class="link-code" data-link="#/note?text="></code> adds a line to today's note, and <code class="link-code" data-link="#/ask?text="></code> asks the Assistant.</p>
+      <p>Shortcuts open the planner in Safari, so use Safari for the planner on your iPhone (that's where your Gemini key and sign-in live).</p>
+    </details>
+    <details><summary>iPhone widgets</summary>
+      <p>Home Screen widgets need an app installed from the App Store, so a website can't make one on its own. Two ways to get one:</p>
+      <p><b>Built in:</b> add your Google account in iPhone Settings → Apps → Calendar → Calendar Accounts, then use Apple's Calendar widget. Google Tasks has its own widget in the Google Tasks app.</p>
+      <p><b>A planner-style widget:</b> the free <b>Scriptable</b> app can run a small script as a widget. Use the <b>planner-widget.js</b> script that came with this planner: it shows what's next, today's schedule, and the coming days from your Google Calendar, and tapping it opens the planner. Setup steps are at the top of the script.</p>
     </details>
     <details><summary>Syncing between devices</summary>
       <p>In <b>Sync and backup</b>, put devices in the same group (like your laptop and PC in Computers) to share appearance, layout, pages, and planner defaults. Each device keeps its own Gemini key.</p>
@@ -2580,7 +2603,7 @@ async function callGemini(system = systemPrompt(), contents = state.history.map(
 }
 function setAiStatus(text){ state.aiStatus = text; renderLog(); }
 
-async function sendAI(retryText, inputEl){
+async function sendAI(retryText, inputEl, opts = {}){
   const typed = (retryText ?? inputEl?.value ?? "").trim();
   const day = retryText === undefined && inputEl?.dataset.day;
   const text = typed && day ? `For ${longDate(parseYmd(day))} (${day}): ${typed}` : typed;
@@ -2597,6 +2620,7 @@ async function sendAI(retryText, inputEl){
     if (items.length) for (const m of state.log) if (m.prop?.status === "pending") m.prop.status = "replaced";
     state.log.push({ role: "ai", text: String(parsed.reply || (items.length || edits.length ? "Here's what I put together." : "I didn't find anything to add.")),
                      prop: items.length ? { items, status: "pending" } : null, edits });
+    if (opts.auto && items.length) setTimeout(() => addProposal(state.log.length - 1), 0);   // from a Siri shortcut set to add right away
   } catch (err) {
     state.history.pop();
     state.log.push({ role: "error", text: err.message, retry: text });
@@ -2806,7 +2830,7 @@ function readLookForm(){
   return L;
 }
 function rerenderLook(L){
-  const scroller = matchMedia("(min-width: 760px)").matches ? $("pane-look") : $("settings"), top = scroller.scrollTop;
+  const scroller = $("pane-look"), top = scroller.scrollTop;
   $("lookForm").innerHTML = lookFormHtml(L);
   scroller.scrollTop = top;
 }
@@ -2846,6 +2870,9 @@ function openSettings(message, tab){
   syncState.pendingNew = null;
   fillSyncPane();
   fillAsSettings();
+  // The Help tab shows shortcut links for this exact site.
+  const base = location.href.split("#")[0];
+  document.querySelectorAll(".link-code[data-link]").forEach((c) => (c.textContent = base + c.dataset.link.replace(/&amp;/g, "&")));
   updateChrome();
   showTab(tab || (message ? "accounts" : TABS.includes(store.get("gc.settingsTab")) ? store.get("gc.settingsTab") : "look"));
   if (!$("settings").open) $("settings").showModal();
@@ -3033,7 +3060,7 @@ function setNotesStatus(kind, detail = ""){
   }[kind] || "";
   const el = $("notesStatus"); el.textContent = text; el.classList.toggle("error", kind === "error" || kind === "nodrive");
   const btn = $("notesConnect");
-  btn.hidden = !["local", "offline", "scope"].includes(kind);
+  btn.hidden = !["local", "offline", "scope"].includes(kind);   // a text link on its own line, so nothing else moves
   btn.textContent = kind === "local" ? "Connect Google" : "Reconnect";
 }
 function scheduleSync(delay = 1500){
@@ -3171,9 +3198,37 @@ function setHashQuietly(hash){
   try { history.replaceState(null, "", hash); }
   catch { quietHash = hash; location.hash = hash; }
 }
+/* Links for Siri Shortcuts (or any app that can open a URL):
+     #/add?text=...        add events and tasks with the AI (add &auto=1 to add them without reviewing)
+     #/note?text=...       append a line to today's note
+     #/ask?text=...        ask the Assistant
+   Each runs once, then the address switches to the page it opened. */
+function runLinkAction(){
+  const am = location.hash.match(/^#\/(add|note|ask)\?(.*)$/);
+  if (!am) return false;
+  const params = new URLSearchParams(am[2]), text = (params.get("text") || "").trim(), auto = params.get("auto") === "1";
+  if (am[1] === "note") {
+    const id = dayId(new Date());
+    if (text) {
+      const n = ensureNote(id), line = /^([☐☑•-]|\d+\.)\s/.test(text) ? text : text;
+      n.body = (n.body || "").replace(/\s+$/, "") + ((n.body || "").trim() ? "\n" : "") + line;
+      touchNote(n); toast("Added to today's note");
+    }
+    location.replace("#/notes/" + id);
+    return true;
+  }
+  const useWidget = am[1] === "add" && document.querySelector("#board .w-ai .ai-input");
+  location.replace(useWidget ? "#/" : "#/assistant");
+  if (text) setTimeout(() => {
+    if (useWidget) { const w = document.querySelector("#board .w-ai"); w?.scrollIntoView({ block: "center" }); sendAI(text, undefined, { auto }); }
+    else sendAssistant(am[1] === "add" ? `Add this to my planner: ${text}` : text, { auto });
+  }, 50);
+  return true;
+}
 function route(){
   if (quietHash && location.hash === quietHash) { quietHash = null; return; }
   quietHash = null;
+  if (runLinkAction()) return;
   const m = location.hash.match(/^#\/notes(?:\/([^?]+))?/);
   const c = location.hash.match(/^#\/calendar(?:\/(\d{4}-\d{2}-\d{2}))?/);
   const view = m ? "notes" : c ? "calendar" : /^#\/assistant/.test(location.hash) ? "assistant" : "dash";
@@ -3344,6 +3399,7 @@ function placeNoteTyping(){
   const vv = window.visualViewport;
   p.style.top = (vv ? vv.offsetTop : 0) + "px";
   p.style.height = (vv ? vv.height : window.innerHeight) + "px";
+  requestAnimationFrame(() => keepCaretVisible($("noteBody")));
 }
 function crumbsHtml(fid, last = false){
   const chain = folderChain(fid);
@@ -3376,6 +3432,22 @@ function renderFolderView(){
     ${notes.length ? `<h3 class="pane-title">Notes</h3><div class="fv-grid">${notes.map(card).join("")}</div>`
       : `<p class="empty">${kids.length ? "No notes directly in this folder." : "This folder is empty. Add a note or a folder inside it."}</p>`}
   </div>`;
+}
+/* Keeps the line you're typing on visible inside a scrolling note, with a little room below it, even right above
+   the iPhone keyboard. Measures where the cursor is using an invisible copy of the text. */
+let caretMirror = null;
+function keepCaretVisible(ta){
+  if (!ta || document.activeElement !== ta || ta.scrollHeight <= ta.clientHeight + 1) return;
+  const cs = getComputedStyle(ta);
+  if (!caretMirror) { caretMirror = document.createElement("div"); caretMirror.setAttribute("aria-hidden", "true"); document.body.appendChild(caretMirror); }
+  const m = caretMirror;
+  m.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;box-sizing:border-box;
+    width:${ta.clientWidth}px;font:${cs.font};letter-spacing:${cs.letterSpacing};line-height:${cs.lineHeight};padding:${cs.padding};border:0;tab-size:${cs.tabSize}`;
+  m.textContent = ta.value.slice(0, ta.selectionEnd);
+  const mark = document.createElement("span"); mark.textContent = "\u200b"; m.appendChild(mark);
+  const line = parseFloat(cs.lineHeight) || 28, top = mark.offsetTop, room = line * 2;
+  if (top + line + room > ta.scrollTop + ta.clientHeight) ta.scrollTop = top + line + room - ta.clientHeight;
+  else if (top < ta.scrollTop + line * 0.5) ta.scrollTop = Math.max(0, top - line);
 }
 function grow(ta){ if (!ta) return; ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
 async function makeFolder(parent = ""){
@@ -3476,7 +3548,7 @@ function bindNotes(){
   });
   const ed = $("notesEditor");
   ed.addEventListener("input", (e) => {
-    if (e.target.id === "noteBody") { const n = ensureNote(currentNoteId); n.body = e.target.value; touchNote(n); }
+    if (e.target.id === "noteBody") { const n = ensureNote(currentNoteId); n.body = e.target.value; touchNote(n); requestAnimationFrame(() => keepCaretVisible(e.target)); }
     else if (e.target.id === "noteTitle") { const n = ensureNote(currentNoteId); n.title = e.target.value; touchNote(n); }
   });
   ed.addEventListener("keydown", (e) => {
@@ -3567,6 +3639,9 @@ function bindNotes(){
   window.addEventListener("resize", () => { sizeNotesLayout(); document.querySelectorAll(".note-input.fit").forEach(grow); });
   window.visualViewport?.addEventListener("resize", sizeNotesLayout);
   window.visualViewport?.addEventListener("scroll", placeNoteTyping);
+  // Moving the cursor (taps, arrow keys) and the keyboard opening also keep it in view.
+  document.addEventListener("selectionchange", () => { const a = document.activeElement; if (a?.id === "noteBody") keepCaretVisible(a); });
+  window.visualViewport?.addEventListener("resize", () => setTimeout(() => keepCaretVisible($("noteBody")), 60));
   ed.addEventListener("focusin", (e) => { if (e.target.id === "noteBody" || e.target.id === "noteTitle") setNoteTyping(true); });
   ed.addEventListener("focusout", () => setTimeout(() => { if (!$("notesEditor").contains(document.activeElement)) setNoteTyping(false); }, 120));
   ed.addEventListener("click", (e) => { if (e.target.closest("[data-note-done]")) { document.activeElement?.blur(); setNoteTyping(false); } });
@@ -4064,7 +4139,7 @@ ${EDIT_RULES}
 - Use empty arrays when you have nothing to add. If the request is unclear, ask one short question in "reply".`;
 }
 
-async function sendAssistant(textArg){
+async function sendAssistant(textArg, opts = {}){
   const input = $("asInput");
   const text = (textArg ?? input.value).trim();
   if (!text || asState.busy) return;
@@ -4082,6 +4157,7 @@ async function sendAssistant(textArg){
     const items = cleanItems(parsed.items);
     const adds = (Array.isArray(parsed.noteAdds) ? parsed.noteAdds : []).map((n) => ({ note: String(n.note || "today").trim(), text: String(n.text || "").trim(), status: "pending" })).filter((n) => n.text).slice(0, 4);
     asState.log.push({ role: "ai", text: String(parsed.reply || "Here's what I found."), prop: items.length ? { items, status: "pending" } : null, adds, edits: cleanEdits(parsed.edits, parsed.deletes) });
+    if (opts.auto && items.length) { const p = asState.log[asState.log.length - 1].prop; setTimeout(() => addProposalTo(p, () => { saveAs(); renderAssistant(); }), 0); }
     const first = items.filter((it) => it.date).map((it) => parseYmd(it.date)).sort((a, b) => a - b)[0];
     if (first) asCal.start = startOfWeek(first);
   } catch (err) {
