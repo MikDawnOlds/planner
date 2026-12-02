@@ -40,6 +40,10 @@ html{-webkit-text-size-adjust:100%;font-size:16px}
 body{margin:0;background-color:var(--paper);color:var(--ink);line-height:1.45;font-size:1rem;min-height:100vh}
 :root[data-bg="dots"] body{background-image:radial-gradient(color-mix(in srgb, var(--ink) 16%, transparent) 1px, transparent 1.4px);background-size:18px 18px}
 :root[data-bg="grid"] body{background-image:linear-gradient(color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px),linear-gradient(90deg, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 1px);background-size:24px 24px}
+:root[data-grad] body{background-attachment:fixed;background-image:
+  radial-gradient(60% 50% at 0% 0%, color-mix(in srgb, var(--g1) var(--bg-strength), transparent), transparent 72%),
+  radial-gradient(55% 50% at 100% 12%, color-mix(in srgb, var(--g2) var(--bg-strength), transparent), transparent 72%),
+  radial-gradient(75% 55% at 50% 100%, color-mix(in srgb, var(--g3) var(--bg-strength), transparent), transparent 72%)}
 :root[data-bg="glow"] body{background-image:radial-gradient(120% 60% at 50% -10%, color-mix(in srgb, var(--event) 22%, transparent), transparent 70%);background-repeat:no-repeat}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--event);outline-offset:2px;border-radius:6px}
@@ -59,6 +63,10 @@ button,input,select,textarea{font:inherit;color:inherit}
 :root[data-card="shadow"] .panel{border-color:transparent;box-shadow:0 1px 2px rgba(15,25,45,.06),0 8px 28px rgba(15,25,45,.09)}
 :root[data-card="shadow"][data-theme="dark"] .panel{box-shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)}
 :root[data-card="flat"] .panel{border-color:transparent;box-shadow:none}
+:root[data-fill="tint"] .panel{background:color-mix(in srgb, var(--w-accent, var(--event)) var(--tint-strength), var(--surface))}
+:root[data-fill="rainbow"] .panel{background:color-mix(in srgb, var(--w-accent, var(--w-hue, var(--event))) var(--tint-strength), var(--surface))}
+:root[data-fill="tint"] .panel,:root[data-fill="rainbow"] .panel{border-color:color-mix(in srgb, var(--w-accent, var(--w-hue, var(--event))) 22%, var(--rule))}
+.note-tools{background:inherit}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .status{font-size:.9rem;color:var(--muted);margin-right:4px}
 .status.error{color:var(--danger)}
@@ -248,8 +256,25 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .dialog-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin-top:22px}
 .dialog-actions div{display:flex;flex-wrap:wrap;gap:8px}
 .inline-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-#lookDialog::backdrop{background:rgba(10,16,26,.12)}
-@media (min-width:1000px){#lookDialog{margin:16px 16px 16px auto;max-height:calc(100dvh - 32px)}}
+/* Settings: tabs, with Appearance previewing live behind a lighter backdrop */
+#settings{width:min(580px, calc(100vw - 24px))}
+#settings.look-mode::backdrop{background:rgba(10,16,26,.1)}
+@media (min-width:1000px){#settings{margin:16px 16px 16px auto;max-height:calc(100dvh - 32px)}}
+.set-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.tabs{display:flex;gap:2px;margin:12px 0 4px;border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{border:0;background:none;padding:10px 12px;font-weight:600;font-size:.95rem;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap;border-radius:8px 8px 0 0}
+.tab:hover{color:var(--ink);background:color-mix(in srgb, var(--event) 8%, transparent)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--event)}
+.pane-title{margin:20px 0 0;font-size:1rem;font-weight:800}
+.look-presets{display:grid;grid-template-columns:repeat(auto-fill, minmax(116px, 1fr));gap:8px;margin-top:8px}
+.look-preset{display:block;padding:0;border:1px solid var(--rule);border-radius:12px;overflow:hidden;background:var(--surface);cursor:pointer;text-align:left}
+.look-preset:hover{border-color:var(--event)}
+.look-preset.on{box-shadow:0 0 0 2px var(--event)}
+.lp-sw{display:block;position:relative;height:52px;background:var(--lp-bg)}
+.lp-sw::before{content:"";position:absolute;left:10px;right:26px;top:10px;bottom:9px;border-radius:7px;background:var(--lp-card);box-shadow:inset 0 4px 0 var(--lp-accent)}
+.lp-sw::after{content:"";position:absolute;right:9px;bottom:9px;width:12px;height:12px;border-radius:50%;background:var(--lp-accent)}
+.lp-name{display:block;padding:6px 9px 7px;font-size:.85rem;font-weight:600}
 .swatches{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .swatch-opt{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.78rem;color:var(--muted);cursor:pointer;width:64px}
 .swatch-opt input{position:absolute;opacity:0;pointer-events:none}
@@ -311,7 +336,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .day-sched{margin:8px 0 4px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:8px 0}
 .day-sched summary{cursor:pointer;font-weight:800;padding:4px 0;color:var(--muted)}
 .day-sched .rail{margin-top:6px}
-.note-tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0;background:var(--surface)}
+.note-tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0}
 .note-body{display:block;width:100%;min-height:52vh;margin:0;padding:0;border:0;resize:none;background-color:transparent;font-size:1.06rem;line-height:1.75;
   background-attachment:local;overflow:hidden}
 .note-body:focus{outline:none}
@@ -392,55 +417,67 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
   </div>
 </div>
 
-<!-- App settings -->
+<!-- Settings (Appearance lives here as a tab) -->
 <dialog id="settings" aria-labelledby="setH">
-  <h2 id="setH" tabindex="-1">Settings</h2>
-  <p id="settingsMsg" class="dialog-msg">Saved on this device only.</p>
-  <label class="field"><span>Google OAuth client ID</span>
-    <input id="setClient" autocomplete="off" spellcheck="false" placeholder="1234-abc.apps.googleusercontent.com">
-    <small id="clientHelp"></small>
-  </label>
-  <label class="field"><span>Gemini API key</span>
-    <input id="setKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste key from Google AI Studio">
-    <small>Kept on this device. Never put it in the file itself.</small>
-  </label>
-  <label class="field"><span>Gemini model</span>
-    <input id="setModel" autocomplete="off" spellcheck="false">
-    <small>gemini-flash-latest always points at Google's current Flash model.</small>
-  </label>
-  <label class="field"><span>Add new events to</span>
-    <select id="setCal"></select>
-  </label>
-  <label class="field"><span>Add new tasks to</span>
-    <select id="setList"></select>
-    <small>The AI can still pick a different calendar or list when you name one.</small>
-  </label>
-
-  <h3 class="section-title">Look</h3>
-  <p class="dialog-msg">Colors, fonts, corners, background, and spacing.</p>
-  <div class="inline-actions"><button id="openLook" class="btn small">Change appearance</button></div>
-
-  <h3 class="section-title">Layout</h3>
-  <p class="dialog-msg">Each device keeps its own layout. Copy one here and paste it on another device to match them.</p>
-  <div class="inline-actions">
-    <button id="copyLayout" class="btn small">Copy layout</button>
-    <button id="pasteLayout" class="btn small">Paste layout</button>
+  <div class="set-head">
+    <h2 id="setH" tabindex="-1">Settings</h2>
+    <span class="dialog-msg">Saved on this device</span>
+  </div>
+  <p id="settingsMsg" class="dialog-msg" hidden></p>
+  <div class="tabs" role="tablist" aria-label="Settings sections">
+    <button class="tab" role="tab" id="tab-look" aria-controls="pane-look" data-tab="look">Appearance</button>
+    <button class="tab" role="tab" id="tab-planner" aria-controls="pane-planner" data-tab="planner">Planner</button>
+    <button class="tab" role="tab" id="tab-accounts" aria-controls="pane-accounts" data-tab="accounts">Google and AI</button>
+    <button class="tab" role="tab" id="tab-data" aria-controls="pane-data" data-tab="data">Layout and backup</button>
   </div>
 
+  <section class="pane" role="tabpanel" id="pane-look" aria-labelledby="tab-look" data-pane="look">
+    <p class="dialog-msg">Changes preview on the page right away. Cancel puts things back.</p>
+    <div id="lookForm"></div>
+    <div class="inline-actions"><button id="lookReset" class="btn small">Reset appearance</button></div>
+  </section>
+
+  <section class="pane" role="tabpanel" id="pane-planner" aria-labelledby="tab-planner" data-pane="planner" hidden>
+    <label class="field"><span>Add new events to</span>
+      <select id="setCal"></select>
+    </label>
+    <label class="field"><span>Add new tasks to</span>
+      <select id="setList"></select>
+      <small>The AI can still pick a different calendar or list when you name one.</small>
+    </label>
+  </section>
+
+  <section class="pane" role="tabpanel" id="pane-accounts" aria-labelledby="tab-accounts" data-pane="accounts" hidden>
+    <label class="field"><span>Google OAuth client ID</span>
+      <input id="setClient" autocomplete="off" spellcheck="false" placeholder="1234-abc.apps.googleusercontent.com">
+      <small id="clientHelp"></small>
+    </label>
+    <label class="field"><span>Gemini API key</span>
+      <input id="setKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste key from Google AI Studio">
+      <small>Kept on this device. Never put it in the file itself.</small>
+    </label>
+    <label class="field"><span>Gemini model</span>
+      <input id="setModel" autocomplete="off" spellcheck="false">
+      <small>gemini-flash-latest always points at Google's current Flash model.</small>
+    </label>
+    <div class="inline-actions"><button id="signOutBtn" class="btn small danger">Disconnect Google</button></div>
+  </section>
+
+  <section class="pane" role="tabpanel" id="pane-data" aria-labelledby="tab-data" data-pane="data" hidden>
+    <h3 class="pane-title">Layout</h3>
+    <p class="dialog-msg">Each device keeps its own layout. Copy one here and paste it on another device to match them.</p>
+    <div class="inline-actions">
+      <button id="copyLayout" class="btn small">Copy layout</button>
+      <button id="pasteLayout" class="btn small">Paste layout</button>
+    </div>
+    <h3 class="pane-title">Notes backup</h3>
+    <p class="dialog-msg">Download every note as a file you can keep.</p>
+    <div class="inline-actions"><button id="backupNotes" class="btn small">Download notes</button></div>
+  </section>
+
   <div class="dialog-actions">
-    <button id="signOutBtn" class="btn danger">Disconnect Google</button>
+    <span></span>
     <div><button id="cancelSet" class="btn">Cancel</button><button id="saveSet" class="btn primary">Save</button></div>
-  </div>
-</dialog>
-
-<!-- Appearance -->
-<dialog id="lookDialog" aria-labelledby="lookH">
-  <h2 id="lookH" tabindex="-1">Appearance</h2>
-  <p class="dialog-msg">Changes show on the page right away. Saved on this device.</p>
-  <div id="lookForm"></div>
-  <div class="dialog-actions">
-    <button id="lookReset" class="btn">Reset to default</button>
-    <div><button id="lookCancel" class="btn">Cancel</button><button id="lookSave" class="btn primary">Save</button></div>
   </div>
 </dialog>
 
@@ -471,7 +508,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 
 /* ---------- Config ---------- */
 const CONFIG = {
-  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",                    // paste your OAuth client ID here (it's not a secret)
+  CLIENT_ID: "",                    // paste your OAuth client ID here (it's not a secret)
   DEFAULT_MODEL: "gemini-flash-latest",
   FALLBACK_MODELS: ["gemini-3.5-flash-lite"],  // tried in order if the main model is busy
   REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
@@ -503,7 +540,8 @@ const store = {
 const getJSON = (k, fallback) => { try { const v = store.get(k); return v ? JSON.parse(v) : fallback; } catch { return fallback; } };
 
 const LOOK_DEFAULTS = { theme: "auto", tone: "slate", accent: "blue", now: "yellow", font: "atkinson", size: "default",
-                        radius: "soft", card: "outline", bg: "plain", density: "comfortable", header: "large", paper: "lined" };
+                        radius: "soft", card: "outline", bg: "plain", density: "comfortable", header: "large", paper: "lined",
+                        fill: "plain", contrast: "standard" };
 const savedSettings = getJSON("gc.settings", {});
 const settings = Object.assign({ clientId: "", geminiKey: "", model: CONFIG.DEFAULT_MODEL, taskListId: "", eventCalId: "" }, savedSettings);
 settings.look = { ...LOOK_DEFAULTS, ...(savedSettings.theme ? { theme: savedSettings.theme } : {}),
@@ -516,6 +554,12 @@ const TONES = {
   sand:     { label: "Sand",     light: ["#F3EFE7", "#FFFDF9", "#2B2620", "#6E665B", "#E3DBCD"], dark: ["#1B1814", "#24201B", "#EDE6DA", "#A89F92", "#3A342C"] },
   graphite: { label: "Graphite", light: ["#F1F1F2", "#FFFFFF", "#1E1F22", "#62656C", "#DCDDE0"], dark: ["#131416", "#1C1D20", "#E7E8EA", "#9A9DA4", "#2F3135"] },
   forest:   { label: "Forest",   light: ["#EEF2EE", "#FFFFFF", "#1C2A22", "#5B6B60", "#D5DFD7"], dark: ["#111813", "#18211B", "#E1EAE3", "#97A89C", "#29362D"] },
+  sky:      { label: "Sky",      light: ["#E1EFFF", "#FFFFFF", "#10253F", "#43617F", "#C5DAF3"], dark: ["#0D1A2D", "#14253F", "#E3EEFC", "#94B0D2", "#253A5C"] },
+  mint:     { label: "Mint",     light: ["#DDF4E8", "#FFFFFF", "#0F2A20", "#436A5A", "#BFE2D0"], dark: ["#0C1E17", "#132B22", "#DFF3EA", "#8FBBA8", "#224536"] },
+  lavender: { label: "Lavender", light: ["#ECE5FC", "#FFFFFF", "#241A3D", "#5D5285", "#D8CCF4"], dark: ["#16112A", "#201A3A", "#ECE6FB", "#AA9ED0", "#352B56"] },
+  peach:    { label: "Peach",    light: ["#FFE8DA", "#FFFAF6", "#3A1F12", "#7B5543", "#F3D0BC"], dark: ["#23140E", "#2F1C14", "#FBE9DF", "#C9A28E", "#4B3025"] },
+  rose:     { label: "Rose",     light: ["#FCE4EE", "#FFFFFF", "#3A1326", "#7C4A62", "#F2CBDB"], dark: ["#220F19", "#2E1622", "#FBE6EF", "#CA98AF", "#4B2639"] },
+  lemon:    { label: "Lemon",    light: ["#FBF4D2", "#FFFEF6", "#2E2A10", "#6A6338", "#ECE1AC"], dark: ["#1D1B0D", "#292613", "#F7F2D8", "#BCB486", "#413B20"] },
 };
 const ACCENTS = {
   blue:     { label: "Blue",     light: "#2D5CAB", dark: "#8DB2F2" },
@@ -524,6 +568,32 @@ const ACCENTS = {
   rose:     { label: "Rose",     light: "#B83A6B", dark: "#F08AB0" },
   orange:   { label: "Orange",   light: "#C4561B", dark: "#F2A06B" },
   graphite: { label: "Graphite", light: "#3C4656", dark: "#B7C0CE" },
+  green:    { label: "Green",    light: "#23804A", dark: "#7DD49A" },
+  indigo:   { label: "Indigo",   light: "#4338CA", dark: "#A5B4FC" },
+  pink:     { label: "Pink",     light: "#C2307F", dark: "#F49AC9" },
+  gold:     { label: "Gold",     light: "#A26300", dark: "#F2C14E" },
+  red:      { label: "Red",      light: "#C0392B", dark: "#F2857A" },
+  cyan:     { label: "Cyan",     light: "#0E7490", dark: "#67D3E6" },
+};
+const TONE_CHIPS = { slate: "#7A8CA8", sand: "#C9A97E", graphite: "#8A8D93", forest: "#5E8C6A", sky: "#5AA9F5",
+                     mint: "#4CC38A", lavender: "#9B7BFF", peach: "#FF9A6B", rose: "#F06292", lemon: "#F2C94C" };
+const RAINBOW = ["blue", "rose", "teal", "orange", "violet", "green", "gold", "cyan", "pink", "indigo"];
+const GRADS = {
+  aurora: { label: "Aurora",  colors: ["#3FD0C9", "#9B7BFF", "#FF8FC2"] },
+  sunset: { label: "Sunset",  colors: ["#FFB085", "#FF7EB3", "#FFD66B"] },
+  ocean:  { label: "Ocean",   colors: ["#4FC3F7", "#26C6DA", "#7C8CFF"] },
+  meadow: { label: "Meadow",  colors: ["#9CCC65", "#4DB6AC", "#FFE36E"] },
+};
+const LOOK_PRESETS = {
+  classic:   { label: "Classic",   look: { theme: "auto", tone: "slate",    accent: "blue",   bg: "plain",  fill: "plain",   now: "yellow" } },
+  ocean:     { label: "Ocean",     look: { theme: "auto", tone: "sky",      accent: "cyan",   bg: "ocean",  fill: "tint",    now: "yellow" } },
+  garden:    { label: "Garden",    look: { theme: "auto", tone: "mint",     accent: "green",  bg: "meadow", fill: "tint",    now: "pink" } },
+  dusk:      { label: "Dusk",      look: { theme: "auto", tone: "lavender", accent: "violet", bg: "aurora", fill: "tint",    now: "pink" } },
+  sunset:    { label: "Sunset",    look: { theme: "auto", tone: "peach",    accent: "orange", bg: "sunset", fill: "plain",   now: "yellow" } },
+  bubblegum: { label: "Bubblegum", look: { theme: "auto", tone: "rose",     accent: "pink",   bg: "sunset", fill: "rainbow", now: "cyan" } },
+  lemonade:  { label: "Lemonade",  look: { theme: "auto", tone: "lemon",    accent: "gold",   bg: "meadow", fill: "tint",    now: "pink" } },
+  rainbow:   { label: "Rainbow",   look: { theme: "auto", tone: "sky",      accent: "violet", bg: "aurora", fill: "rainbow", now: "yellow" } },
+  midnight:  { label: "Midnight",  look: { theme: "dark", tone: "lavender", accent: "indigo", bg: "aurora", fill: "tint", now: "pink" } },
 };
 const NOWS = {
   yellow: { label: "Yellow", light: ["#F4C534", "#3A2C00"], dark: ["#E8C14A", "#2A2000"] },
@@ -544,7 +614,10 @@ const LOOK_SELECTS = {
   size:    ["Text size", [["small", "Small"], ["default", "Default"], ["large", "Large"]]],
   radius:  ["Corners", [["sharp", "Sharp"], ["soft", "Soft"], ["round", "Round"]]],
   card:    ["Widget style", [["outline", "Outlined"], ["shadow", "Floating"], ["flat", "Flat"]]],
-  bg:      ["Background", [["plain", "Plain"], ["dots", "Dot grid"], ["grid", "Graph paper"], ["glow", "Soft glow"]]],
+  bg:      ["Background", [["plain", "Plain"], ["dots", "Dot grid"], ["grid", "Graph paper"], ["glow", "Soft glow"],
+                          ...Object.entries(GRADS).map(([k, g]) => [k, `${g.label} gradient`])]],
+  fill:    ["Widget color", [["plain", "White"], ["tint", "Tinted with accent"], ["rainbow", "Rainbow"]]],
+  contrast:["Text contrast", [["standard", "Standard"], ["high", "High (darker gray text)"]]],
   density: ["Spacing", [["comfortable", "Comfortable"], ["compact", "Compact"]]],
   header:  ["Date header", [["large", "Large"], ["compact", "Compact"]]],
   paper:   ["Note paper", [["lined", "Lined"], ["dots", "Dotted"], ["plain", "Plain"]]],
@@ -1034,6 +1107,7 @@ function buildBoard(){
   document.querySelectorAll(".ai-input").forEach((t) => (drafts[t.closest(".widget").dataset.wid] = t.value));
   const board = $("board");
   board.innerHTML = "";
+  let hue = 0;
   layout.columns.forEach((col, ci) => {
     if (ci > 0) {
       const d = document.createElement("div");
@@ -1044,7 +1118,7 @@ function buildBoard(){
     }
     const c = document.createElement("div");
     c.className = "column"; c.dataset.col = ci; c.style.flexGrow = col.fr;
-    for (const id of col.ids) c.appendChild(shell(id));
+    for (const id of col.ids) { const el = shell(id); el.style.setProperty("--w-hue", `var(--acc-${RAINBOW[hue++ % RAINBOW.length]})`); c.appendChild(el); }
     c.insertAdjacentHTML("beforeend", `<button class="drop-empty" data-add-to="${ci}">Add widget here</button>`);
     board.appendChild(c);
   });
@@ -1750,13 +1824,19 @@ function applyLook(look = settings.look){
   const tone = (TONES[L.tone] || TONES.slate)[mode];
   const set = (k, v) => root.style.setProperty(k, v);
   ["--paper", "--surface", "--ink", "--muted", "--rule"].forEach((k, i) => set(k, tone[i]));
+  if (L.contrast === "high") set("--muted", `color-mix(in srgb, ${tone[3]} 45%, ${tone[2]})`);
+  set("--tint-strength", mode === "dark" ? "14%" : "9%");
+  set("--bg-strength", mode === "dark" ? "24%" : "38%");
+  const grad = GRADS[L.bg];
+  if (grad) { grad.colors.forEach((c, i) => set(`--g${i + 1}`, c)); root.dataset.grad = ""; } else delete root.dataset.grad;
+  root.dataset.fill = L.fill;
   set("--event", (ACCENTS[L.accent] || ACCENTS.blue)[mode]);
   set("--on-accent", mode === "dark" ? tone[0] : "#FFFFFF");
   for (const [k, a] of Object.entries(ACCENTS)) set(`--acc-${k}`, a[mode]);
   const now = (NOWS[L.now] || NOWS.yellow)[mode];
   set("--now", now[0]); set("--now-ink", now[1]);
   ["--imp-low", "--imp-med", "--imp-high"].forEach((k, i) => set(k, IMP_COLORS[mode][i]));
-  set("--task", mode === "dark" ? "#8E9BB0" : "#6B7A90");
+  set("--task", L.contrast === "high" ? `color-mix(in srgb, ${tone[3]} 60%, ${tone[2]})` : tone[3]);
   set("--danger", mode === "dark" ? "#F2867E" : "#B3261E");
   set("--radius", { sharp: "6px", soft: "16px", round: "26px" }[L.radius] || "16px");
   set("--btn-radius", L.radius === "sharp" ? "6px" : "999px");
@@ -1777,17 +1857,36 @@ function applyLook(look = settings.look){
 darkMedia.addEventListener?.("change", () => { if (settings.look.theme === "auto") applyLook(); });
 
 let lookBefore = null;
+function presetPreview(p){
+  const L = { ...settings.look, ...p.look };
+  const mode = L.theme === "dark" || (L.theme === "auto" && darkMedia.matches) ? "dark" : "light";
+  const t = (TONES[L.tone] || TONES.slate)[mode], acc = (ACCENTS[L.accent] || ACCENTS.blue)[mode];
+  const g = GRADS[L.bg];
+  const bg = g ? `linear-gradient(135deg, color-mix(in srgb, ${g.colors[0]} 45%, ${t[0]}), color-mix(in srgb, ${g.colors[1]} 45%, ${t[0]}), color-mix(in srgb, ${g.colors[2]} 45%, ${t[0]}))` : t[0];
+  const card = L.fill === "plain" ? t[1] : `color-mix(in srgb, ${acc} ${mode === "dark" ? 14 : 12}%, ${t[1]})`;
+  return `--lp-bg:${bg};--lp-card:${card};--lp-accent:${acc}`;
+}
 function lookFormHtml(L){
   const radios = (name, map, chip) => `<div class="swatches">${Object.entries(map).map(([k, v]) =>
     `<label class="swatch-opt"><input type="radio" name="${name}" value="${k}"${L[name] === k ? " checked" : ""}>${chip(k, v)}<span>${esc(v.label)}</span></label>`).join("")}</div>`;
   const mode = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
   const select = (k) => { const [label, opts] = LOOK_SELECTS[k];
     return `<label class="field"><span>${label}</span><select name="${k}">${opts.map(([v, l]) => `<option value="${v}"${L[k] === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`; };
-  return `${select("theme")}
-    <fieldset><legend>Color palette</legend>${radios("tone", TONES, (k, t) => `<span class="chip tone" style="--c:${t[mode][0]};--c2:${t[mode][2]}"></span>`)}</fieldset>
-    <fieldset><legend>Accent color</legend><small>Main buttons, focus rings, and events when you only have one calendar.</small>${radios("accent", ACCENTS, (k, a) => `<span class="chip" style="--c:${a[mode]}"></span>`)}</fieldset>
+  const isOn = (p) => Object.entries(p.look).every(([k, v]) => L[k] === v);
+  return `
+    <h3 class="pane-title">Quick themes</h3>
+    <div class="look-presets">${Object.entries(LOOK_PRESETS).map(([k, p]) =>
+      `<button type="button" class="look-preset${isOn(p) ? " on" : ""}" data-look-preset="${k}" aria-pressed="${isOn(p)}"><span class="lp-sw" style="${presetPreview(p)}"></span><span class="lp-name">${esc(p.label)}</span></button>`).join("")}</div>
+
+    <h3 class="pane-title">Colors</h3>
+    ${select("theme")}
+    <fieldset><legend>Color palette</legend><small>The page background and text tint.</small>${radios("tone", TONES, (k, t) => `<span class="chip tone" style="--c:${t[mode][0]};--c2:${TONE_CHIPS[k]}"></span>`)}</fieldset>
+    <fieldset><legend>Accent color</legend><small>Main buttons, tabs, focus rings, and events when you only have one calendar.</small>${radios("accent", ACCENTS, (k, a) => `<span class="chip" style="--c:${a[mode]}"></span>`)}</fieldset>
+    <div class="two-up">${["bg", "fill"].map(select).join("")}</div>
     <fieldset><legend>Current-time highlighter</legend>${radios("now", NOWS, (k, n) => `<span class="chip" style="--c:${n[mode][0]}"></span>`)}</fieldset>
-    <div class="two-up">${["font", "size", "radius", "card", "bg", "density", "header", "paper"].map(select).join("")}</div>`;
+
+    <h3 class="pane-title">Text and shape</h3>
+    <div class="two-up">${["font", "size", "contrast", "radius", "card", "density", "header", "paper"].map(select).join("")}</div>`;
 }
 function readLookForm(){
   const form = $("lookForm"), L = {};
@@ -1797,20 +1896,27 @@ function readLookForm(){
   }
   return L;
 }
-function openLook(){
-  lookBefore = { ...settings.look };
-  if ($("settings").open) $("settings").close();
-  $("lookForm").innerHTML = lookFormHtml(settings.look);
-  $("lookDialog").showModal(); $("lookH").focus();
-}
-function closeLook(save){
-  if (save) { settings.look = readLookForm(); saveSettings(); toast("Appearance saved"); }
-  else applyLook(lookBefore);
-  $("lookDialog").close();
+function rerenderLook(L){
+  const scroller = $("settings"), top = scroller.scrollTop;
+  $("lookForm").innerHTML = lookFormHtml(L);
+  scroller.scrollTop = top;
 }
 
-function openSettings(message){
-  $("settingsMsg").textContent = message || "Saved on this device only.";
+const TABS = ["look", "planner", "accounts", "data"];
+function showTab(tab){
+  for (const t of TABS) {
+    const btn = $("tab-" + t), on = t === tab;
+    btn.setAttribute("aria-selected", on); btn.tabIndex = on ? 0 : -1;
+    $("pane-" + t).hidden = !on;
+  }
+  $("settings").classList.toggle("look-mode", tab === "look");
+  store.set("gc.settingsTab", tab);
+}
+const openLook = () => openSettings(null, "look");
+function openSettings(message, tab){
+  lookBefore = { ...settings.look };
+  $("settingsMsg").hidden = !message;
+  $("settingsMsg").textContent = message || "";
   $("setClient").value = CONFIG.CLIENT_ID || settings.clientId;
   $("setClient").disabled = !!CONFIG.CLIENT_ID;
   $("clientHelp").textContent = CONFIG.CLIENT_ID
@@ -1824,20 +1930,34 @@ function openSettings(message){
   $("setList").innerHTML = [`<option value="">Default list</option>`]
     .concat(state.demo ? [] : state.lists.map((l) => `<option value="${esc(l.id)}">${esc(l.title)}</option>`)).join("");
   $("setList").value = settings.taskListId || "";
+  $("lookForm").innerHTML = lookFormHtml(settings.look);
   updateChrome();
-  $("settings").showModal(); $("setH").focus();
+  showTab(tab || (message ? "accounts" : TABS.includes(store.get("gc.settingsTab")) ? store.get("gc.settingsTab") : "look"));
+  if (!$("settings").open) $("settings").showModal();
+  $("settings").scrollTop = 0;
+  $("setH").focus();
 }
-function saveSettingsFromDialog(){
-  const newClient = $("setClient").value.trim();
-  if (!CONFIG.CLIENT_ID && newClient !== settings.clientId) { settings.clientId = newClient; tokenClient = null; initTokenClient(); }
-  settings.geminiKey = $("setKey").value.trim();
-  settings.model = $("setModel").value.trim() || CONFIG.DEFAULT_MODEL;
-  settings.taskListId = $("setList").value;
-  settings.eventCalId = $("setCal").value;
-  saveSettings();
+function closeSettings(save){
+  if (save) {
+    const newClient = $("setClient").value.trim();
+    if (!CONFIG.CLIENT_ID && newClient !== settings.clientId) { settings.clientId = newClient; tokenClient = null; initTokenClient(); }
+    settings.geminiKey = $("setKey").value.trim();
+    settings.model = $("setModel").value.trim() || CONFIG.DEFAULT_MODEL;
+    settings.taskListId = $("setList").value;
+    settings.eventCalId = $("setCal").value;
+    settings.look = readLookForm();
+    saveSettings(); applyLook();
+    toast("Settings saved");
+  } else applyLook(lookBefore);
   $("settings").close();
   updateChrome();
-  toast("Settings saved");
+}
+function downloadNotes(){
+  const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), notes: liveNotes() }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `planner-notes-${ymd(new Date())}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 async function copyLayout(){
   const text = JSON.stringify(layout);
@@ -1851,7 +1971,7 @@ function pasteLayout(){
   try { l = normalizeLayout(JSON.parse(text)); } catch {}
   if (!l) { toast("That doesn't look like a layout from this app.", true); return; }
   layout = l; saveLayout(); buildBoard(); maybeRefetch();
-  $("settings").close();
+  closeSettings(false);
   toast("Layout applied");
 }
 
@@ -2263,15 +2383,22 @@ function bind(){
   $("doneEdit").addEventListener("click", () => setEditing(false));
   $("addWidgetBtn").addEventListener("click", () => openAddDialog());
   $("lookBtn").addEventListener("click", openLook);
-  $("openLook").addEventListener("click", openLook);
-  $("lookSave").addEventListener("click", () => closeLook(true));
-  $("lookCancel").addEventListener("click", () => closeLook(false));
-  $("lookDialog").addEventListener("cancel", () => applyLook(lookBefore));
-  $("lookReset").addEventListener("click", () => { $("lookForm").innerHTML = lookFormHtml(LOOK_DEFAULTS); applyLook(LOOK_DEFAULTS); });
-  $("lookForm").addEventListener("change", (e) => {
-    const L = readLookForm(); applyLook(L);
-    if (e.target.name === "theme") $("lookForm").innerHTML = lookFormHtml(L);  // refresh swatch previews for light/dark
+  $("settings").addEventListener("cancel", () => { applyLook(lookBefore); updateChrome(); });
+  $("lookReset").addEventListener("click", () => { rerenderLook(LOOK_DEFAULTS); applyLook(LOOK_DEFAULTS); });
+  $("lookForm").addEventListener("change", () => { const L = readLookForm(); applyLook(L); rerenderLook(L); });
+  $("lookForm").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-look-preset]"); if (!b) return;
+    const L = { ...readLookForm(), ...LOOK_PRESETS[b.dataset.lookPreset].look };
+    applyLook(L); rerenderLook(L);
+    $("lookForm").querySelector(`[data-look-preset="${b.dataset.lookPreset}"]`)?.focus();
   });
+  document.querySelector(".tabs").addEventListener("click", (e) => { const t = e.target.closest("[data-tab]"); if (t) showTab(t.dataset.tab); });
+  document.querySelector(".tabs").addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    const i = TABS.indexOf(store.get("gc.settingsTab")), next = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+    showTab(next); $("tab-" + next).focus();
+  });
+  $("backupNotes").addEventListener("click", downloadNotes);
   document.addEventListener("change", (e) => {
     const t = e.target.closest?.("[data-pset]"); if (!t) return;
     const [i, j, field] = t.dataset.pset.split(":");
@@ -2286,9 +2413,9 @@ function bind(){
     layout = defaultLayout(); saveLayout(); buildBoard();
   });
   $("noticeBtn").addEventListener("click", () => (state.demo && !clientId() ? openSettings("Add your Google OAuth client ID to connect.") : connect()));
-  $("saveSet").addEventListener("click", saveSettingsFromDialog);
-  $("cancelSet").addEventListener("click", () => $("settings").close());
-  $("signOutBtn").addEventListener("click", () => { $("settings").close(); signOut(); });
+  $("saveSet").addEventListener("click", () => closeSettings(true));
+  $("cancelSet").addEventListener("click", () => closeSettings(false));
+  $("signOutBtn").addEventListener("click", () => { closeSettings(false); signOut(); });
   $("copyLayout").addEventListener("click", copyLayout);
   $("pasteLayout").addEventListener("click", pasteLayout);
   $("wdSave").addEventListener("click", saveWidgetSettings);
