@@ -61,7 +61,12 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* Header: the date is the headline */
 .top{display:grid;grid-template-columns:minmax(0, 1fr) auto minmax(0, 1fr);grid-template-areas:"date tabs actions";align-items:center;gap:12px 16px;margin:6px 0 20px}
-.top .date{grid-area:date;min-width:0}
+.date-wrap{grid-area:date;display:flex;align-items:center;gap:12px;min-width:0}
+.top .date{min-width:0}
+.menu-btn{padding:.55em .7em;flex:none}
+body:not([data-view="dash"]) .menu-btn{display:none}
+.page-pill{display:inline-block;margin-left:8px;padding:0 .6em;border-radius:999px;font-size:.8rem;font-weight:700;vertical-align:2px;
+  background:color-mix(in srgb, var(--event) 15%, var(--surface));color:var(--ink);border:1px solid color-mix(in srgb, var(--event) 35%, var(--rule))}
 .tabnav{grid-area:tabs;display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:color-mix(in srgb, var(--surface) 80%, transparent);border:1px solid var(--rule);justify-self:center}
 .navtab{padding:.5em 1.05em;border-radius:999px;font-weight:600;font-size:.95rem;color:var(--muted);text-decoration:none;white-space:nowrap}
 .navtab:hover{color:var(--ink);background:color-mix(in srgb, var(--event) 10%, transparent)}
@@ -249,6 +254,8 @@ body.free-widths .stepper{display:none !important}
 .wk-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wk-time{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wk-free,.wk-more{color:var(--muted);font-size:.9rem}
+.wk[data-edit-ev],.wk[data-edit-task]{cursor:pointer;border-radius:4px}
+.wk[data-edit-ev]:hover .wk-text,.wk[data-edit-task]:hover .wk-text{text-decoration:underline}
 
 /* AI panel */
 .ai-log{display:flex;flex-direction:column;gap:12px;max-height:380px;overflow-y:auto;padding:2px 2px 14px}
@@ -402,6 +409,43 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
   .note-panel{padding:var(--pad)}
 }
 
+/* Opening items from rows */
+.row-open{display:inline;padding:0;margin:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+.row-open:hover{text-decoration:underline;text-underline-offset:2px}
+.mchip[data-edit-ev]:hover,.mchip[data-edit-task]:hover{filter:brightness(.95);outline:1px solid var(--c)}
+.wcol{cursor:copy}
+.wcol > *{cursor:pointer}
+/* Item editor */
+#itemDialog{width:min(560px, calc(100vw - 24px))}
+#itemDialog textarea{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px;resize:vertical}
+#itemMsg.error{color:var(--danger)}
+.kind-seg{margin-top:12px}
+.imp-seg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.imp-opt input{position:absolute;opacity:0;pointer-events:none}
+.imp-opt span{display:inline-flex;align-items:center;gap:7px;padding:.4em .9em;border:1px solid var(--rule);border-radius:999px;font-weight:600;font-size:.9rem;cursor:pointer;background:var(--surface)}
+.imp-opt i{width:10px;height:10px;border-radius:50%;background:var(--tc, var(--task))}
+.imp-opt input:checked + span{border-color:var(--tc, var(--ink));box-shadow:0 0 0 2px var(--tc, var(--ink));background:color-mix(in srgb, var(--tc, var(--task)) 12%, var(--surface))}
+.imp-opt input:focus-visible + span{outline:3px solid var(--event);outline-offset:2px}
+.cd-new{margin:0 0 6px}
+/* Pages drawer */
+.drawer{position:fixed;top:0;left:0;bottom:0;z-index:50;width:min(340px, 88vw);overflow-y:auto;padding:max(18px, env(safe-area-inset-top)) 18px 18px;
+  background:var(--surface);border-right:1px solid var(--rule);box-shadow:8px 0 30px rgba(10,20,40,.18);transform:translateX(-102%);transition:transform .2s ease}
+.drawer.open{transform:none}
+.drawer-head{display:flex;align-items:center;justify-content:space-between}
+.drawer-head h2{margin:0;font-size:1.3rem}
+.scrim{position:fixed;inset:0;z-index:49;background:rgba(10,16,26,.3)}
+.pages-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.page-item{border:1px solid var(--rule);border-radius:12px;padding:6px 8px 4px;background:var(--paper)}
+.page-item.on{border-color:var(--event);box-shadow:0 0 0 1px var(--event)}
+.page-open{display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%;padding:6px 4px;border:0;background:none;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.page-open b{font-weight:800}
+.page-open span{color:var(--muted);font-size:.85rem}
+.page-tools{display:flex;flex-wrap:wrap;gap:2px 8px}
+.page-tools .link:disabled{opacity:.35;cursor:default}
+.danger-link{color:var(--danger)}
+.board-empty{grid-column:1 / -1;padding:40px 20px;text-align:center;border:2px dashed var(--rule);border-radius:var(--radius);color:var(--muted);width:100%}
+.board-empty p{margin:0 0 12px}
+
 /* Assistant page */
 .as-layout{display:grid;grid-template-columns:minmax(0, 1fr) 320px;gap:var(--gap);align-items:start}
 .as-chat{display:flex;flex-direction:column;min-height:min(72vh, 820px)}
@@ -491,7 +535,10 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 <body>
 <div class="app">
   <header class="top">
-    <div class="date"><span class="weekday" id="weekday"></span><span class="dateline" id="dateline"></span></div>
+    <div class="date-wrap">
+      <button id="menuBtn" class="btn icon-btn menu-btn" aria-label="Pages" aria-expanded="false" aria-controls="pagesDrawer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="date"><span class="weekday"><span id="weekday"></span><span id="pageName" class="page-pill" hidden></span></span><span class="dateline" id="dateline"></span></div>
+    </div>
     <nav class="tabnav" aria-label="Pages">
       <a class="navtab" href="#/" data-nav="dash">Planner</a>
       <a class="navtab" href="#/calendar" data-nav="calendar">Calendar</a>
@@ -585,6 +632,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
         <div class="seg" role="group" aria-label="Calendar view">
           <button class="seg-btn" data-calview="month">Month</button><button class="seg-btn" data-calview="week">Week</button>
         </div>
+        <button class="btn small primary" data-new-item="event">New</button>
         <button class="btn small" id="calPrev" aria-label="Previous">‹</button>
         <button class="btn small" id="calToday">Today</button>
         <button class="btn small" id="calNext" aria-label="Next">›</button>
@@ -700,6 +748,25 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 </dialog>
 
 <!-- Add widget -->
+<dialog id="itemDialog" aria-labelledby="itemH">
+  <h2 id="itemH" tabindex="-1">Edit</h2>
+  <p id="itemMsg" class="dialog-msg" hidden></p>
+  <div id="itemForm"></div>
+  <div class="dialog-actions">
+    <div><button id="itemDelete" class="btn danger">Delete</button><button id="itemComplete" class="btn">Mark complete</button></div>
+    <div><button id="itemCancel" class="btn">Cancel</button><button id="itemSave" class="btn primary">Save</button></div>
+  </div>
+</dialog>
+
+<aside id="pagesDrawer" class="drawer" hidden aria-label="Pages">
+  <div class="drawer-head"><h2>Pages</h2><button id="drawerClose" class="btn small">Close</button></div>
+  <p class="dialog-msg">Each page is its own set of widgets, like one for studying and one for the week ahead.</p>
+  <ul id="pagesList" class="pages-list"></ul>
+  <h3 class="pane-title">New page</h3>
+  <div id="pageTemplates"></div>
+</aside>
+<div id="drawerScrim" class="scrim" hidden></div>
+
 <dialog id="adialog" aria-labelledby="adH">
   <h2 id="adH" tabindex="-1">Add a widget</h2>
   <p class="dialog-msg">You can add the same kind more than once and give each one different filters.</p>
@@ -715,7 +782,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 
 /* ---------- Config ---------- */
 const CONFIG = {
-  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",                    // paste your OAuth client ID here (it's not a secret)
+  CLIENT_ID: "",                    // paste your OAuth client ID here (it's not a secret)
   DEFAULT_MODEL: "gemini-flash-latest",
   FALLBACK_MODELS: ["gemini-3.5-flash-lite"],  // tried in order if the main model is busy
   REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
@@ -907,7 +974,7 @@ const buildNotes = (time, notes, importance) =>
 function normEvent(e, cal){
   const allDay = !!e.start.date;
   return {
-    kind: "event", id: e.id, title: e.summary || "(No title)", allDay,
+    kind: "event", id: e.id, title: e.summary || "(No title)", allDay, recurring: !!e.recurringEventId,
     start: allDay ? parseYmd(e.start.date) : new Date(e.start.dateTime),
     end: allDay ? parseYmd(e.end.date) : new Date(e.end.dateTime || e.start.dateTime),
     location: e.location || "", details: stripHtml(e.description), link: e.htmlLink || "",
@@ -1016,7 +1083,7 @@ function eventRow(e, now){
       else if (e.start <= now) { cls += " current"; badge = `<span class="badge">Now</span>`; }
     }
   }
-  const title = e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : esc(e.title);
+  const title = `<button class="row-open" data-edit-ev="${esc(e.calId || "")}|${esc(e.id)}">${esc(e.title)}</button>`;
   const meta = (e.location ? `<div class="meta">${esc(e.location)}</div>` : "") + (e.details ? `<div class="meta clamp">${esc(e.details)}</div>` : "");
   return `<li class="${cls}"><div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
     <div class="mark"><span class="tick"${tickStyle(e)}></span></div>
@@ -1031,7 +1098,7 @@ function taskRow(t, when, sub = "", overdue = false, opts = {}){
   return `<li class="row task imp-${imp}${overdue ? " overdue" : ""}" data-task="${esc(t.id)}" data-list="${esc(t.listId)}">
     <div class="when">${esc(when)}${sub ? `<small>${esc(sub)}</small>` : ""}</div>
     <div class="mark"><button class="check" data-complete aria-label="Mark ${esc(t.title)} complete${imp ? `, ${IMP[imp].name.toLowerCase()} importance` : ""}"></button></div>
-    <div class="body"><div class="title">${esc(t.title)}${pill}</div>${meta}</div></li>`;
+    <div class="body"><div class="title"><button class="row-open" data-edit-task="${esc(t.listId)}|${esc(t.id)}">${esc(t.title)}</button>${pill}</div>${meta}</div></li>`;
 }
 const nowRow = (now) => `<li class="now"><div class="when"><span class="hl">${fmtTime(now)}</span></div><div class="now-line" aria-hidden="true"></div></li>`;
 function grouped(items, keyOf, rowOf){
@@ -1112,7 +1179,7 @@ function renderNext(f){
   const evs = state.events.filter((e) => !e.allDay && e.end > now && calOk(e, f) && textOk(e, f)).sort((a, b) => a.start - b.start);
   const current = evs.filter((e) => e.start <= now);
   const next = evs.find((e) => e.start > now);
-  const link = (e) => e.link ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">${esc(e.title)}</a>` : esc(e.title);
+  const link = (e) => `<button class="row-open" data-edit-ev="${esc(e.calId || "")}|${esc(e.id)}">${esc(e.title)}</button>`;
   let html = "";
   for (const e of current) html += `<div class="nx"><div class="nx-when"><span class="hl">Now</span> until ${fmtTime(e.end)}</div>
       <div class="nx-title">${link(e)}</div>${e.location ? `<div class="meta">${esc(e.location)}</div>` : ""}</div>`;
@@ -1135,11 +1202,11 @@ function renderWeek(f){
     const items = [];
     if (f.events) for (const e of state.events) {
       if (e.start < d1 && e.end > d0 && calOk(e, f) && textOk(e, f))
-        items.push({ sort: e.allDay ? 0 : e.start.getTime(), html: `<li class="wk"><span class="shape"${tickStyle(e)}></span><span class="wk-time">${e.allDay ? "All day" : fmtTime(e.start)}</span><span class="wk-text">${esc(e.title)}</span></li>` });
+        items.push({ sort: e.allDay ? 0 : e.start.getTime(), html: `<li class="wk" data-edit-ev="${esc(e.calId || "")}|${esc(e.id)}"><span class="shape"${tickStyle(e)}></span><span class="wk-time">${e.allDay ? "All day" : fmtTime(e.start)}</span><span class="wk-text">${esc(e.title)}</span></li>` });
     }
     if (f.tasks) for (const t of state.tasks) {
       if (t.due && t.due >= d0 && t.due < d1 && listOk(t, f) && impOk(t, f) && textOk(t, f))
-        items.push({ sort: t.at ? t.at.getTime() : d1.getTime(), html: `<li class="wk task imp-${t.importance || 0}"><span class="shape"></span><span class="wk-time">${t.at ? fmtTime(t.at) : "Task"}</span><span class="wk-text">${esc(t.title)}</span></li>` });
+        items.push({ sort: t.at ? t.at.getTime() : d1.getTime(), html: `<li class="wk task imp-${t.importance || 0}" data-edit-task="${esc(t.listId)}|${esc(t.id)}"><span class="shape"></span><span class="wk-time">${t.at ? fmtTime(t.at) : "Task"}</span><span class="wk-text">${esc(t.title)}</span></li>` });
     }
     items.sort((a, b) => a.sort - b.sort);
     total += items.length;
@@ -1298,8 +1365,12 @@ function setWidthMode(free){
   layout.free = free; saveLayout(); buildBoard();
   const sel = $("widthMode"); if (sel) sel.value = free ? "free" : "columns";
 }
+let pagesDb = null;   // filled in by loadPages() once the page helpers are defined
 let layout = normalizeLayout(getJSON("gc.layout", null)) || defaultLayout();
-const saveLayout = () => { store.set("gc.layout", JSON.stringify(layout)); bumpSync("layout"); };
+const saveLayout = () => {
+  if (pagesDb) { activePage().layout = layout; persistPages(); }
+  store.set("gc.layout", JSON.stringify(layout)); bumpSync("layout");
+};
 const widgetName = (w) => w.title || TYPES[w.type].name;
 const findCol = (id) => layout.columns.findIndex((c) => c.ids.includes(id));
 function fetchDays(){
@@ -1372,6 +1443,8 @@ function buildBoard(){
     board.appendChild(c);
   });
   document.querySelectorAll("#board .ai-input").forEach((t) => { const id = t.closest(".widget").dataset.wid; if (drafts[id]) t.value = drafts[id]; });
+  if (!Object.keys(layout.widgets).length) board.insertAdjacentHTML("afterbegin",
+    `<div class="board-empty"><p>This page doesn't have any widgets yet.</p><button class="btn primary" data-add-to="">Add a widget</button></div>`);
   $("colCount").textContent = plural(layout.columns.length, "column");
   $("widthMode").value = layout.free ? "free" : "columns";
   document.body.classList.toggle("free-widths", !!layout.free);
@@ -2853,16 +2926,22 @@ const partOn = (part) => ({ look: settings.syncLook, layout: settings.syncLayout
 
 function currentPart(part){
   if (part === "look") return { ...settings.look };
-  if (part === "layout") return JSON.parse(JSON.stringify(layout));
+  if (part === "layout") { if (pagesDb) activePage().layout = layout; return { pages: JSON.parse(JSON.stringify(pagesDb ? pagesDb.pages : [{ id: "p-main", name: "Main", layout }])) }; }
   return { eventCalId: settings.eventCalId || "", taskListId: settings.taskListId || "", weekStart: weekStart() };
 }
 function applyPart(part, data){
   if (part === "look") { settings.look = { ...LOOK_DEFAULTS, ...data }; saveSettings(); applyLook(); return; }
   if (part === "planner") { settings.eventCalId = data.eventCalId || ""; settings.taskListId = data.taskListId || ""; settings.weekStart = +data.weekStart || 0; saveSettings(); return; }
-  const l = normalizeLayout(data);
-  if (!l) return;
   syncState.applying = true;
-  try { layout = l; saveLayout(); buildBoard(); maybeRefetch(); } finally { syncState.applying = false; }
+  try {
+    if (Array.isArray(data?.pages) && data.pages.length) {
+      pagesDb.pages = data.pages.map((pg) => ({ id: pg.id, name: String(pg.name || "Page"), layout: normalizeLayout(pg.layout) || defaultLayout() }));
+      if (!pagesDb.pages.some((p) => p.id === pagesDb.active)) pagesDb.active = pagesDb.pages[0].id;
+      layout = activePage().layout;
+    } else { const l = normalizeLayout(data); if (!l) return; layout = l; }
+    saveLayout(); buildBoard(); maybeRefetch(); renderPageName();
+    if (!$("pagesDrawer").hidden) renderPagesDrawer();
+  } finally { syncState.applying = false; }
 }
 
 async function driveFind(name){
@@ -3020,10 +3099,10 @@ function dayItems(d, evs){
     .sort((a, b) => (b.importance || 0) - (a.importance || 0) || (a.at || d1) - (b.at || d1)) : [];
   return { events, tasks };
 }
-const evChip = (e) => `<span class="mchip${e.allDay ? " allday" : ""}" style="--c:${safeColor(e.color)}">${e.allDay ? "" : `<b>${shortTime(e.start)}</b> `}${esc(e.title)}</span>`;
-const taskChip = (t) => `<span class="mchip task imp-${t.importance || 0}">${t.at ? `<b>${shortTime(t.at)}</b> ` : ""}${esc(t.title)}</span>`;
+const evChip = (e) => `<span class="mchip${e.allDay ? " allday" : ""}" data-edit-ev="${esc(e.calId || "")}|${esc(e.id)}" style="--c:${safeColor(e.color)}">${e.allDay ? "" : `<b>${shortTime(e.start)}</b> `}${esc(e.title)}</span>`;
+const taskChip = (t) => `<span class="mchip task imp-${t.importance || 0}" data-edit-task="${esc(t.listId)}|${esc(t.id)}">${t.at ? `<b>${shortTime(t.at)}</b> ` : ""}${esc(t.title)}</span>`;
 
-function renderMonth(){
+function renderCalMonth(){
   const sel = calState.sel, first = new Date(sel.getFullYear(), sel.getMonth(), 1), start = startOfWeek(first);
   const daysIn = new Date(sel.getFullYear(), sel.getMonth() + 1, 0).getDate();
   const weeks = Math.ceil((Math.round((first - start) / 86400000) + daysIn) / 7), end = addDays(start, weeks * 7);
@@ -3055,7 +3134,7 @@ function layoutDay(items){
   if (cluster.length) flush();
   return items;
 }
-function renderWeek(){
+function renderCalWeek(){
   const start = startOfWeek(calState.sel), end = addDays(start, 7), today = startOfDay(new Date()), now = new Date();
   ensureCalRange(start, end);
   const evs = calEvents(start, end);
@@ -3072,11 +3151,11 @@ function renderWeek(){
     ]).map((b) => {
       const style = `top:${b.s * CAL_HOUR / 60}px;height:${Math.max(18, (b.e - b.s) * CAL_HOUR / 60 - 2)}px;left:calc(${b.col / b.ncol * 100}% + 1px);width:calc(${100 / b.ncol}% - 3px)`;
       return b.kind === "e"
-        ? `<button class="wblock" data-calday="${ymd(d)}" style="${style};--c:${safeColor(b.it.color)}"><b>${esc(b.it.title)}</b><span>${fmtTime(b.it.start)}</span></button>`
-        : `<button class="wblock task imp-${b.it.importance || 0}" data-calday="${ymd(d)}" style="${style}"><b>${esc(b.it.title)}</b><span>Due ${fmtTime(b.it.at)}</span></button>`;
+        ? `<button class="wblock" data-edit-ev="${esc(b.it.calId || "")}|${esc(b.it.id)}" style="${style};--c:${safeColor(b.it.color)}"><b>${esc(b.it.title)}</b><span>${fmtTime(b.it.start)}</span></button>`
+        : `<button class="wblock task imp-${b.it.importance || 0}" data-edit-task="${esc(b.it.listId)}|${esc(b.it.id)}" style="${style}"><b>${esc(b.it.title)}</b><span>Due ${fmtTime(b.it.at)}</span></button>`;
     }).join("");
     const nowLine = +d0 === +today ? `<div class="wnow" style="top:${(now - d0) / 60000 * CAL_HOUR / 60}px" aria-hidden="true"></div>` : "";
-    cols += `<div class="wcol${+d0 === +today ? " today" : ""}">${blocks}${nowLine}</div>`;
+    cols += `<div class="wcol${+d0 === +today ? " today" : ""}" data-slot-day="${ymd(d)}" title="Click an empty spot to add an event">${blocks}${nowLine}</div>`;
   }
   const hours = Array.from({ length: 24 }, (_, h) => `<div class="whour" style="top:${h * CAL_HOUR}px">${h === 0 ? "" : fmtTime(new Date(2000, 0, 1, h)).replace(":00", "")}</div>`).join("");
   const prev = $("calMain").querySelector(".wscroll")?.scrollTop;
@@ -3100,6 +3179,7 @@ function renderDayPanel(){
   if (calState.builtDay !== key) {
     const rel = fmtDay(d), relLabel = /^(Today|Tomorrow|Yesterday)$/.test(rel) ? rel : "";
     el.innerHTML = `<h2 class="cd-title">${esc(longDate(d))}${relLabel ? ` <span class="badge">${relLabel}</span>` : ""}</h2>
+      <div class="inline-actions cd-new"><button class="btn small primary" data-new-item="event" data-date="${key}">New event</button><button class="btn small" data-new-item="task" data-date="${key}">New task</button></div>
       <div id="cdRows"></div>
       <h3 class="pane-title">Note</h3>
       <textarea class="note-input fit" data-note-id="${dayId(d)}" aria-label="Note for ${esc(longDate(d))}" placeholder="Write a note for this day."></textarea>
@@ -3129,7 +3209,7 @@ function renderCalFilters(){
 }
 function renderCalendar(){
   renderCalFilters();
-  if (calState.view === "week") renderWeek(); else renderMonth();
+  if (calState.view === "week") renderCalWeek(); else renderCalMonth();
   renderDayPanel();
   renderCalStatus();
 }
@@ -3153,7 +3233,19 @@ function bindCalendar(){
   document.querySelectorAll("[data-calview]").forEach((b) => b.addEventListener("click", () => {
     calState.view = b.dataset.calview; store.set("gc.calView", calState.view); renderCalendar();
   }));
-  $("calMain").addEventListener("click", (e) => { const b = e.target.closest("[data-calday]"); if (b) selectCalDay(parseYmd(b.dataset.calday)); });
+  $("calMain").addEventListener("click", (e) => {
+    const chip = e.target.closest("[data-edit-ev], [data-edit-task]");
+    const cell = e.target.closest("[data-calday]");
+    if (chip) { if (cell) { calState.sel = parseYmd(cell.dataset.calday); renderCalendar(); } return; }   // the editor opens from the document handler
+    if (cell) return selectCalDay(parseYmd(cell.dataset.calday));
+    const col = e.target.closest("[data-slot-day]");
+    if (col && e.target === col) {   // an empty spot in the week grid: new event starting there, rounded to the half hour
+      const mins = Math.max(0, Math.min(1410, Math.floor(e.offsetY / CAL_HOUR * 2) * 30));
+      calState.sel = parseYmd(col.dataset.slotDay); renderCalendar();
+      openItemEditor({ create: true, kind: "event", date: col.dataset.slotDay, time: `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}` });
+    }
+  });
+  $("calMain").addEventListener("dblclick", (e) => { const cell = e.target.closest(".mday[data-calday]"); if (cell && !e.target.closest("[data-edit-ev], [data-edit-task]")) openItemEditor({ create: true, kind: "event", date: cell.dataset.calday }); });
   $("calFilters").addEventListener("click", (e) => {
     const b = e.target.closest("[data-calfilter]"); if (!b) return;
     const show = calShow();
@@ -3361,6 +3453,331 @@ function bindAssistant(){
   });
 }
 
+/* ---------- Editing events and tasks (from widgets, the calendar, and the day panel), and creating new ones ---------- */
+const itemEd = { mode: null, kind: null, ref: null, start: "" };
+const splitKey = (k) => { const i = k.indexOf("|"); return [k.slice(0, i), k.slice(i + 1)]; };
+function findEvent(key){
+  const [calId, id] = splitKey(key);
+  for (const list of [state.events, ...Object.values(calState.cache).map((c) => c.events)]) {
+    const e = list.find((x) => x.id === id && (x.calId || "") === calId); if (e) return e;
+  }
+  return null;
+}
+function findTask(key){ const [listId, id] = splitKey(key); return state.tasks.find((t) => t.id === id && t.listId === listId) || null; }
+const canEditCal = (calId) => state.demo || writableCals().some((c) => c.id === calId) || (calId === "primary");
+const hhmm = (d) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const atDate = (dateStr, timeStr) => { const d = parseYmd(dateStr); const [h, m] = (timeStr || "00:00").split(":").map(Number); d.setHours(h, m, 0, 0); return d; };
+
+function openItemEditor(opts){
+  itemEd.mode = opts.create ? "create" : "edit";
+  itemEd.kind = opts.kind;
+  itemEd.ref = opts.ref || null;
+  itemEd.prefill = opts;
+  renderItemForm();
+  $("itemDialog").showModal();
+  $("itemH").focus();
+}
+function renderItemForm(carry = {}){
+  const k = itemEd.kind, create = itemEd.mode === "create", o = itemEd.prefill || {};
+  const field = (label, html, hint = "") => `<label class="field"><span>${label}</span>${html}${hint ? `<small>${hint}</small>` : ""}</label>`;
+  let html = "", readOnly = false, msg = "";
+  if (create) html += `<div class="seg kind-seg" role="group" aria-label="What to add">
+      <button type="button" class="seg-btn" data-kind="event" aria-pressed="${k === "event"}">Event</button>
+      <button type="button" class="seg-btn" data-kind="task" aria-pressed="${k === "task"}">Task</button></div>`;
+  if (k === "event") {
+    const e = itemEd.ref ? findEvent(itemEd.ref) : null;
+    const date = o.date || ymd(new Date());
+    let sd, st, ed, et, allDay;
+    if (e) {
+      allDay = e.allDay; sd = ymd(e.start);
+      if (allDay) { ed = ymd(addDays(e.end, -1)); st = "09:00"; et = "10:00"; } else { st = hhmm(e.start); ed = ymd(e.end); et = hhmm(e.end); }
+    } else {
+      allDay = false; sd = ed = date;
+      const s = o.time ? atDate(date, o.time) : (() => { const d = atDate(date, "09:00"); if (date === ymd(new Date())) { const n = new Date(); n.setMinutes(n.getMinutes() < 30 ? 30 : 60, 0, 0); return n; } return d; })();
+      st = hhmm(s); const en = new Date(s.getTime() + 3600000); et = hhmm(en); ed = ymd(en);
+    }
+    const calId = e ? e.calId : defaultEventCal();
+    readOnly = e && !canEditCal(e.calId);
+    if (readOnly) msg = "You can view this event but not change it, because you don't have edit access to its calendar.";
+    else if (e?.recurring) msg = "This is a repeating event. Changes here apply only to this occurrence.";
+    const cals = state.demo ? state.calendars : writableCals();
+    html += field("Title", `<input id="ieTitle" value="${esc(carry.title ?? e?.title ?? "")}" autocomplete="off" placeholder="Add a title">`)
+      + `<label class="check-field"><input type="checkbox" id="ieAllDay"${allDay ? " checked" : ""}>All day</label>
+      <div class="two-up">${field("Starts", `<input type="date" id="ieSD" value="${sd}">`)}${field("&nbsp;", `<input type="time" id="ieST" value="${st}" class="ie-time">`)}</div>
+      <div class="two-up">${field("Ends", `<input type="date" id="ieED" value="${ed}">`)}${field("&nbsp;", `<input type="time" id="ieET" value="${et}" class="ie-time">`)}</div>`
+      + field("Location", `<input id="ieLoc" value="${esc(e?.location || "")}" autocomplete="off">`)
+      + (cals.length > 1 || readOnly ? field("Calendar", `<select id="ieCal">${(readOnly ? state.calendars : cals).map((c) => `<option value="${esc(c.id)}"${c.id === calId ? " selected" : ""}>${esc(c.title)}</option>`).join("")}</select>`) : `<input type="hidden" id="ieCal" value="${esc(calId)}">`)
+      + field("Description", `<textarea id="ieDesc" rows="4">${esc(carry.notes ?? e?.details ?? "")}</textarea>`)
+      + (e?.link ? `<p><a class="more" href="${esc(e.link)}" target="_blank" rel="noopener">Open in Google Calendar</a></p>` : "");
+    $("itemH").textContent = create ? "New event" : readOnly ? "Event" : "Edit event";
+  } else {
+    const t = itemEd.ref ? findTask(itemEd.ref) : null;
+    const imp = t?.importance || 0, listId = t ? t.listId : defaultListId();
+    const due = t?.due ? ymd(t.due) : create ? (o.date || "") : "", at = t?.at ? hhmm(t.at) : (o.time || "");
+    html += field("Title", `<input id="ieTitle" value="${esc(carry.title ?? t?.title ?? "")}" autocomplete="off" placeholder="What needs doing?">`)
+      + `<div class="two-up">${field("Due date", `<input type="date" id="ieDue" value="${due}">`, "Leave empty for no date.")}${field("Due time", `<input type="time" id="ieAt" value="${at}">`, "Optional.")}</div>`
+      + `<fieldset><legend>Importance</legend><div class="imp-seg">${[[0, "None"], [1, "Low"], [2, "Medium"], [3, "High"]].map(([v, l]) =>
+          `<label class="imp-opt imp-${v}"><input type="radio" name="ieImp" value="${v}"${v === imp ? " checked" : ""}><span><i></i>${l}</span></label>`).join("")}</div></fieldset>`
+      + (state.lists.length > 1 ? field("List", `<select id="ieList">${state.lists.map((l) => `<option value="${esc(l.id)}"${l.id === listId ? " selected" : ""}>${esc(l.title)}</option>`).join("")}</select>`) : `<input type="hidden" id="ieList" value="${esc(listId)}">`)
+      + field("Notes", `<textarea id="ieNotes" rows="4">${esc(carry.notes ?? notesWithoutTime(t?.notes || ""))}</textarea>`);
+    $("itemH").textContent = create ? "New task" : "Edit task";
+  }
+  $("itemForm").innerHTML = html;
+  $("itemMsg").textContent = msg; $("itemMsg").hidden = !msg;
+  $("itemForm").querySelectorAll("input, select, textarea").forEach((x) => { if (readOnly) x.disabled = true; });
+  $("itemSave").hidden = readOnly;
+  $("itemDelete").hidden = create || readOnly;
+  $("itemDelete").textContent = k === "event" ? "Delete event" : "Delete task";
+  $("itemComplete").hidden = create || k !== "task";
+  syncAllDay();
+  itemEd.start = itemFormState();
+}
+function syncAllDay(){ const ad = $("ieAllDay"); if (!ad) return; $("itemForm").querySelectorAll(".ie-time").forEach((t) => { t.closest(".field").style.visibility = ad.checked ? "hidden" : "visible"; }); }
+const itemFormState = () => JSON.stringify([...$("itemForm").querySelectorAll("input, select, textarea")].map((x) => x.type === "checkbox" || x.type === "radio" ? x.checked : x.value));
+const itemDirty = () => itemFormState() !== itemEd.start;
+function itemError(text){ $("itemMsg").textContent = text; $("itemMsg").hidden = false; $("itemMsg").classList.add("error"); }
+
+function readEventForm(){
+  const title = $("ieTitle").value.trim();
+  if (!title) return { error: "Add a title first." };
+  const allDay = $("ieAllDay").checked, sd = $("ieSD").value, ed = $("ieED").value || sd;
+  if (!sd) return { error: "Pick a start date." };
+  let start, end;
+  if (allDay) { start = parseYmd(sd); end = addDays(parseYmd(ed), 1); if (end <= start) return { error: "The end date is before the start date." }; }
+  else { start = atDate(sd, $("ieST").value || "09:00"); end = atDate(ed, $("ieET").value || $("ieST").value); if (end <= start) return { error: "The end time is before the start time." }; }
+  return { title, allDay, start, end, location: $("ieLoc").value.trim(), details: $("ieDesc").value.trim(), calId: $("ieCal").value };
+}
+function eventBody(f){
+  const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return {
+    summary: f.title, location: f.location, description: f.details,
+    start: f.allDay ? { date: ymd(f.start) } : { dateTime: localISO(f.start), timeZone: tz },
+    end: f.allDay ? { date: ymd(f.end) } : { dateTime: localISO(f.end), timeZone: tz },
+  };
+}
+function readTaskForm(){
+  const title = $("ieTitle").value.trim();
+  if (!title) return { error: "Add a title first." };
+  const date = $("ieDue").value, time = $("ieAt").value;
+  const importance = +($("itemForm").querySelector('[name="ieImp"]:checked')?.value || 0);
+  const notes = buildNotes(date && time ? time : "", $("ieNotes").value.trim(), importance);
+  return { title, date, time, importance, notes, listId: $("ieList").value || defaultListId() };
+}
+function afterItemChange(message){
+  calState.cache = {}; calState.builtDay = null;
+  $("itemDialog").close();
+  render(); renderAssistant?.();
+  if (!state.demo) refresh();
+  toast(message);
+}
+async function saveItem(){
+  const btn = $("itemSave"); btn.disabled = true;
+  try {
+    if (itemEd.kind === "event") await saveEvent(); else await saveTask();
+  } catch (err) {
+    itemError(err instanceof AuthError ? "Your Google session ended. Reconnect, then try again." : "Couldn't save: " + err.message);
+  } finally { btn.disabled = false; }
+}
+async function saveEvent(){
+  const f = readEventForm(); if (f.error) return itemError(f.error);
+  const cal = state.calendars.find((c) => c.id === f.calId);
+  if (itemEd.mode === "create") {
+    if (state.demo) state.events.push({ kind: "event", id: "n" + newId(), title: f.title, start: f.start, end: f.end, allDay: f.allDay, location: f.location, details: f.details, link: "", calId: f.calId, color: cal?.color || "" });
+    else await gfetch(`${CAL}/calendars/${enc(f.calId)}/events`, { method: "POST", body: JSON.stringify(eventBody(f)) });
+    return afterItemChange("Event added");
+  }
+  const e = findEvent(itemEd.ref); if (!e) return itemError("This event isn't loaded anymore. Close and try again.");
+  if (!state.demo) {
+    await gfetch(`${CAL}/calendars/${enc(e.calId)}/events/${enc(e.id)}`, { method: "PATCH", body: JSON.stringify(eventBody(f)) });
+    if (f.calId && f.calId !== e.calId) await gfetch(`${CAL}/calendars/${enc(e.calId)}/events/${enc(e.id)}/move?destination=${enc(f.calId)}`, { method: "POST" });
+  }
+  Object.assign(e, { title: f.title, start: f.start, end: f.end, allDay: f.allDay, location: f.location, details: f.details, calId: f.calId, color: cal?.color || e.color });
+  afterItemChange("Event saved");
+}
+async function saveTask(){
+  const f = readTaskForm(); if (f.error) return itemError(f.error);
+  const body = { title: f.title, notes: f.notes, due: f.date ? `${f.date}T00:00:00.000Z` : null };
+  const list = state.lists.find((l) => l.id === f.listId) || {};
+  const local = { title: f.title, notes: f.notes, due: f.date ? parseYmd(f.date) : null, importance: f.importance, listId: f.listId, listTitle: list.title };
+  local.at = taskTime(local.due, f.notes);
+  if (itemEd.mode === "create") {
+    if (state.demo) state.tasks.push({ kind: "task", id: "n" + newId(), ...local });
+    else { const b = { ...body }; if (!b.due) delete b.due; await gfetch(`${TASKS}/lists/${enc(f.listId)}/tasks`, { method: "POST", body: JSON.stringify(b) }); }
+    return afterItemChange("Task added");
+  }
+  const t = findTask(itemEd.ref); if (!t) return itemError("This task isn't loaded anymore. Close and try again.");
+  if (!state.demo) {
+    await gfetch(`${TASKS}/lists/${enc(t.listId)}/tasks/${enc(t.id)}`, { method: "PATCH", body: JSON.stringify(body) });
+    if (f.listId !== t.listId) {
+      try { await gfetch(`${TASKS}/lists/${enc(t.listId)}/tasks/${enc(t.id)}/move?destinationTasklist=${enc(f.listId)}`, { method: "POST" }); }
+      catch (err) {   // older accounts: copy to the new list, then remove the original
+        if (err instanceof AuthError) throw err;
+        const b = { ...body }; if (!b.due) delete b.due;
+        await gfetch(`${TASKS}/lists/${enc(f.listId)}/tasks`, { method: "POST", body: JSON.stringify(b) });
+        await gfetch(`${TASKS}/lists/${enc(t.listId)}/tasks/${enc(t.id)}`, { method: "DELETE" });
+      }
+    }
+  }
+  Object.assign(t, local);
+  afterItemChange("Task saved");
+}
+async function deleteItem(){
+  const isEv = itemEd.kind === "event";
+  if (!confirm(isEv ? "Delete this event from Google Calendar?" : "Delete this task?")) return;
+  try {
+    if (isEv) {
+      const e = findEvent(itemEd.ref); if (!e) return;
+      if (!state.demo) await gfetch(`${CAL}/calendars/${enc(e.calId)}/events/${enc(e.id)}`, { method: "DELETE" });
+      state.events = state.events.filter((x) => x !== e);
+    } else {
+      const t = findTask(itemEd.ref); if (!t) return;
+      if (!state.demo) await gfetch(`${TASKS}/lists/${enc(t.listId)}/tasks/${enc(t.id)}`, { method: "DELETE" });
+      state.tasks = state.tasks.filter((x) => x !== t);
+    }
+    afterItemChange(isEv ? "Event deleted" : "Task deleted");
+  } catch (err) { itemError(err instanceof AuthError ? "Your Google session ended. Reconnect, then try again." : "Couldn't delete: " + err.message); }
+}
+async function completeFromEditor(){
+  const t = findTask(itemEd.ref); if (!t) return;
+  try {
+    if (!state.demo) await gfetch(`${TASKS}/lists/${enc(t.listId)}/tasks/${enc(t.id)}`, { method: "PATCH", body: JSON.stringify({ status: "completed" }) });
+    state.tasks = state.tasks.filter((x) => x !== t);
+    afterItemChange("Task completed");
+  } catch (err) { itemError("Couldn't complete it: " + err.message); }
+}
+function bindItemEditor(){
+  $("itemSave").addEventListener("click", saveItem);
+  $("itemCancel").addEventListener("click", () => $("itemDialog").close());
+  $("itemDelete").addEventListener("click", deleteItem);
+  $("itemComplete").addEventListener("click", completeFromEditor);
+  $("itemForm").addEventListener("change", (e) => { if (e.target.id === "ieAllDay") syncAllDay(); if (e.target.id === "ieSD" && $("ieED") && $("ieED").value < e.target.value) $("ieED").value = e.target.value; });
+  $("itemForm").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-kind]"); if (!b || b.dataset.kind === itemEd.kind) return;
+    const carry = { title: $("ieTitle").value, notes: ($("ieDesc") || $("ieNotes"))?.value };
+    itemEd.kind = b.dataset.kind; renderItemForm(carry);
+  });
+  $("itemForm").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT" && e.target.type !== "checkbox") { e.preventDefault(); saveItem(); } });
+  // Rows, chips, and blocks anywhere on the page open the editor.
+  document.addEventListener("click", (e) => {
+    if (state.editing && e.target.closest("#board")) return;
+    const ev = e.target.closest("[data-edit-ev]"); if (ev) { e.preventDefault(); return openItemEditor({ kind: "event", ref: ev.dataset.editEv }); }
+    const tk = e.target.closest("[data-edit-task]"); if (tk) { e.preventDefault(); return openItemEditor({ kind: "task", ref: tk.dataset.editTask }); }
+    const nw = e.target.closest("[data-new-item]"); if (nw) return openItemEditor({ create: true, kind: nw.dataset.newItem, date: nw.dataset.date || ymd(calState.sel) });
+  });
+}
+
+/* ---------- Pages: separate sets of widgets for different needs ---------- */
+const PAGE_TEMPLATES = {
+  blank:  { label: "Blank page", desc: "Start empty and add what you need." },
+  copy:   { label: "Copy this page", desc: "Same widgets, sizes, and filters." },
+  study:  { label: "Study", desc: "Tasks by importance, the week ahead, notes, and AI.", cols: [["priorities", "ai"], ["week", "notes"]] },
+  focus:  { label: "Focus", desc: "What's next, today's timeline, and today's note.", cols: [["next", "today"], ["notes"]] },
+  week:   { label: "Week planning", desc: "The week ahead, upcoming events, and your tasks by importance.", cols: [["week", "events"], ["priorities", "tasks"]] },
+};
+function templateLayout(key){
+  if (key === "copy") { const l = JSON.parse(JSON.stringify(layout)), map = {};
+    for (const id of Object.keys(l.widgets)) map[id] = newId();
+    const widgets = {}; for (const [id, w] of Object.entries(l.widgets)) widgets[map[id]] = w;
+    return normalizeLayout({ ...l, widgets, columns: l.columns.map((c) => ({ ...c, ids: c.ids.map((id) => map[id]) })), flow: (l.flow || []).map((id) => map[id]),
+      spans: Object.fromEntries(Object.entries(l.spans || {}).map(([id, n]) => [map[id], n])) }); }
+  const t = PAGE_TEMPLATES[key], widgets = {};
+  const cols = (t.cols || [[]]).map((types, i, all) => ({ fr: all.length > 1 && i === 0 ? 1.4 : 1, ids: types.map((type) => { const id = newId(); widgets[id] = makeWidget(type); return id; }) }));
+  return normalizeLayout({ v: 1, columns: cols, widgets, free: false });
+}
+function loadPages(){
+  const p = getJSON("gc.pages", null);
+  let pages;
+  if (p && Array.isArray(p.pages) && p.pages.length) pages = p.pages.map((pg) => ({ id: pg.id, name: String(pg.name || "Page"), layout: normalizeLayout(pg.layout) || defaultLayout() }));
+  else pages = [{ id: "p-main", name: "Main", layout: normalizeLayout(getJSON("gc.layout", null)) || defaultLayout() }];
+  const active = store.get("gc.activePage");
+  return { pages, active: pages.some((x) => x.id === active) ? active : pages[0].id };
+}
+const activePage = () => pagesDb.pages.find((p) => p.id === pagesDb.active) || pagesDb.pages[0];
+function persistPages(){ store.set("gc.pages", JSON.stringify({ pages: pagesDb.pages })); store.set("gc.activePage", pagesDb.active); }
+function switchPage(id){
+  if (!pagesDb.pages.some((p) => p.id === id)) return;
+  if (state.editing) setEditing(false);
+  pagesDb.active = id; layout = activePage().layout; persistPages();
+  buildBoard(); maybeRefetch(); renderPagesDrawer(); renderPageName();
+  if (location.hash && !/^#\/?$/.test(location.hash)) location.hash = "#/";
+  closeDrawer();
+}
+function addPage(key){
+  const name = (window.prompt("Name this page:", key === "copy" ? `${activePage().name} copy` : PAGE_TEMPLATES[key].label === "Blank page" ? "" : PAGE_TEMPLATES[key].label) || "").trim();
+  if (!name) return;
+  const id = "p-" + newId();
+  pagesDb.pages.push({ id, name, layout: templateLayout(key) });
+  bumpSync("layout");
+  switchPage(id);
+  toast(`Made the ${name} page`);
+}
+function renamePage(id){
+  const p = pagesDb.pages.find((x) => x.id === id); if (!p) return;
+  const name = (window.prompt("Rename this page:", p.name) || "").trim(); if (!name) return;
+  p.name = name; persistPages(); bumpSync("layout"); renderPagesDrawer(); renderPageName();
+}
+function deletePage(id){
+  if (pagesDb.pages.length < 2) return toast("You need at least one page.", true);
+  const i = pagesDb.pages.findIndex((x) => x.id === id), p = pagesDb.pages[i];
+  pagesDb.pages.splice(i, 1);
+  if (pagesDb.active === id) { pagesDb.active = pagesDb.pages[Math.max(0, i - 1)].id; layout = activePage().layout; buildBoard(); }
+  persistPages(); bumpSync("layout"); renderPagesDrawer(); renderPageName();
+  toast(`Deleted ${p.name}`, false, { label: "Undo", fn: () => { pagesDb.pages.splice(i, 0, p); persistPages(); bumpSync("layout"); renderPagesDrawer(); } });
+}
+function movePage(id, dir){
+  const i = pagesDb.pages.findIndex((x) => x.id === id), j = i + dir;
+  if (i < 0 || j < 0 || j >= pagesDb.pages.length) return;
+  [pagesDb.pages[i], pagesDb.pages[j]] = [pagesDb.pages[j], pagesDb.pages[i]];
+  persistPages(); bumpSync("layout"); renderPagesDrawer();
+  $("pagesList").querySelector(`[data-page-move="${id}"][data-dir="${dir}"]`)?.focus();
+}
+function renderPageName(){
+  const el = $("pageName"); if (!el) return;
+  el.textContent = activePage().name; el.hidden = pagesDb.pages.length < 2;
+}
+function renderPagesDrawer(){
+  $("pagesList").innerHTML = pagesDb.pages.map((p, i) => {
+    const n = Object.keys(p.layout.widgets).length, on = p.id === pagesDb.active;
+    return `<li class="page-item${on ? " on" : ""}">
+      <button class="page-open" data-page="${esc(p.id)}"${on ? ' aria-current="page"' : ""}><b>${esc(p.name)}</b><span>${plural(n, "widget")}</span></button>
+      <div class="page-tools">
+        <button class="link" data-page-move="${esc(p.id)}" data-dir="-1" aria-label="Move ${esc(p.name)} up"${i === 0 ? " disabled" : ""}>Up</button>
+        <button class="link" data-page-move="${esc(p.id)}" data-dir="1" aria-label="Move ${esc(p.name)} down"${i === pagesDb.pages.length - 1 ? " disabled" : ""}>Down</button>
+        <button class="link" data-page-rename="${esc(p.id)}">Rename</button>
+        ${pagesDb.pages.length > 1 ? `<button class="link danger-link" data-page-delete="${esc(p.id)}">Delete</button>` : ""}
+      </div></li>`;
+  }).join("");
+  $("pageTemplates").innerHTML = Object.entries(PAGE_TEMPLATES).map(([k, t]) =>
+    `<button class="preset" data-page-new="${k}"><strong>${esc(t.label)}</strong><span>${esc(t.desc)}</span></button>`).join("");
+}
+function openDrawer(){
+  renderPagesDrawer();
+  $("pagesDrawer").hidden = false; $("drawerScrim").hidden = false;
+  requestAnimationFrame(() => $("pagesDrawer").classList.add("open"));
+  $("menuBtn").setAttribute("aria-expanded", "true");
+  $("pagesDrawer").querySelector(".page-item.on .page-open")?.focus();
+}
+function closeDrawer(){
+  if ($("pagesDrawer").hidden) return;
+  $("pagesDrawer").classList.remove("open"); $("drawerScrim").hidden = true;
+  $("menuBtn").setAttribute("aria-expanded", "false");
+  setTimeout(() => { if (!$("pagesDrawer").classList.contains("open")) $("pagesDrawer").hidden = true; }, reducedMotion() ? 0 : 200);
+}
+function bindPages(){
+  $("menuBtn").addEventListener("click", () => ($("pagesDrawer").hidden ? openDrawer() : closeDrawer()));
+  $("drawerClose").addEventListener("click", () => { closeDrawer(); $("menuBtn").focus(); });
+  $("drawerScrim").addEventListener("click", closeDrawer);
+  $("pagesDrawer").addEventListener("click", (e) => {
+    const t = e.target;
+    const open = t.closest("[data-page]"); if (open) return switchPage(open.dataset.page);
+    const mv = t.closest("[data-page-move]"); if (mv) return movePage(mv.dataset.pageMove, +mv.dataset.dir);
+    const rn = t.closest("[data-page-rename]"); if (rn) return renamePage(rn.dataset.pageRename);
+    const dl = t.closest("[data-page-delete]"); if (dl) return deletePage(dl.dataset.pageDelete);
+    const nw = t.closest("[data-page-new]"); if (nw) return addPage(nw.dataset.pageNew);
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("pagesDrawer").hidden) { closeDrawer(); $("menuBtn").focus(); } });
+}
+
 /* ---------- Small UI helpers ---------- */
 function setStatus(text, isError = false){ const el = $("status"); el.textContent = text; el.classList.toggle("error", isError); }
 let toastTimer;
@@ -3482,6 +3899,8 @@ function bind(){
   bindNotes();
   bindCalendar();
   bindAssistant();
+  bindItemEditor();
+  bindPages();
   // Clicking outside a pop-up closes it. Settings and widget edits keep what you changed; Cancel or Escape throws it away.
   const outside = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
   for (const d of document.querySelectorAll("dialog")) {
@@ -3490,6 +3909,7 @@ function bind(){
     d.addEventListener("click", (e) => {
       if (!(downOutside && e.target === d && outside(e, d))) { downOutside = false; return; }
       downOutside = false;
+      if (d.id === "itemDialog") { if (itemDirty()) { $("itemMsg").textContent = "Save or cancel your changes first."; $("itemMsg").hidden = false; } else d.close(); return; }
       if (d.id === "settings") closeSettings(true);
       else if (d.id === "wdialog") saveWidgetSettings();
       else d.close();
@@ -3504,6 +3924,7 @@ function init(){
   if (saved && saved.exp > Date.now() + 30000) { state.token = saved.token; state.tokenExp = saved.exp; }
   if (store.get("gc.connected")) { state.demo = false; loadCache(); } else loadDemo();
 
+  pagesDb = loadPages(); layout = activePage().layout; persistPages(); renderPageName();
   migrateScratchpads();
   bind(); buildBoard(); render(); updateChrome(); route();
   if (state.lastSync && !state.demo) setStatus("Last synced " + dayInSentence(state.lastSync) + " at " + fmtTime(state.lastSync));
