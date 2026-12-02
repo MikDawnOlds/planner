@@ -142,6 +142,18 @@ a.btn.primary{color:var(--on-accent, #fff)}
   font-weight:800;transform:translate(-50%,-150%);box-shadow:0 8px 24px rgba(0,0,0,.25);white-space:nowrap}
 body.drag-active{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .editing .board{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.board.free{display:grid;grid-template-columns:repeat(12, minmax(0, 1fr));column-gap:var(--gap);row-gap:0;grid-auto-rows:4px;align-items:start}
+.board.free > .widget{margin-bottom:var(--gap);min-width:0}
+.board.free > .drop-empty{grid-column:1 / -1;grid-row-end:span 20}
+@media (max-width:699px){ .board.free{grid-template-columns:minmax(0, 1fr)} .board.free > .widget{grid-column:1 / -1 !important} }
+.w-wresize{display:none}
+.editing .board.free .w-wresize{display:block;position:absolute;top:50%;right:-1px;transform:translateY(-50%);width:22px;height:96px;padding:0;border:0;background:none;cursor:ew-resize;touch-action:none}
+.editing .board.free .w-wresize::before{content:"";position:absolute;top:16px;bottom:16px;right:7px;width:4px;border-radius:2px;background:var(--muted);opacity:.5}
+.editing .board.free .w-wresize:hover::before,.editing .board.free .w-wresize:focus-visible::before{opacity:1;background:var(--event)}
+@media (max-width:699px){ .editing .board.free .w-wresize{display:none} }
+body.free-widths .stepper{display:none !important}
+.bar-select{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:.9rem}
+.bar-select select{font-size:16px;padding:6px 8px;border:1px solid var(--rule);border-radius:10px;background:var(--paper)}
 .drop-empty{display:none}
 .editing .drop-empty{display:block;width:100%;border:2px dashed var(--rule);border-radius:14px;background:none;color:var(--muted);padding:16px;font-weight:600;cursor:pointer}
 .flash{animation:flash 1.4s ease-out}
@@ -295,8 +307,15 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px}
 
 /* Notes widget on the dashboard */
-.w-notes{cursor:pointer}
-.editing .w-notes{cursor:default}
+.wn-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wn-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 8px}
+.note-input{display:block;width:100%;min-height:calc(1.7em * 3);margin:0;padding:2px 10px;border:1px solid var(--rule);border-radius:max(6px, calc(var(--radius) - 6px));
+  background-color:var(--paper);font-size:16px;line-height:1.7;resize:none;overflow-y:auto;background-attachment:local}
+.note-input.fit{overflow:hidden}
+.note-input:focus{outline:none;border-color:var(--event);box-shadow:0 0 0 3px color-mix(in srgb, var(--event) 20%, transparent)}
+.wn-grip{display:block;position:relative;width:88px;height:18px;margin:0 auto;padding:0;border:0;background:none;cursor:ns-resize;touch-action:none}
+.wn-grip::before{content:"";position:absolute;left:22px;right:22px;top:7px;height:4px;border-radius:2px;background:var(--muted);opacity:.35}
+.wn-grip:hover::before,.wn-grip:focus-visible::before{opacity:1;background:var(--event)}
 .today-note{display:block;color:inherit;text-decoration:none;border:1px solid var(--rule);border-radius:max(6px, calc(var(--radius) - 6px));padding:12px 14px;background:var(--paper)}
 .today-note:hover{border-color:color-mix(in srgb, var(--event) 55%, var(--rule))}
 .tn-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
@@ -337,12 +356,15 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .day-sched summary{cursor:pointer;font-weight:800;padding:4px 0;color:var(--muted)}
 .day-sched .rail{margin-top:6px}
 .note-tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0}
-.note-body{display:block;width:100%;min-height:52vh;margin:0;padding:0;border:0;resize:none;background-color:transparent;font-size:1.06rem;line-height:1.75;
+.note-body{display:block;width:100%;min-height:calc(1.75em * 8);margin:0;padding:0;border:0;resize:none;background-color:transparent;font-size:1.06rem;line-height:1.75;
   background-attachment:local;overflow:hidden}
 .note-body:focus{outline:none}
 :root:not([data-paper="plain"]):not([data-paper="dots"]) .note-body{
   background-image:linear-gradient(to bottom, transparent calc(1.75em - 1px), color-mix(in srgb, var(--event) 20%, var(--rule)) calc(1.75em - 1px));background-size:100% 1.75em}
 :root[data-paper="dots"] .note-body{background-image:radial-gradient(color-mix(in srgb, var(--ink) 22%, transparent) 1px, transparent 1.4px);background-size:1.75em 1.75em;background-position:0 1.3em}
+:root:not([data-paper="plain"]):not([data-paper="dots"]) .note-input{
+  background-image:linear-gradient(to bottom, transparent calc(1.7em - 1px), color-mix(in srgb, var(--event) 18%, var(--rule)) calc(1.7em - 1px));background-size:100% 1.7em;background-position:0 2px}
+:root[data-paper="dots"] .note-input{background-image:radial-gradient(color-mix(in srgb, var(--ink) 20%, transparent) 1px, transparent 1.4px);background-size:1.7em 1.7em;background-position:6px 1.3em}
 .note-foot{color:var(--muted);font-size:.85rem;margin-top:10px;min-height:1.2em}
 .editor-empty{max-width:880px}
 .mobile-only{display:none !important}
@@ -353,6 +375,70 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
   .notes-view:not(.has-note) .notes-editor{display:none}
   .mobile-only{display:inline-flex !important}
   .note-panel{padding:var(--pad)}
+}
+
+/* Calendar page */
+.cal-nav{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:var(--btn-radius);overflow:hidden;background:var(--surface)}
+.seg-btn{border:0;background:none;padding:.45em .95em;font-weight:600;font-size:.88rem;cursor:pointer;min-height:36px}
+.seg-btn[aria-pressed="true"]{background:var(--event);color:var(--on-accent, #fff)}
+.cal-filters{display:flex;flex-wrap:wrap;gap:6px;margin:-6px 0 8px}
+.fchip{display:inline-flex;align-items:center;gap:7px;padding:.3em .8em;border:1px solid var(--rule);border-radius:999px;background:var(--surface);font-weight:600;font-size:.85rem;cursor:pointer;opacity:.55}
+.fchip.on{opacity:1;border-color:color-mix(in srgb, var(--ink) 25%, var(--rule))}
+.swatch.sq{border-radius:3px;background:var(--task)}
+.cal-layout{display:grid;grid-template-columns:minmax(0, 1fr) 340px;gap:var(--gap);align-items:start}
+.cal-main{padding:10px;overflow:hidden}
+.cal-day{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto}
+.cd-title{margin:0 0 8px;font-size:1.3rem !important;font-weight:800}
+.month{display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));grid-template-rows:auto repeat(var(--weeks), minmax(104px, 1fr));gap:4px}
+.mhead{font-size:.8rem;font-weight:800;color:var(--muted);padding:2px 6px}
+.mday{display:flex;flex-direction:column;align-items:stretch;gap:3px;min-width:0;padding:5px;border:1px solid var(--rule);border-radius:max(6px, calc(var(--radius) - 8px));
+  background:var(--surface);text-align:left;cursor:pointer;overflow:hidden}
+.mday:hover{border-color:color-mix(in srgb, var(--event) 55%, var(--rule))}
+.mday.out{background:transparent;opacity:.6}
+.mday.sel{box-shadow:0 0 0 2px var(--event);border-color:var(--event)}
+.mnum{font-weight:800;font-size:.85rem;font-variant-numeric:tabular-nums;align-self:flex-start;min-width:1.7em;padding:0 .35em;border-radius:999px;line-height:1.6}
+.mday.today .mnum{background:var(--now);color:var(--now-ink)}
+.mchips{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mchip{display:block;font-size:.74rem;line-height:1.35;padding:1px 6px;border-radius:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  background:color-mix(in srgb, var(--c) 16%, var(--surface));border-left:3px solid var(--c)}
+.mchip.allday{background:var(--c);color:#fff;border-left:0}
+.mchip.task{--c:var(--tc, var(--task));border-left:0;box-shadow:inset 0 0 0 1px var(--c);background:var(--surface)}
+.mchip b{font-weight:800}
+.mmore{font-size:.72rem;color:var(--muted);padding-left:6px}
+.week{min-width:0}
+.wrow{display:grid;grid-template-columns:52px repeat(7, minmax(0, 1fr));gap:2px}
+.whead{display:flex;flex-direction:column;align-items:center;padding:4px 0;border:0;background:none;border-radius:10px;cursor:pointer;font-size:.8rem;color:var(--muted)}
+.whead b{font-size:1.15rem;color:var(--ink)}
+.whead.today b{background:var(--now);color:var(--now-ink);border-radius:999px;padding:0 .4em}
+.whead.sel{background:color-mix(in srgb, var(--event) 14%, transparent)}
+.walls{border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:4px 0}
+.wlabel{font-size:.72rem;color:var(--muted);text-align:right;padding-right:6px;align-self:center}
+.wall{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:26px;padding:0;border:0;background:none;cursor:pointer;text-align:left}
+.wscroll{max-height:min(68vh, 760px);overflow-y:auto;position:relative}
+.wgrid{display:grid;grid-template-columns:52px repeat(7, minmax(0, 1fr));gap:2px;position:relative;height:calc(var(--hour) * 24)}
+.whours{position:relative}
+.whour{position:absolute;right:6px;transform:translateY(-50%);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.wcol{position:relative;background-image:linear-gradient(to bottom, var(--rule) 1px, transparent 1px);background-size:100% var(--hour);border-left:1px solid var(--rule)}
+.wcol.today{background-color:color-mix(in srgb, var(--now) 8%, transparent)}
+.wblock{position:absolute;display:flex;flex-direction:column;align-items:flex-start;overflow:hidden;padding:2px 6px;border:0;border-left:3px solid var(--c);border-radius:6px;
+  background:color-mix(in srgb, var(--c) 22%, var(--surface));text-align:left;cursor:pointer;font-size:.75rem;line-height:1.3;color:var(--ink)}
+.wblock b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.wblock span{color:var(--muted)}
+.wblock.task{--c:var(--tc, var(--task));background:var(--surface);box-shadow:inset 0 0 0 1px var(--c)}
+.wnow{position:absolute;left:0;right:0;height:2px;background:var(--now);z-index:2}
+.wnow::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--now)}
+@media (max-width:999px){ .cal-layout{grid-template-columns:1fr} .cal-day{position:static;max-height:none} }
+@media (max-width:640px){
+  .month{grid-template-rows:auto repeat(var(--weeks), minmax(58px, 1fr));gap:2px}
+  .mday{padding:3px}
+  .mchips{flex-direction:row;flex-wrap:wrap;gap:3px}
+  .mchip{width:7px;height:7px;padding:0;font-size:0;border:0;border-radius:50%;background:var(--c)}
+  .mchip.task{background:var(--c);box-shadow:none}
+  .mmore{display:none}
+  .week{overflow-x:auto}
+  .wrow,.wgrid{min-width:640px}
+  .wscroll{overflow-x:visible}
 }
 
 @media (max-width:480px){:root{--when-w:82px}.when{font-size:.9rem}.when small{font-size:.76rem}.date h1{font-size:2.3rem}.wk-day{grid-template-columns:84px minmax(0,1fr)}}
@@ -367,6 +453,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
       <span id="status" class="status" role="status"></span>
       <button id="refreshBtn" class="btn" hidden>Refresh</button>
       <button id="connectBtn" class="btn primary">Connect Google Calendar</button>
+      <a id="calendarBtn" class="btn" href="#/calendar">Calendar</a>
       <a id="notesBtn" class="btn" href="#/notes">Notes</a>
       <button id="customizeBtn" class="btn">Customize</button>
       <button id="settingsBtn" class="btn">Settings</button>
@@ -380,10 +467,13 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
   </div>
 
   <div id="editBar" class="editbar" hidden>
-    <p>Drag Move to rearrange. Drag a widget's bottom edge to change its height, or the bars between columns to change widths.</p>
+    <p id="editHint">Drag Move to rearrange. Drag a widget's bottom edge to change its height, or the bars between columns to change widths.</p>
     <div class="editbar-actions">
       <button id="addWidgetBtn" class="btn">Add widget</button>
       <button id="lookBtn" class="btn">Appearance</button>
+      <label class="bar-select"><span>Widths</span>
+        <select id="widthMode"><option value="columns">By column</option><option value="free">Per widget</option></select>
+      </label>
       <div class="stepper" role="group" aria-label="Number of columns">
         <button id="colMinus" class="btn small" aria-label="Fewer columns">−</button>
         <span id="colCount"></span>
@@ -404,6 +494,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
       <div class="notes-sync">
         <span id="notesStatus" class="status" role="status"></span>
         <button id="notesConnect" class="btn small" hidden>Reconnect</button>
+        <a class="btn small" href="#/calendar">Calendar</a>
         <button id="newNoteBtn" class="btn primary">New note</button>
       </div>
     </header>
@@ -413,6 +504,28 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
         <div id="notesList"></div>
       </aside>
       <section id="notesEditor" class="notes-editor" aria-label="Note editor"></section>
+    </div>
+  </div>
+
+  <div id="calendarView" class="cal-view" hidden>
+    <header class="notes-top">
+      <a class="btn" href="#/">Back to planner</a>
+      <h1 id="calTitle">Calendar</h1>
+      <div class="cal-nav">
+        <a class="btn small" href="#/notes">Notes</a>
+        <div class="seg" role="group" aria-label="Calendar view">
+          <button class="seg-btn" data-calview="month">Month</button><button class="seg-btn" data-calview="week">Week</button>
+        </div>
+        <button class="btn small" id="calPrev" aria-label="Previous">‹</button>
+        <button class="btn small" id="calToday">Today</button>
+        <button class="btn small" id="calNext" aria-label="Next">›</button>
+      </div>
+    </header>
+    <div id="calFilters" class="cal-filters" role="group" aria-label="Show or hide calendars"></div>
+    <p id="calStatus" class="dialog-msg" role="status"></p>
+    <div class="cal-layout">
+      <section id="calMain" class="panel cal-main" aria-label="Calendar"></section>
+      <aside id="calDay" class="panel cal-day" aria-label="Selected day"></aside>
     </div>
   </div>
 </div>
@@ -444,6 +557,13 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
     <label class="field"><span>Add new tasks to</span>
       <select id="setList"></select>
       <small>The AI can still pick a different calendar or list when you name one.</small>
+    </label>
+    <label class="field"><span>Weeks start on</span>
+      <select id="setWeekStart"><option value="0">Sunday</option><option value="1">Monday</option></select>
+    </label>
+    <label class="field"><span>Widget widths</span>
+      <select id="setWidthMode"><option value="columns">Set by column (drag the bars between columns)</option><option value="free">Set per widget (drag each widget's right edge)</option></select>
+      <small>Per widget lets each widget have its own width. Phones always show one column.</small>
     </label>
   </section>
 
@@ -526,7 +646,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 
 /* ---------- Config ---------- */
 const CONFIG = {
-  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",                    // paste your OAuth client ID here (it's not a secret)
+  CLIENT_ID: "",                    // paste your OAuth client ID here (it's not a secret)
   DEFAULT_MODEL: "gemini-flash-latest",
   FALLBACK_MODELS: ["gemini-3.5-flash-lite"],  // tried in order if the main model is busy
   REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
@@ -562,7 +682,7 @@ const LOOK_DEFAULTS = { theme: "auto", tone: "slate", accent: "blue", now: "yell
                         fill: "plain", contrast: "standard" };
 const savedSettings = getJSON("gc.settings", {});
 const settings = Object.assign({ clientId: "", geminiKey: "", model: CONFIG.DEFAULT_MODEL, taskListId: "", eventCalId: "",
-                                 syncGroup: "", syncLook: true, syncLayout: true, syncPlanner: true }, savedSettings);
+                                 syncGroup: "", syncLook: true, syncLayout: true, syncPlanner: true, weekStart: 0 }, savedSettings);
 settings.look = { ...LOOK_DEFAULTS, ...(savedSettings.theme ? { theme: savedSettings.theme } : {}),
                   ...(savedSettings.density ? { density: savedSettings.density } : {}), ...(savedSettings.look || {}) };
 delete settings.theme; delete settings.density;
@@ -1014,8 +1134,8 @@ const TYPES = {
             defaults: { overdueT: true, undated: true, taskDays: 0, limit: 15, lists: null, importance: null, include: "", exclude: "" },
             fields: ["importance", "overdueT", "undated", "taskDays", "limit", "lists", "include", "exclude"], render: renderPriorities },
   ai:     { name: "Add with AI", desc: "Describe events and tasks in your own words.", defaults: {}, fields: [] },
-  notes:  { name: "Notes", desc: "Today's note and your recent notes. Tap it to open the notes page.",
-            defaults: { daily: true, recent: 3 }, fields: ["daily", "recent"], render: (f) => renderNotesWidget(f) },
+  notes:  { name: "Notes", desc: "Write in today's note (or any note) right here, with your recent notes below.",
+            defaults: { noteId: "today", noteSize: "fit", recent: 3 }, fields: ["noteId", "noteSize", "recent"], update: (el, w) => updateNotesWidget(el, w) },
 };
 const PRESETS = [
   { type: "today" }, { type: "priorities" },
@@ -1043,7 +1163,9 @@ const FIELDS = {
   calendars:{ kind: "calendars", label: "Calendars" },
   lists:    { kind: "lists", label: "Task lists" },
   importance:{ kind: "importance", label: "Importance" },
-  daily:    { kind: "check", label: "Show today's note" },
+  noteId:   { kind: "note", label: "Note to write in" },
+  noteSize: { kind: "select", label: "Note box height", custom: true, hint: "You can also drag the bar under the note box.",
+              options: [["fit", "Fit to what you write"], ["120", "Short"], ["220", "Medium"], ["360", "Tall"], ["520", "Extra tall"]] },
   recent:   { kind: "number", label: "Recent notes to list", min: 0, max: 8 },
   include:  { kind: "text", label: "Only show items containing", hint: "Separate words with commas. Matches titles, locations, and notes." },
   exclude:  { kind: "text", label: "Hide items containing", hint: "Separate words with commas." },
@@ -1060,9 +1182,13 @@ function defaultLayout(){
   const add = (type) => { const id = newId(); widgets[id] = makeWidget(type); return id; };
   const a = add("today"), b = add("ai"), c = add("events"), d = add("tasks"), e = add("notes");
   return window.innerWidth < 700
-    ? { v: 1, columns: [{ fr: 1, ids: [a, e, b, c, d] }], widgets }
-    : { v: 1, columns: [{ fr: 1.6, ids: [a, b] }, { fr: 1, ids: [e, c, d] }], widgets };
+    ? { v: 1, columns: [{ fr: 1, ids: [a, e, b, c, d] }], widgets, free: false, flow: [a, e, b, c, d], spans: {} }
+    : { v: 1, columns: [{ fr: 1.6, ids: [a, b] }, { fr: 1, ids: [e, c, d] }], widgets, free: false, flow: [a, e, b, c, d], spans: {} };
 }
+const DEFAULT_SPAN = { today: 8, ai: 8, week: 8 };
+const spanOf = (id) => layout.spans?.[id] || DEFAULT_SPAN[layout.widgets[id]?.type] || 4;
+const SPAN_WORDS = { 12: "Full width", 9: "Three quarters", 8: "Two thirds", 6: "Half", 4: "One third", 3: "One quarter" };
+const spanLabel = (n) => SPAN_WORDS[n] || `${n} of 12`;
 function normalizeLayout(l){
   if (!l || !Array.isArray(l.columns) || !l.columns.length || typeof l.widgets !== "object") return null;
   const seen = new Set();
@@ -1075,10 +1201,33 @@ function normalizeLayout(l){
       out.widgets[id] = { type: w.type, title: String(w.title || ""), height: w.height ? Math.max(140, Math.min(1600, +w.height)) : null,
                           accent: ACCENTS[w.accent] ? w.accent : null, showTitle: w.showTitle !== false,
                           f: { ...JSON.parse(JSON.stringify(TYPES[w.type].defaults)), ...(w.f || {}) } };
+      if (w.type === "notes" && w.f?.daily === false && !w.f.noteId) out.widgets[id].f.noteId = "none";
       out.columns[i].ids.push(id);
     }
   });
+  // Per-widget width mode keeps its own order and widths, alongside the column arrangement.
+  out.free = !!l.free;
+  out.flow = (Array.isArray(l.flow) ? l.flow : []).filter((id, i, a) => out.widgets[id] && a.indexOf(id) === i);
+  for (const id of Object.keys(out.widgets)) if (!out.flow.includes(id)) out.flow.push(id);
+  out.spans = {};
+  for (const [id, n] of Object.entries(l.spans || {})) if (out.widgets[id] && +n >= 2 && +n <= 12) out.spans[id] = Math.round(+n);
   return out;
+}
+function deriveFlow(){
+  // Interleave the columns row by row, and size each widget by its column's share of the width.
+  const total = layout.columns.reduce((s, c) => s + c.fr, 0), flow = [], spans = {};
+  const longest = Math.max(...layout.columns.map((c) => c.ids.length));
+  for (let r = 0; r < longest; r++) layout.columns.forEach((c) => {
+    const id = c.ids[r]; if (!id) return;
+    flow.push(id); spans[id] = Math.max(2, Math.min(12, Math.round(12 * c.fr / total)));
+  });
+  layout.flow = flow; layout.spans = { ...spans, ...(layout.spans || {}) };
+}
+function setWidthMode(free){
+  if (free === !!layout.free) return;
+  if (free && (!layout.flow?.length || !Object.keys(layout.spans || {}).length)) deriveFlow();
+  layout.free = free; saveLayout(); buildBoard();
+  const sel = $("widthMode"); if (sel) sel.value = free ? "free" : "columns";
 }
 let layout = normalizeLayout(getJSON("gc.layout", null)) || defaultLayout();
 const saveLayout = () => { store.set("gc.layout", JSON.stringify(layout)); bumpSync("layout"); };
@@ -1110,7 +1259,8 @@ function shell(id){
     </div>
     <div class="panel-head"><h2>${esc(name)}</h2><span class="count"></span></div>
     <div class="w-body"></div>
-    <button class="w-resize" data-resize aria-label="Resize ${esc(name)}. Up and down arrows change height, Escape fits content."></button>`;
+    <button class="w-resize" data-resize aria-label="Resize ${esc(name)}. Up and down arrows change height, Escape fits content."></button>
+    <button class="w-wresize" data-wresize aria-label="Change the width of ${esc(name)}. Left and right arrows change it."></button>`;
   const body = el.querySelector(".w-body");
   if (w.type === "ai") {
     body.innerHTML = `<div class="ai-log" aria-live="polite"></div>
@@ -1123,11 +1273,22 @@ function shell(id){
 
 function buildBoard(){
   const drafts = {};
-  document.querySelectorAll(".ai-input").forEach((t) => (drafts[t.closest(".widget").dataset.wid] = t.value));
+  document.querySelectorAll("#board .ai-input").forEach((t) => (drafts[t.closest(".widget").dataset.wid] = t.value));
   const board = $("board");
   board.innerHTML = "";
   let hue = 0;
-  layout.columns.forEach((col, ci) => {
+  board.classList.toggle("free", !!layout.free);
+  if (spanObserver) spanObserver.disconnect();
+  if (layout.free) {
+    for (const id of layout.flow) {
+      const el = shell(id);
+      el.style.setProperty("--w-hue", `var(--acc-${RAINBOW[hue++ % RAINBOW.length]})`);
+      el.style.gridColumn = `span ${spanOf(id)}`;
+      board.appendChild(el);
+      spanObserver.observe(el);
+    }
+    board.insertAdjacentHTML("beforeend", `<button class="drop-empty" data-add-to="">Add widget</button>`);
+  } else layout.columns.forEach((col, ci) => {
     if (ci > 0) {
       const d = document.createElement("div");
       d.className = "divider"; d.dataset.div = ci; d.tabIndex = state.editing ? 0 : -1;
@@ -1141,15 +1302,27 @@ function buildBoard(){
     c.insertAdjacentHTML("beforeend", `<button class="drop-empty" data-add-to="${ci}">Add widget here</button>`);
     board.appendChild(c);
   });
-  document.querySelectorAll(".ai-input").forEach((t) => { const id = t.closest(".widget").dataset.wid; if (drafts[id]) t.value = drafts[id]; });
+  document.querySelectorAll("#board .ai-input").forEach((t) => { const id = t.closest(".widget").dataset.wid; if (drafts[id]) t.value = drafts[id]; });
   $("colCount").textContent = plural(layout.columns.length, "column");
+  $("widthMode").value = layout.free ? "free" : "columns";
+  document.body.classList.toggle("free-widths", !!layout.free);
   renderData(); renderLog();
 }
+/* In per-widget mode the board is a 12-column grid with 4px rows; each widget spans as many rows as it is tall,
+   so short widgets tuck in under each other instead of leaving gaps. */
+const spanObserver = new ResizeObserver((entries) => {
+  const gap = parseFloat(getComputedStyle($("board")).columnGap) || 20;
+  for (const en of entries) {
+    const el = en.target, h = el.getBoundingClientRect().height;
+    el.style.gridRowEnd = `span ${Math.max(1, Math.ceil((h + gap) / 4))}`;
+  }
+});
 
 function renderData(){
   document.querySelectorAll(".widget").forEach((el) => {
     const w = layout.widgets[el.dataset.wid];
     const def = w && TYPES[w.type];
+    if (def?.update) { def.update(el, w); return; }
     if (!def?.render) return;
     const out = def.render(w.f);
     el.querySelector(".w-body").innerHTML = out.html;
@@ -1163,11 +1336,15 @@ function render(){
   $("dateline").textContent = now.toLocaleDateString(undefined, { month: "long", day: "numeric" });
   renderData();
   if (!$("notesView").hidden) refreshDaySchedule();
+  if (!$("calendarView").hidden) renderCalendar();
 }
 
 /* ---------- Customize mode ---------- */
 function setEditing(on){
   state.editing = on;
+  $("editHint").textContent = layout.free
+    ? "Drag Move to rearrange. Drag a widget's bottom edge to change its height, or its right edge to change its width."
+    : "Drag Move to rearrange. Drag a widget's bottom edge to change its height, or the bars between columns to change widths.";
   document.body.classList.toggle("editing", on);
   $("editBar").hidden = !on;
   $("customizeBtn").hidden = on;
@@ -1184,6 +1361,7 @@ function addWidget(preset, colIndex){
     layout.columns.forEach((c, i) => { if (c.ids.length < layout.columns[ci].ids.length) ci = i; });
   }
   layout.columns[ci].ids.push(id);
+  layout.flow.push(id);
   saveLayout(); buildBoard(); maybeRefetch();
   const el = document.querySelector(`[data-wid="${id}"]`);
   if (el) { el.scrollIntoView({ block: "nearest", behavior: reducedMotion() ? "auto" : "smooth" }); el.classList.add("flash"); }
@@ -1191,20 +1369,30 @@ function addWidget(preset, colIndex){
 
 function removeWidget(id){
   const ci = findCol(id); if (ci < 0) return;
-  const pos = layout.columns[ci].ids.indexOf(id);
+  const pos = layout.columns[ci].ids.indexOf(id), fpos = layout.flow.indexOf(id);
   const w = layout.widgets[id];
   layout.columns[ci].ids.splice(pos, 1);
+  if (fpos >= 0) layout.flow.splice(fpos, 1);
   delete layout.widgets[id];
   saveLayout(); buildBoard();
   toast(`Removed ${widgetName(w)}`, false, { label: "Undo", fn: () => {
     layout.widgets[id] = w;
     const col = layout.columns[Math.min(ci, layout.columns.length - 1)];
     col.ids.splice(Math.min(pos, col.ids.length), 0, id);
+    layout.flow.splice(Math.max(0, Math.min(fpos, layout.flow.length)), 0, id);
     saveLayout(); buildBoard();
   } });
 }
 
 function moveWidget(id, dir){
+  if (layout.free) {
+    const f = layout.flow, i = f.indexOf(id), j = dir === "up" || dir === "left" ? i - 1 : i + 1;
+    if (i < 0 || j < 0 || j >= f.length) return;
+    [f[i], f[j]] = [f[j], f[i]];
+    saveLayout(); buildBoard();
+    document.querySelector(`[data-wid="${id}"] [data-handle]`)?.focus();
+    return;
+  }
   const ci = findCol(id); if (ci < 0) return;
   const ids = layout.columns[ci].ids, pos = ids.indexOf(id);
   const prev = layout.columns[ci - 1], next = layout.columns[ci + 1];
@@ -1243,7 +1431,28 @@ function startDrag(e, el){
 }
 function positionGhost(){ drag.ghost.style.left = drag.x + "px"; drag.ghost.style.top = drag.y + "px"; }
 function onDragMove(e){ drag.x = e.clientX; drag.y = e.clientY; positionGhost(); placeDragged(); }
+function placeFree(){
+  const board = $("board");
+  let best = null, bestR = null, bestD = Infinity;
+  for (const it of board.querySelectorAll(":scope > .widget")) {
+    if (it === drag.el) continue;
+    const r = it.getBoundingClientRect();
+    const dx = drag.x < r.left ? r.left - drag.x : drag.x > r.right ? drag.x - r.right : 0;
+    const dy = drag.y < r.top ? r.top - drag.y : drag.y > r.bottom ? drag.y - r.bottom : 0;
+    const d = Math.hypot(dx, dy);
+    if (d < bestD) { bestD = d; best = it; bestR = r; }
+  }
+  if (!best) return;
+  const rx = (drag.x - (bestR.left + bestR.width / 2)) / bestR.width, ry = (drag.y - (bestR.top + bestR.height / 2)) / bestR.height;
+  const after = Math.abs(rx) > Math.abs(ry) ? rx > 0 : ry > 0;
+  const key = best.dataset.wid + (after ? ">" : "<");
+  if (key === drag.lastKey) return;   // only move when the target or side actually changes, so it doesn't flicker
+  drag.lastKey = key;
+  const ref = after ? best.nextElementSibling : best;
+  if (ref !== drag.el && drag.el.nextElementSibling !== ref) board.insertBefore(drag.el, ref);
+}
 function placeDragged(){
+  if (layout.free) return placeFree();
   const stacked = collapsed();
   let best = null, bestD = Infinity;
   for (const c of document.querySelectorAll(".column")) {
@@ -1274,11 +1483,41 @@ function endDrag(){
   document.removeEventListener("pointerup", endDrag);
   document.removeEventListener("pointercancel", endDrag);
   drag.ghost.remove(); drag.el.classList.remove("dragging"); document.body.classList.remove("drag-active");
-  document.querySelectorAll(".column").forEach((c, i) => {
+  if (layout.free) layout.flow = [...$("board").querySelectorAll(":scope > .widget")].map((w) => w.dataset.wid);
+  else document.querySelectorAll(".column").forEach((c, i) => {
     layout.columns[i].ids = [...c.querySelectorAll(":scope > .widget")].map((w) => w.dataset.wid);
   });
   drag = null;
   saveLayout();
+}
+
+/* Resizing one widget's width (per-widget mode): snaps to twelfths of the page */
+function startWidthResize(e, el){
+  e.preventDefault();
+  const id = el.dataset.wid, board = $("board");
+  const gap = parseFloat(getComputedStyle(board).columnGap) || 20;
+  const unit = (board.clientWidth - 11 * gap) / 12 + gap, startX = e.clientX, startW = el.getBoundingClientRect().width;
+  const tip = document.createElement("div"); tip.className = "drag-ghost"; document.body.appendChild(tip);
+  document.body.classList.add("drag-active");
+  let span = spanOf(id);
+  const move = (ev) => {
+    span = Math.max(2, Math.min(12, Math.round((startW + ev.clientX - startX + gap) / unit)));
+    el.style.gridColumn = `span ${span}`;
+    tip.textContent = spanLabel(span); tip.style.left = ev.clientX + "px"; tip.style.top = ev.clientY + "px";
+  };
+  const up = () => {
+    document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+    tip.remove(); document.body.classList.remove("drag-active");
+    layout.spans[id] = span; saveLayout();
+  };
+  move(e);
+  document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+}
+function nudgeWidth(id, dir){
+  const span = Math.max(2, Math.min(12, spanOf(id) + dir));
+  layout.spans[id] = span; saveLayout();
+  const el = document.querySelector(`[data-wid="${id}"]`); if (el) el.style.gridColumn = `span ${span}`;
+  toast(spanLabel(span));
 }
 
 /* Resizing height from the bottom edge */
@@ -1351,7 +1590,16 @@ function fieldHtml(key, val){
   if (s.kind === "check") return `<label class="check-field"><input type="checkbox" name="${key}"${val ? " checked" : ""}>${esc(s.label)}</label>`;
   if (s.kind === "number") return `<label class="field"><span>${esc(s.label)}</span><input type="number" inputmode="numeric" name="${key}" min="${s.min}" max="${s.max}" value="${esc(val)}">${hint}</label>`;
   if (s.kind === "text") return `<label class="field"><span>${esc(s.label)}</span><input name="${key}" value="${esc(val)}" autocomplete="off">${hint}</label>`;
-  if (s.kind === "select") return `<label class="field"><span>${esc(s.label)}</span><select name="${key}">${s.options.map(([v, l]) => `<option value="${v}"${String(val) === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+  if (s.kind === "select") {
+    const opts = [...s.options];
+    if (s.custom && val != null && !opts.some(([v]) => v === String(val))) opts.push([String(val), `Custom (${val} px)`]);
+    return `<label class="field"><span>${esc(s.label)}</span><select name="${key}">${opts.map(([v, l]) => `<option value="${esc(v)}"${String(val) === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>${hint}</label>`;
+  }
+  if (s.kind === "note") {
+    const opts = [["today", "Today's note"], ["none", "No note, just the list"],
+      ...liveNotes().filter((n) => !isDayId(n.id)).sort((a, b) => b.updated - a.updated).map((n) => [n.id, noteTitle(n)])];
+    return `<label class="field"><span>${esc(s.label)}</span><select name="${key}">${opts.map(([v, l]) => `<option value="${esc(v)}"${String(val) === v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+  }
   if (s.kind === "importance") {
     const on = val || [3, 2, 1, 0];
     const opts = [[3, "High"], [2, "Medium"], [1, "Low"], [0, "No importance"]];
@@ -1369,6 +1617,7 @@ function readField(form, key){
   if (s.kind === "number") { const v = Math.round(+el.value); return Math.min(s.max, Math.max(s.min, Number.isFinite(v) ? v : s.min)); }
   if (s.kind === "text") return el.value.trim();
   if (s.kind === "select") return s.num ? +el.value : el.value;
+  if (s.kind === "note") return el.value;
   const boxes = [...form.querySelectorAll(`[name="${key}"]`)];
   if (!boxes.length) return null;
   if (s.kind === "importance") { const on = boxes.filter((b) => b.checked).map((b) => +b.value); return on.length === 4 ? null : on; }
@@ -1415,6 +1664,8 @@ function duplicateWidget(){
   layout.widgets[id] = JSON.parse(JSON.stringify(w));
   layout.widgets[id].title = `${widgetName(w)} copy`;
   layout.columns[ci].ids.splice(layout.columns[ci].ids.indexOf(editingId) + 1, 0, id);
+  layout.flow.splice(layout.flow.indexOf(editingId) + 1, 0, id);
+  if (layout.spans?.[editingId]) layout.spans[id] = layout.spans[editingId];
   saveLayout(); $("wdialog").close(); buildBoard();
   document.querySelector(`[data-wid="${id}"]`)?.classList.add("flash");
 }
@@ -1485,6 +1736,23 @@ async function gfetch(url, opts = {}){
 }
 
 /* ---------- Sync ---------- */
+async function fetchEventsRange(cals, t0, t1){
+  const evParams = new URLSearchParams({ singleEvents: "true", orderBy: "startTime", timeMin: t0.toISOString(), timeMax: t1.toISOString(), maxResults: "250" });
+  const results = await Promise.allSettled(cals.slice(0, 25).map((c) => gfetch(`${CAL}/calendars/${enc(c.id)}/events?${evParams}`).then((r) => ({ c, items: r.items || [] }))));
+  if (results.some((r) => r.status === "rejected" && r.reason instanceof AuthError)) throw new AuthError("Session ended");
+  const seen = new Set(), events = [];
+  for (const r of results) {
+    if (r.status !== "fulfilled") continue;
+    for (const e of r.value.items) {
+      if (e.status === "cancelled" || (e.attendees || []).some((a) => a.self && a.responseStatus === "declined")) continue;
+      const n = normEvent(e, r.value.c);
+      const key = (e.iCalUID || e.id) + "|" + n.start.getTime();
+      if (seen.has(key)) continue;
+      seen.add(key); events.push(n);
+    }
+  }
+  return events.sort((a, b) => a.start - b.start);
+}
 async function refresh(){
   if (state.demo || state.syncing) return;
   if (!tokenValid()) { expireSession(); return; }
@@ -1506,25 +1774,7 @@ async function refresh(){
     }
     if (!cals.length) cals = [{ id: "primary", title: "Calendar", color: "", primary: true, selected: true, role: "owner" }];
 
-    const evParams = new URLSearchParams({ singleEvents: "true", orderBy: "startTime", timeMin: t0.toISOString(), timeMax: t1.toISOString(), maxResults: "250" });
-    const [evResults, lists] = await Promise.all([
-      Promise.allSettled(cals.slice(0, 25).map((c) => gfetch(`${CAL}/calendars/${enc(c.id)}/events?${evParams}`).then((r) => ({ c, items: r.items || [] })))),
-      gfetch(`${TASKS}/users/@me/lists?maxResults=100`),
-    ]);
-    if (evResults.some((r) => r.status === "rejected" && r.reason instanceof AuthError)) throw new AuthError("Session ended");
-
-    const seen = new Set(), events = [];
-    for (const r of evResults) {
-      if (r.status !== "fulfilled") continue;
-      for (const e of r.value.items) {
-        if (e.status === "cancelled" || (e.attendees || []).some((a) => a.self && a.responseStatus === "declined")) continue;
-        const n = normEvent(e, r.value.c);
-        const key = (e.iCalUID || e.id) + "|" + n.start.getTime();
-        if (seen.has(key)) continue;
-        seen.add(key); events.push(n);
-      }
-    }
-    events.sort((a, b) => a.start - b.start);
+    const [events, lists] = await Promise.all([fetchEventsRange(cals, t0, t1), gfetch(`${TASKS}/users/@me/lists?maxResults=100`)]);
 
     const listItems = (lists.items || []).map((l) => ({ id: l.id, title: l.title }));
     const tkParams = new URLSearchParams({ showCompleted: "false", showHidden: "false", maxResults: "100" });
@@ -1719,7 +1969,9 @@ async function callGemini(){
 function setAiStatus(text){ state.aiStatus = text; renderLog(); }
 
 async function sendAI(retryText, inputEl){
-  const text = (retryText ?? inputEl?.value ?? "").trim();
+  const typed = (retryText ?? inputEl?.value ?? "").trim();
+  const day = retryText === undefined && inputEl?.dataset.day;
+  const text = typed && day ? `For ${longDate(parseYmd(day))} (${day}): ${typed}` : typed;
   if (!text || state.aiBusy) return;
   if (!settings.geminiKey) { openSettings("Add a Gemini API key to use AI task adding."); return; }
   if (retryText === undefined && inputEl) inputEl.value = "";
@@ -1832,6 +2084,7 @@ async function addProposal(i){
   p.result = failed.length ? `Added ${added} of ${p.items.length}. Not added: ${failed.join("; ")}.`
                            : `Added ${plural(added, "item")}${state.demo ? " to the sample schedule" : ""}.`;
   renderLog();
+  calState.cache = {};
   if (state.demo) render(); else refresh();
   toast(failed.length ? "Some items weren't added" : `${plural(added, "item")} added`, !!failed.length);
 }
@@ -1949,6 +2202,8 @@ function openSettings(message, tab){
   $("setList").innerHTML = [`<option value="">Default list</option>`]
     .concat(state.demo ? [] : state.lists.map((l) => `<option value="${esc(l.id)}">${esc(l.title)}</option>`)).join("");
   $("setList").value = settings.taskListId || "";
+  $("setWeekStart").value = String(weekStart());
+  $("setWidthMode").value = layout.free ? "free" : "columns";
   $("lookForm").innerHTML = lookFormHtml(settings.look);
   syncState.pendingNew = null;
   fillSyncPane();
@@ -1975,6 +2230,9 @@ function closeSettings(save){
       syncState.last = null; syncState.error = "";
       if (syncState.pendingNew?.id === group) { syncState.groups.push(syncState.pendingNew); store.set("gc.syncGroups", JSON.stringify(syncState.groups)); }
     }
+    const ws = +$("setWeekStart").value;
+    if (ws !== weekStart()) { settings.weekStart = ws; bumpSync("planner"); }
+    setWidthMode($("setWidthMode").value === "free");
     settings.syncLook = $("syncLook").checked; settings.syncLayout = $("syncLayout").checked; settings.syncPlanner = $("syncPlanner").checked;
     saveSettings(); applyLook();
     if (JSON.stringify(settings.look) !== lookBeforeSave) bumpSync("look");
@@ -2163,43 +2421,97 @@ async function syncNotes(){
   }
 }
 
-/* Dashboard widget */
-function renderNotesWidget(f){
-  let html = "";
-  const tid = dayId(new Date()), today = getNote(tid);
-  if (f.daily) {
-    const lines = (today?.body || "").split("\n").filter((l) => l.trim()).slice(0, 5);
-    const prog = checklist(today?.body);
-    html += `<a class="today-note" href="#/notes/${tid}">
-      <div class="tn-head"><span class="tn-title">Today's note</span>${prog ? `<span class="count">${prog.done} of ${prog.total} checked</span>` : ""}</div>
-      ${lines.length ? lines.map((l) => `<div class="tn-line${/^\s*☑ /.test(l) ? " done" : ""}">${esc(l)}</div>`).join("") : `<div class="tn-empty">Tap to plan your day.</div>`}</a>`;
+/* Dashboard widget: write in a note right in the widget. It patches itself instead of re-rendering,
+   so a background sync never wipes out what you're typing. */
+function widgetNoteId(f){
+  if (f.noteId === "none") return null;
+  if (f.noteId && f.noteId !== "today" && getNote(f.noteId)) return f.noteId;
+  return dayId(new Date());
+}
+function updateNotesWidget(el, w){
+  const f = w.f, body = el.querySelector(".w-body"), nid = widgetNoteId(f), size = String(f.noteSize || "fit");
+  const key = `${nid}|${size}`;
+  if (body.dataset.key !== key) {
+    body.dataset.key = key;
+    const today = nid === dayId(new Date());
+    const label = !nid ? "" : today ? "Today's note" : noteTitle(getNote(nid) || { id: nid });
+    body.innerHTML = (nid ? `<div class="wn-head"><span class="tn-title">${esc(label)}</span><span class="wn-prog count"></span></div>
+        <div class="wn-tools">
+          <button class="btn small" data-wfmt="check">Checklist</button>
+          <button class="btn small" data-wfmt="toggle">Check off</button>
+          <span class="w-spacer"></span>
+          <a class="btn small" href="#/notes/${enc(nid)}">Open</a>
+        </div>
+        <textarea class="note-input${size === "fit" ? " fit" : ""}" data-note-id="${esc(nid)}" aria-label="${esc(label)}"
+          placeholder="${isDayId(nid) ? "Plan your day, or start a checklist." : "Write something…"}"${size === "fit" ? "" : ` style="height:${+size}px"`}></textarea>
+        <button class="wn-grip" data-note-resize aria-label="Note box height. Drag, or use the up and down arrows. Double-click to fit the text."></button>` : "")
+      + `<ul class="note-links"></ul><div class="note-actions"><a class="btn small" href="#/notes">All notes</a><button class="btn small" data-new-note>New note</button></div>`;
   }
-  if (f.recent > 0) {
-    const items = liveNotes().filter((n) => n.id !== tid).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated).slice(0, f.recent);
-    if (items.length) html += `<ul class="note-links">${items.map((n) => `<li><a href="#/notes/${enc(n.id)}"><span class="nl-t">${esc(noteTitle(n))}${n.pinned ? `<span class="pin">Pinned</span>` : ""}</span><span class="nl-m">${esc(relTime(n.updated))}</span></a></li>`).join("")}</ul>`;
-  }
-  html += `<div class="note-actions"><a class="btn small" href="#/notes">All notes</a><button class="btn small" data-new-note>New note</button></div>`;
+  const ta = body.querySelector(".note-input");
+  if (ta && document.activeElement !== ta) { const v = getNote(nid)?.body || ""; if (ta.value !== v) ta.value = v; }
+  if (ta?.classList.contains("fit")) grow(ta);
+  refreshNoteProgress(body, nid);
+  const items = f.recent > 0 ? liveNotes().filter((n) => n.id !== nid).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated).slice(0, f.recent) : [];
+  const list = body.querySelector(".note-links");
+  list.hidden = !items.length;
+  list.innerHTML = items.map((n) => `<li><a href="#/notes/${enc(n.id)}"><span class="nl-t">${esc(noteTitle(n))}${n.pinned ? `<span class="pin">Pinned</span>` : ""}</span><span class="nl-m">${esc(relTime(n.updated))}</span></a></li>`).join("");
   const n = liveNotes().length;
-  return { html, count: n ? plural(n, "note") : "" };
+  el.querySelector(".count").textContent = n ? plural(n, "note") : "";
+}
+function refreshNoteProgress(scope, nid){
+  const pe = scope.querySelector(".wn-prog"); if (!pe) return;
+  const prog = nid ? checklist(getNote(nid)?.body) : null;
+  pe.textContent = prog ? `${prog.done} of ${prog.total} checked` : "";
+}
+/* Dragging the bar under a widget's note box sets its height; double-click goes back to fitting the text. */
+function startNoteResize(e, grip){
+  e.preventDefault();
+  const el = grip.closest(".widget"), w = layout.widgets[el?.dataset.wid], ta = grip.previousElementSibling;
+  if (!w || !ta) return;
+  const startY = e.clientY, startH = ta.getBoundingClientRect().height;
+  document.body.classList.add("drag-active");
+  ta.classList.remove("fit");
+  const move = (ev) => { ta.style.height = Math.round(Math.max(70, Math.min(1200, startH + ev.clientY - startY))) + "px"; };
+  const up = () => {
+    document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+    document.body.classList.remove("drag-active");
+    setNoteBoxSize(el, w, String(Math.round(parseFloat(ta.style.height))));
+  };
+  document.addEventListener("pointermove", move); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+}
+function setNoteBoxSize(el, w, size){
+  w.f.noteSize = size; saveLayout();
+  const body = el.querySelector(".w-body"), ta = body.querySelector(".note-input");
+  body.dataset.key = `${widgetNoteId(w.f)}|${size}`;
+  if (!ta) return;
+  ta.classList.toggle("fit", size === "fit");
+  ta.style.height = size === "fit" ? "" : size + "px";
+  if (size === "fit") grow(ta);
 }
 
 /* Notes page */
 function route(){
   const m = location.hash.match(/^#\/notes(?:\/([^?]+))?/);
-  const onNotes = !!m;
-  $("dashView").hidden = onNotes;
-  $("notesView").hidden = !onNotes;
-  document.querySelector(".top").hidden = onNotes;
-  if (onNotes) {
-    if (state.editing) setEditing(false);
+  const c = location.hash.match(/^#\/calendar(?:\/(\d{4}-\d{2}-\d{2}))?/);
+  const view = m ? "notes" : c ? "calendar" : "dash";
+  $("dashView").hidden = view !== "dash";
+  $("notesView").hidden = view !== "notes";
+  $("calendarView").hidden = view !== "calendar";
+  document.querySelector(".top").hidden = view !== "dash";
+  if (view !== "dash" && state.editing) setEditing(false);
+  if (view !== "notes" && currentNoteId) { cleanupEmpty(currentNoteId); currentNoteId = null; }
+  if (view === "notes") {
     let id = m[1] ? decodeURIComponent(m[1]) : null;
     if (!id && !notesNarrow()) { id = dayId(new Date()); history.replaceState(null, "", "#/notes/" + id); }
     openNote(id);
     syncNotes();
     window.scrollTo(0, 0);
+  } else if (view === "calendar") {
+    if (c[1]) calState.sel = parseYmd(c[1]);
+    calState.builtDay = null;
+    renderCalendar();
+    window.scrollTo(0, 0);
   } else {
-    if (currentNoteId) cleanupEmpty(currentNoteId);
-    currentNoteId = null;
     renderData();
   }
 }
@@ -2351,7 +2663,40 @@ function bindNotes(){
   ed.addEventListener("keydown", (e) => {
     const ta = e.target;
     if (ta.id === "noteTitle" && e.key === "Enter") { e.preventDefault(); $("noteBody").focus(); return; }
-    if (ta.id !== "noteBody") return;
+    if (ta.id === "noteBody") noteKeydown(e, ta);
+  });
+  ed.addEventListener("click", (e) => { if (e.target.id === "noteBody") noteTap(e.target); });
+  // Note boxes outside the notes page (dashboard widget, calendar day panel)
+  document.addEventListener("input", (e) => {
+    const ta = e.target; if (!ta.classList?.contains("note-input")) return;
+    const n = ensureNote(ta.dataset.noteId); n.body = ta.value; touchNote(n);
+    if (ta.classList.contains("fit")) grow(ta);
+    refreshNoteProgress(ta.closest(".w-body") || document, ta.dataset.noteId);
+  });
+  document.addEventListener("keydown", (e) => {
+    const t = e.target;
+    if (t.classList?.contains("note-input")) { noteKeydown(e, t); return; }
+    if (t.matches?.("[data-note-resize]") && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      e.preventDefault();
+      const el = t.closest(".widget"), w = layout.widgets[el.dataset.wid], ta = t.previousElementSibling;
+      const h = Math.round(Math.max(70, ta.getBoundingClientRect().height + (e.key === "ArrowDown" ? 30 : -30)));
+      setNoteBoxSize(el, w, String(h));
+    }
+  });
+  document.addEventListener("click", (e) => { if (e.target.classList?.contains("note-input")) noteTap(e.target); });
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("[data-wfmt]")) e.preventDefault();   // keep the cursor in the note box
+    const g = e.target.closest("[data-note-resize]"); if (g) startNoteResize(e, g);
+  });
+  document.addEventListener("dblclick", (e) => {
+    const g = e.target.closest("[data-note-resize]"); if (!g) return;
+    const el = g.closest(".widget"); setNoteBoxSize(el, layout.widgets[el.dataset.wid], "fit");
+  });
+  document.addEventListener("click", (e) => {
+    const f = e.target.closest("[data-wfmt]"); if (!f) return;
+    const ta = f.closest(".w-body")?.querySelector(".note-input"); if (ta) formatLines(ta, f.dataset.wfmt);
+  });
+  function noteKeydown(e, ta){
     const mod = e.metaKey || e.ctrlKey;
     if (mod && e.key === "Enter") { e.preventDefault(); formatLines(ta, "toggle"); return; }
     if (mod && e.shiftKey && (e.key === "c" || e.key === "C")) { e.preventDefault(); formatLines(ta, "check"); return; }
@@ -2363,10 +2708,10 @@ function bindNotes(){
     if (!line.slice(m[0].length).trim()) { replaceRange(ta, ls, s, m[1]); return; }   // Enter on an empty item ends the list
     const next = m[3] ? `${+m[3] + 1}. ` : m[2] === "☑ " ? "☐ " : m[2];
     replaceRange(ta, s, s, "\n" + m[1] + next);
-  });
+  }
   // Tapping a checkbox at the start of a line ticks it.
-  ed.addEventListener("click", (e) => {
-    const ta = e.target; if (ta.id !== "noteBody" || ta.selectionStart !== ta.selectionEnd) return;
+  function noteTap(ta){
+    if (ta.selectionStart !== ta.selectionEnd) return;
     const v = ta.value, s = ta.selectionStart, ls = v.lastIndexOf("\n", s - 1) + 1;
     const lead = (v.slice(ls).match(/^\s*/) || [""])[0].length;
     if (s - ls - lead > 1 || s < ls + lead) return;
@@ -2375,7 +2720,7 @@ function bindNotes(){
       replaceRange(ta, ls + lead, ls + lead + 1, ch === "☐" ? "☑" : "☐");
       ta.setSelectionRange(ls + lead + 2, ls + lead + 2);
     }
-  });
+  }
   ed.addEventListener("pointerdown", (e) => { if (e.target.closest("[data-fmt]")) e.preventDefault(); });   // keep the cursor in the note
   ed.addEventListener("click", (e) => {
     const f = e.target.closest("[data-fmt]");
@@ -2387,12 +2732,8 @@ function bindNotes(){
     if (e.target.closest("[data-note-del]")) deleteNote();
   });
   ed.addEventListener("toggle", (e) => { if (e.target.classList?.contains("day-sched")) store.set("gc.schedOpen", e.target.open ? "1" : "0"); }, true);
-  document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-new-note]")) { newNote(); return; }
-    const w = e.target.closest(".w-notes");
-    if (w && !state.editing && !e.target.closest("a, button")) location.hash = "#/notes";
-  });
-  window.addEventListener("resize", () => { if (!$("notesView").hidden) grow($("noteBody")); });
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-new-note]")) newNote(); });
+  window.addEventListener("resize", () => { if (!$("notesView").hidden) grow($("noteBody")); document.querySelectorAll(".note-input.fit").forEach(grow); });
 }
 
 /* ---------- Settings sync: devices in the same group share appearance, layout, and planner defaults ----------
@@ -2424,11 +2765,11 @@ const partOn = (part) => ({ look: settings.syncLook, layout: settings.syncLayout
 function currentPart(part){
   if (part === "look") return { ...settings.look };
   if (part === "layout") return JSON.parse(JSON.stringify(layout));
-  return { eventCalId: settings.eventCalId || "", taskListId: settings.taskListId || "" };
+  return { eventCalId: settings.eventCalId || "", taskListId: settings.taskListId || "", weekStart: weekStart() };
 }
 function applyPart(part, data){
   if (part === "look") { settings.look = { ...LOOK_DEFAULTS, ...data }; saveSettings(); applyLook(); return; }
-  if (part === "planner") { settings.eventCalId = data.eventCalId || ""; settings.taskListId = data.taskListId || ""; saveSettings(); return; }
+  if (part === "planner") { settings.eventCalId = data.eventCalId || ""; settings.taskListId = data.taskListId || ""; settings.weekStart = +data.weekStart || 0; saveSettings(); return; }
   const l = normalizeLayout(data);
   if (!l) return;
   syncState.applying = true;
@@ -2541,6 +2882,208 @@ function pushToGroup(){
   syncSettings(true);
 }
 
+/* ---------- Calendar page: month and week views, with a day panel for details, that day's note, and quick adding ---------- */
+const calState = { view: store.get("gc.calView") === "week" ? "week" : "month", sel: startOfDay(new Date()), cache: {}, loading: new Set(), builtDay: null, scrolledWeek: null };
+const CAL_HOUR = 44;
+const weekStart = () => (+settings.weekStart === 1 ? 1 : 0);
+const startOfWeek = (d) => addDays(startOfDay(d), -((d.getDay() - weekStart() + 7) % 7));
+const monthKey = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+const calShow = () => ({ calendars: null, tasks: true, ...getJSON("gc.calShow", {}) });
+const safeColor = (c) => (/^#[0-9a-f]{3,8}$/i.test(c || "") ? c : "var(--event)");
+function shortTime(d){ let h = d.getHours(); const m = d.getMinutes(), ap = h >= 12 ? "p" : "a"; h = h % 12 || 12; return `${h}${m ? ":" + pad(m) : ""}${ap}`; }
+
+function calEvents(d0, d1){
+  const seen = new Set(), out = [];
+  const add = (e) => { const k = e.id + "|" + +e.start; if (!seen.has(k) && e.start < d1 && e.end > d0) { seen.add(k); out.push(e); } };
+  state.events.forEach(add);
+  for (const k of Object.keys(calState.cache)) calState.cache[k].events.forEach(add);
+  return out;
+}
+async function ensureCalRange(d0, d1){
+  if (state.demo || !tokenValid()) return;
+  const keys = [];
+  for (let d = new Date(d0.getFullYear(), d0.getMonth(), 1); d < d1; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) keys.push(monthKey(d));
+  const need = keys.filter((k) => !calState.loading.has(k) && (!calState.cache[k] || Date.now() - calState.cache[k].at > 5 * 60000));
+  if (!need.length) return;
+  need.forEach((k) => calState.loading.add(k)); renderCalStatus();
+  const cals = state.calendars.length ? state.calendars : [{ id: "primary", title: "Calendar", color: "", primary: true, selected: true }];
+  try {
+    for (const k of need) {
+      const [y, m] = k.split("-").map(Number);
+      calState.cache[k] = { at: Date.now(), events: await fetchEventsRange(cals, new Date(y, m - 1, 1), new Date(y, m, 1)) };
+    }
+  } catch (err) {
+    if (!(err instanceof AuthError)) toast("Couldn't load the calendar: " + err.message, true);
+  } finally {
+    need.forEach((k) => calState.loading.delete(k));
+    if (!$("calendarView").hidden) renderCalendar();
+  }
+}
+function renderCalStatus(){
+  const el = $("calStatus"); if (!el) return;
+  el.textContent = calState.loading.size ? "Loading…" : state.demo ? "Sample calendar. Connect Google to see yours." : !tokenValid() ? "Showing what's saved on this device. Reconnect to load more." : "";
+}
+function dayItems(d, evs){
+  const d0 = startOfDay(d), d1 = addDays(d0, 1), show = calShow();
+  const events = evs.filter((e) => e.start < d1 && e.end > d0 && calOk(e, { calendars: show.calendars }))
+    .sort((a, b) => (b.allDay - a.allDay) || a.start - b.start);
+  const tasks = show.tasks ? state.tasks.filter((t) => t.due && t.due >= d0 && t.due < d1)
+    .sort((a, b) => (b.importance || 0) - (a.importance || 0) || (a.at || d1) - (b.at || d1)) : [];
+  return { events, tasks };
+}
+const evChip = (e) => `<span class="mchip${e.allDay ? " allday" : ""}" style="--c:${safeColor(e.color)}">${e.allDay ? "" : `<b>${shortTime(e.start)}</b> `}${esc(e.title)}</span>`;
+const taskChip = (t) => `<span class="mchip task imp-${t.importance || 0}">${t.at ? `<b>${shortTime(t.at)}</b> ` : ""}${esc(t.title)}</span>`;
+
+function renderMonth(){
+  const sel = calState.sel, first = new Date(sel.getFullYear(), sel.getMonth(), 1), start = startOfWeek(first);
+  const daysIn = new Date(sel.getFullYear(), sel.getMonth() + 1, 0).getDate();
+  const weeks = Math.ceil((Math.round((first - start) / 86400000) + daysIn) / 7), end = addDays(start, weeks * 7);
+  ensureCalRange(start, end);
+  const evs = calEvents(start, end), today = startOfDay(new Date());
+  const head = Array.from({ length: 7 }, (_, i) => `<div class="mhead">${addDays(start, i).toLocaleDateString(undefined, { weekday: "short" })}</div>`).join("");
+  let cells = "";
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = addDays(start, i), { events, tasks } = dayItems(d, evs);
+    const chips = [...events.map(evChip), ...tasks.map(taskChip)];
+    const cls = ["mday", d.getMonth() !== sel.getMonth() ? "out" : "", +d === +today ? "today" : "", +d === +sel ? "sel" : ""].filter(Boolean).join(" ");
+    cells += `<button class="${cls}" data-calday="${ymd(d)}" aria-label="${esc(longDate(d))}, ${plural(chips.length, "item")}"${+d === +sel ? ' aria-current="date"' : ""}>
+      <span class="mnum">${d.getDate()}</span><span class="mchips">${chips.slice(0, 3).join("")}${chips.length > 3 ? `<span class="mmore">${chips.length - 3} more</span>` : ""}</span></button>`;
+  }
+  $("calTitle").textContent = sel.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  $("calMain").innerHTML = `<div class="month" style="--weeks:${weeks}">${head}${cells}</div>`;
+}
+
+function layoutDay(items){
+  items.sort((a, b) => a.s - b.s || b.e - a.e);
+  let cluster = [], clusterEnd = -1;
+  const flush = () => {
+    const cols = [];
+    for (const it of cluster) { let c = cols.findIndex((end) => end <= it.s); if (c < 0) { c = cols.length; cols.push(0); } cols[c] = it.e; it.col = c; }
+    for (const it of cluster) it.ncol = cols.length;
+    cluster = [];
+  };
+  for (const it of items) { if (cluster.length && it.s >= clusterEnd) { flush(); clusterEnd = -1; } cluster.push(it); clusterEnd = Math.max(clusterEnd, it.e); }
+  if (cluster.length) flush();
+  return items;
+}
+function renderWeek(){
+  const start = startOfWeek(calState.sel), end = addDays(start, 7), today = startOfDay(new Date()), now = new Date();
+  ensureCalRange(start, end);
+  const evs = calEvents(start, end);
+  let heads = "", alls = "", cols = "";
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(start, i), d0 = startOfDay(d), { events, tasks } = dayItems(d, evs);
+    const cls = [+d0 === +today ? "today" : "", +d0 === +calState.sel ? "sel" : ""].filter(Boolean).join(" ");
+    heads += `<button class="whead ${cls}" data-calday="${ymd(d)}"><span>${d.toLocaleDateString(undefined, { weekday: "short" })}</span><b>${d.getDate()}</b></button>`;
+    const allDay = [...events.filter((e) => e.allDay).map(evChip), ...tasks.filter((t) => !t.at).map(taskChip)];
+    alls += `<button class="wall" data-calday="${ymd(d)}" aria-label="All-day items for ${esc(longDate(d))}">${allDay.join("")}</button>`;
+    const blocks = layoutDay([
+      ...events.filter((e) => !e.allDay).map((e) => ({ kind: "e", it: e, s: Math.max(0, (e.start - d0) / 60000), e: Math.min(1440, Math.max((e.end - d0) / 60000, (e.start - d0) / 60000 + 20)) })),
+      ...tasks.filter((t) => t.at).map((t) => ({ kind: "t", it: t, s: (t.at - d0) / 60000, e: (t.at - d0) / 60000 + 30 })),
+    ]).map((b) => {
+      const style = `top:${b.s * CAL_HOUR / 60}px;height:${Math.max(18, (b.e - b.s) * CAL_HOUR / 60 - 2)}px;left:calc(${b.col / b.ncol * 100}% + 1px);width:calc(${100 / b.ncol}% - 3px)`;
+      return b.kind === "e"
+        ? `<button class="wblock" data-calday="${ymd(d)}" style="${style};--c:${safeColor(b.it.color)}"><b>${esc(b.it.title)}</b><span>${fmtTime(b.it.start)}</span></button>`
+        : `<button class="wblock task imp-${b.it.importance || 0}" data-calday="${ymd(d)}" style="${style}"><b>${esc(b.it.title)}</b><span>Due ${fmtTime(b.it.at)}</span></button>`;
+    }).join("");
+    const nowLine = +d0 === +today ? `<div class="wnow" style="top:${(now - d0) / 60000 * CAL_HOUR / 60}px" aria-hidden="true"></div>` : "";
+    cols += `<div class="wcol${+d0 === +today ? " today" : ""}">${blocks}${nowLine}</div>`;
+  }
+  const hours = Array.from({ length: 24 }, (_, h) => `<div class="whour" style="top:${h * CAL_HOUR}px">${h === 0 ? "" : fmtTime(new Date(2000, 0, 1, h)).replace(":00", "")}</div>`).join("");
+  const prev = $("calMain").querySelector(".wscroll")?.scrollTop;
+  const key = ymd(start);
+  const f = start.toLocaleDateString(undefined, { month: "short", day: "numeric" }), l = addDays(start, 6).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  $("calTitle").textContent = `${f} – ${l}`;
+  $("calMain").innerHTML = `<div class="week" style="--hour:${CAL_HOUR}px">
+      <div class="wrow wheads"><div></div>${heads}</div>
+      <div class="wrow walls"><div class="wlabel">All day</div>${alls}</div>
+      <div class="wscroll"><div class="wgrid"><div class="whours">${hours}</div>${cols}</div></div>
+    </div>`;
+  const sc = $("calMain").querySelector(".wscroll");
+  sc.scrollTop = calState.scrolledWeek === key && prev != null ? prev : 7 * CAL_HOUR;
+  calState.scrolledWeek = key;
+}
+
+function renderDayPanel(){
+  const d = calState.sel, key = ymd(d), el = $("calDay"), isToday = +d === +startOfDay(new Date());
+  const d0 = startOfDay(d), d1 = addDays(d0, 1);
+  const { events, tasks } = dayItems(d, calEvents(d0, d1));
+  if (calState.builtDay !== key) {
+    const rel = fmtDay(d), relLabel = /^(Today|Tomorrow|Yesterday)$/.test(rel) ? rel : "";
+    el.innerHTML = `<h2 class="cd-title">${esc(longDate(d))}${relLabel ? ` <span class="badge">${relLabel}</span>` : ""}</h2>
+      <div id="cdRows"></div>
+      <h3 class="pane-title">Note</h3>
+      <textarea class="note-input fit" data-note-id="${dayId(d)}" aria-label="Note for ${esc(longDate(d))}" placeholder="Write a note for this day."></textarea>
+      <div class="inline-actions"><a class="btn small" href="#/notes/${dayId(d)}">Open in notes</a></div>
+      <h3 class="pane-title">Add to this day</h3>
+      <div class="ai-log cd-ai" aria-live="polite"></div>
+      <div class="composer"><textarea class="ai-input" data-day="${key}" rows="2" enterkeyhint="send" aria-label="Describe what to add on ${esc(longDate(d))}"
+        placeholder="Lunch with Sam at noon, or finish the essay"></textarea><button class="btn primary" data-ai-send>Send</button></div>`;
+    calState.builtDay = key;
+    renderLog();
+  }
+  const rows = [
+    ...events.map((e) => ({ at: e.allDay ? 0 : +e.start, html: eventRow(e, isToday ? new Date() : null) })),
+    ...tasks.map((t) => ({ at: t.at ? +t.at : +d1 - 1, html: taskRow(t, t.at ? fmtTime(t.at) : "Any time", t.at ? "due" : "") })),
+  ].sort((a, b) => a.at - b.at);
+  $("cdRows").innerHTML = rows.length ? `<ol class="rail">${rows.map((r) => r.html).join("")}</ol>` : `<p class="empty">Nothing scheduled.</p>`;
+  const ta = el.querySelector(".note-input");
+  if (ta && document.activeElement !== ta) { const v = getNote(dayId(d))?.body || ""; if (ta.value !== v) ta.value = v; }
+  grow(ta);
+}
+function renderCalFilters(){
+  const show = calShow(), on = show.calendars || defaultCalIds();
+  $("calFilters").innerHTML = state.calendars.map((c) =>
+    `<button class="fchip${on.includes(c.id) ? " on" : ""}" data-calfilter="${esc(c.id)}" aria-pressed="${on.includes(c.id)}"><span class="swatch" style="--c:${safeColor(c.color)}"></span>${esc(c.title)}</button>`).join("")
+    + `<button class="fchip${show.tasks ? " on" : ""}" data-calfilter="__tasks" aria-pressed="${show.tasks}"><span class="swatch sq"></span>Tasks</button>`;
+  document.querySelectorAll("[data-calview]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.calview === calState.view));
+}
+function renderCalendar(){
+  renderCalFilters();
+  if (calState.view === "week") renderWeek(); else renderMonth();
+  renderDayPanel();
+  renderCalStatus();
+}
+function selectCalDay(d){
+  calState.sel = startOfDay(d);
+  history.replaceState(null, "", "#/calendar/" + ymd(calState.sel));
+  renderCalendar();
+  if (notesNarrow()) $("calDay").scrollIntoView({ block: "start", behavior: reducedMotion() ? "auto" : "smooth" });
+}
+function calStep(dir){
+  const s = calState.sel;
+  if (calState.view === "week") calState.sel = addDays(s, 7 * dir);
+  else { const t = new Date(s.getFullYear(), s.getMonth() + dir, 1), last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(); calState.sel = new Date(t.getFullYear(), t.getMonth(), Math.min(s.getDate(), last)); }
+  history.replaceState(null, "", "#/calendar/" + ymd(calState.sel));
+  renderCalendar();
+}
+function bindCalendar(){
+  $("calPrev").addEventListener("click", () => calStep(-1));
+  $("calNext").addEventListener("click", () => calStep(1));
+  $("calToday").addEventListener("click", () => selectCalDay(new Date()));
+  document.querySelectorAll("[data-calview]").forEach((b) => b.addEventListener("click", () => {
+    calState.view = b.dataset.calview; store.set("gc.calView", calState.view); renderCalendar();
+  }));
+  $("calMain").addEventListener("click", (e) => { const b = e.target.closest("[data-calday]"); if (b) selectCalDay(parseYmd(b.dataset.calday)); });
+  $("calFilters").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-calfilter]"); if (!b) return;
+    const show = calShow();
+    if (b.dataset.calfilter === "__tasks") show.tasks = !show.tasks;
+    else {
+      const on = new Set(show.calendars || defaultCalIds()), id = b.dataset.calfilter;
+      on.has(id) ? on.delete(id) : on.add(id);
+      show.calendars = [...on];
+    }
+    store.set("gc.calShow", JSON.stringify(show));
+    renderCalendar();
+  });
+  document.addEventListener("keydown", (e) => {
+    if ($("calendarView").hidden || document.querySelector("dialog[open]") || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) return;
+    if (e.key === "ArrowLeft" && (e.altKey || e.metaKey)) { e.preventDefault(); calStep(-1); }
+    if (e.key === "ArrowRight" && (e.altKey || e.metaKey)) { e.preventDefault(); calStep(1); }
+  });
+}
+
 /* ---------- Small UI helpers ---------- */
 function setStatus(text, isError = false){ const el = $("status"); el.textContent = text; el.classList.toggle("error", isError); }
 let toastTimer;
@@ -2589,6 +3132,7 @@ function bind(){
     renderLog();
   });
   $("colMinus").addEventListener("click", () => setColumns(layout.columns.length - 1));
+  $("widthMode").addEventListener("change", (e) => setWidthMode(e.target.value === "free"));
   $("colPlus").addEventListener("click", () => setColumns(layout.columns.length + 1));
   $("resetLayout").addEventListener("click", () => {
     if (!confirm("Reset to the starting layout? Your widgets, sizes, and filters on this device will be replaced.")) return;
@@ -2614,6 +3158,7 @@ function bind(){
     if (!state.editing || e.button > 0) return;
     const h = e.target.closest("[data-handle]"); if (h) { startDrag(e, h.closest(".widget")); return; }
     const r = e.target.closest("[data-resize]"); if (r) { startResize(e, r.closest(".widget")); return; }
+    const wr = e.target.closest("[data-wresize]"); if (wr) { startWidthResize(e, wr.closest(".widget")); return; }
     const d = e.target.closest(".divider"); if (d && !collapsed()) startDivider(e, d);
   });
   board.addEventListener("dblclick", (e) => { const r = e.target.closest("[data-resize]"); if (r) setHeight(r.closest(".widget").dataset.wid, null); });
@@ -2623,9 +3168,9 @@ function bind(){
     const wid = t.closest(".widget")?.dataset.wid;
     if (t.closest("[data-wedit]")) return openWidgetSettings(wid);
     if (t.closest("[data-wremove]")) return removeWidget(wid);
-    const addTo = t.closest("[data-add-to]"); if (addTo) return openAddDialog(+addTo.dataset.addTo);
+    const addTo = t.closest("[data-add-to]"); if (addTo) return openAddDialog(addTo.dataset.addTo === "" ? null : +addTo.dataset.addTo);
     const c = t.closest("[data-complete]"); if (c) return completeTask(c.closest(".row"));
-    const send = t.closest("[data-ai-send]"); if (send) return sendAI(undefined, send.closest(".widget").querySelector(".ai-input"));
+    const send = t.closest("[data-ai-send]"); if (send) return sendAI(undefined, send.closest(".composer").querySelector(".ai-input"));
     const add = t.closest("[data-add]"); if (add) return addProposal(+add.dataset.add);
     const retry = t.closest("[data-retry]");
     if (retry) { const i = +retry.dataset.retry, text = state.log[i]?.retry; if (text) { state.log.splice(i - 1, 2); sendAI(text); } return; }
@@ -2647,6 +3192,7 @@ function bind(){
       if (e.key === "Escape") { e.preventDefault(); setHeight(id, null); }
       return;
     }
+    if (t.matches?.("[data-wresize]") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); nudgeWidth(t.closest(".widget").dataset.wid, e.key === "ArrowRight" ? 1 : -1); return; }
     if (t.classList?.contains("divider") && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); nudgeDivider(t, e.key === "ArrowRight" ? 1 : -1); return; }
     if (e.key === "Escape" && state.editing && !document.querySelector("dialog[open]")) setEditing(false);
   });
@@ -2657,6 +3203,20 @@ function bind(){
   setInterval(() => { if (!drag) render(); }, 60000); // keeps the "now" line and countdowns moving
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { render(); updateChrome(); refresh(); } });
   bindNotes();
+  bindCalendar();
+  // Clicking outside a pop-up closes it. Settings and widget edits keep what you changed; Cancel or Escape throws it away.
+  const outside = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  for (const d of document.querySelectorAll("dialog")) {
+    let downOutside = false;
+    d.addEventListener("pointerdown", (e) => { downOutside = e.target === d && outside(e, d); });
+    d.addEventListener("click", (e) => {
+      if (!(downOutside && e.target === d && outside(e, d))) { downOutside = false; return; }
+      downOutside = false;
+      if (d.id === "settings") closeSettings(true);
+      else if (d.id === "wdialog") saveWidgetSettings();
+      else d.close();
+    });
+  }
   window.addEventListener("hashchange", route);
 }
 
