@@ -421,14 +421,14 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 <dialog id="settings" aria-labelledby="setH">
   <div class="set-head">
     <h2 id="setH" tabindex="-1">Settings</h2>
-    <span class="dialog-msg">Saved on this device</span>
+    <span class="dialog-msg" id="setScope">Saved on this device</span>
   </div>
   <p id="settingsMsg" class="dialog-msg" hidden></p>
   <div class="tabs" role="tablist" aria-label="Settings sections">
     <button class="tab" role="tab" id="tab-look" aria-controls="pane-look" data-tab="look">Appearance</button>
     <button class="tab" role="tab" id="tab-planner" aria-controls="pane-planner" data-tab="planner">Planner</button>
     <button class="tab" role="tab" id="tab-accounts" aria-controls="pane-accounts" data-tab="accounts">Google and AI</button>
-    <button class="tab" role="tab" id="tab-data" aria-controls="pane-data" data-tab="data">Layout and backup</button>
+    <button class="tab" role="tab" id="tab-data" aria-controls="pane-data" data-tab="data">Sync and backup</button>
   </div>
 
   <section class="pane" role="tabpanel" id="pane-look" aria-labelledby="tab-look" data-pane="look">
@@ -464,8 +464,26 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
   </section>
 
   <section class="pane" role="tabpanel" id="pane-data" aria-labelledby="tab-data" data-pane="data" hidden>
-    <h3 class="pane-title">Layout</h3>
-    <p class="dialog-msg">Each device keeps its own layout. Copy one here and paste it on another device to match them.</p>
+    <h3 class="pane-title">Sync between devices</h3>
+    <p class="dialog-msg">Devices in the same group share their settings. Put your laptop and PC in one group and your phone in another, and each group keeps its own look.</p>
+    <label class="field"><span>This device's group</span>
+      <select id="syncGroup"></select>
+      <small id="syncHelp"></small>
+    </label>
+    <fieldset><legend>What this device shares with its group</legend>
+      <label class="check-field"><input type="checkbox" id="syncLook">Appearance</label>
+      <label class="check-field"><input type="checkbox" id="syncLayout">Layout, widgets, sizes, and filters</label>
+      <label class="check-field"><input type="checkbox" id="syncPlanner">Where new events and tasks go</label>
+    </fieldset>
+    <p class="dialog-msg">Joining a group switches this device to the group's settings. To make this device the starting point instead, join and then use Send.</p>
+    <div class="inline-actions">
+      <button id="syncNew" class="btn small">New group</button>
+      <button id="syncPush" class="btn small">Send this device's settings to the group</button>
+    </div>
+    <p id="syncStatus" class="dialog-msg" role="status"></p>
+
+    <h3 class="pane-title">Copy a layout by hand</h3>
+    <p class="dialog-msg">Works without Google. Copy here, then paste on another device.</p>
     <div class="inline-actions">
       <button id="copyLayout" class="btn small">Copy layout</button>
       <button id="pasteLayout" class="btn small">Paste layout</button>
@@ -508,7 +526,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 
 /* ---------- Config ---------- */
 const CONFIG = {
-  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",                    // paste your OAuth client ID here (it's not a secret)
+  CLIENT_ID: "",                    // paste your OAuth client ID here (it's not a secret)
   DEFAULT_MODEL: "gemini-flash-latest",
   FALLBACK_MODELS: ["gemini-3.5-flash-lite"],  // tried in order if the main model is busy
   REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
@@ -543,7 +561,8 @@ const LOOK_DEFAULTS = { theme: "auto", tone: "slate", accent: "blue", now: "yell
                         radius: "soft", card: "outline", bg: "plain", density: "comfortable", header: "large", paper: "lined",
                         fill: "plain", contrast: "standard" };
 const savedSettings = getJSON("gc.settings", {});
-const settings = Object.assign({ clientId: "", geminiKey: "", model: CONFIG.DEFAULT_MODEL, taskListId: "", eventCalId: "" }, savedSettings);
+const settings = Object.assign({ clientId: "", geminiKey: "", model: CONFIG.DEFAULT_MODEL, taskListId: "", eventCalId: "",
+                                 syncGroup: "", syncLook: true, syncLayout: true, syncPlanner: true }, savedSettings);
 settings.look = { ...LOOK_DEFAULTS, ...(savedSettings.theme ? { theme: savedSettings.theme } : {}),
                   ...(savedSettings.density ? { density: savedSettings.density } : {}), ...(savedSettings.look || {}) };
 delete settings.theme; delete settings.density;
@@ -1062,7 +1081,7 @@ function normalizeLayout(l){
   return out;
 }
 let layout = normalizeLayout(getJSON("gc.layout", null)) || defaultLayout();
-const saveLayout = () => store.set("gc.layout", JSON.stringify(layout));
+const saveLayout = () => { store.set("gc.layout", JSON.stringify(layout)); bumpSync("layout"); };
 const widgetName = (w) => w.title || TYPES[w.type].name;
 const findCol = (id) => layout.columns.findIndex((c) => c.ids.includes(id));
 function fetchDays(){
@@ -1517,7 +1536,7 @@ async function refresh(){
     state.calendars = cals; state.events = events; state.tasks = perList.flat(); state.lists = listItems;
     state.lastSync = new Date(); state.fetchedDays = days;
     saveCache(); render(); updateChrome();
-    syncNotes();
+    syncNotes(); syncSettings();
     setStatus("Synced " + fmtTime(state.lastSync));
   } catch (err) {
     if (!(err instanceof AuthError)) setStatus("Sync failed: " + err.message, true);
@@ -1931,6 +1950,8 @@ function openSettings(message, tab){
     .concat(state.demo ? [] : state.lists.map((l) => `<option value="${esc(l.id)}">${esc(l.title)}</option>`)).join("");
   $("setList").value = settings.taskListId || "";
   $("lookForm").innerHTML = lookFormHtml(settings.look);
+  syncState.pendingNew = null;
+  fillSyncPane();
   updateChrome();
   showTab(tab || (message ? "accounts" : TABS.includes(store.get("gc.settingsTab")) ? store.get("gc.settingsTab") : "look"));
   if (!$("settings").open) $("settings").showModal();
@@ -1943,14 +1964,26 @@ function closeSettings(save){
     if (!CONFIG.CLIENT_ID && newClient !== settings.clientId) { settings.clientId = newClient; tokenClient = null; initTokenClient(); }
     settings.geminiKey = $("setKey").value.trim();
     settings.model = $("setModel").value.trim() || CONFIG.DEFAULT_MODEL;
+    const plannerBefore = settings.eventCalId + "|" + settings.taskListId, lookBeforeSave = JSON.stringify(settings.look);
     settings.taskListId = $("setList").value;
     settings.eventCalId = $("setCal").value;
     settings.look = readLookForm();
+    const group = $("syncGroup").value;
+    if (group !== settings.syncGroup) {
+      settings.syncGroup = group;
+      if (group) store.set("gc.syncJoin", "1"); else store.del("gc.syncJoin");
+      syncState.last = null; syncState.error = "";
+      if (syncState.pendingNew?.id === group) { syncState.groups.push(syncState.pendingNew); store.set("gc.syncGroups", JSON.stringify(syncState.groups)); }
+    }
+    settings.syncLook = $("syncLook").checked; settings.syncLayout = $("syncLayout").checked; settings.syncPlanner = $("syncPlanner").checked;
     saveSettings(); applyLook();
+    if (JSON.stringify(settings.look) !== lookBeforeSave) bumpSync("look");
+    if (settings.eventCalId + "|" + settings.taskListId !== plannerBefore) bumpSync("planner");
     toast("Settings saved");
   } else applyLook(lookBefore);
   $("settings").close();
   updateChrome();
+  if (save) setTimeout(syncSettings, 50);
 }
 function downloadNotes(){
   const blob = new Blob([JSON.stringify({ exported: new Date().toISOString(), notes: liveNotes() }, null, 2)], { type: "application/json" });
@@ -2362,6 +2395,152 @@ function bindNotes(){
   window.addEventListener("resize", () => { if (!$("notesView").hidden) grow($("noteBody")); });
 }
 
+/* ---------- Settings sync: devices in the same group share appearance, layout, and planner defaults ----------
+   Groups live in one small file in the same hidden Drive app folder as notes. Each part (look, layout, planner)
+   carries its own "last changed" time, so the newest change wins part by part. Keys and the client ID never sync. */
+const SETTINGS_FILE = "planner-settings.json";
+const DEFAULT_GROUPS = { computers: "Computers", phones: "Phones", tablets: "Tablets" };
+const SYNC_PARTS = ["look", "layout", "planner"];
+const syncState = { fileId: store.get("gc.setFile") || null, busy: false, again: false, timer: null, applying: false,
+                    last: null, error: "", groups: getJSON("gc.syncGroups", []) };
+
+function deviceKind(){
+  const ua = navigator.userAgent, touch = navigator.maxTouchPoints > 1;
+  if (/iPhone|iPod|Android.+Mobile|Windows Phone/i.test(ua)) return "phones";
+  if (/iPad|Android/i.test(ua) || (/Macintosh/.test(ua) && touch)) return "tablets";
+  return "computers";
+}
+const groupName = (id) => syncState.groups.find((g) => g.id === id)?.name || DEFAULT_GROUPS[id] || id;
+const syncStamps = () => ({ look: 0, layout: 0, planner: 0, ...getJSON("gc.syncStamp", {}) });
+function bumpSync(part){
+  if (syncState.applying) return;
+  const s = syncStamps(); s[part] = Date.now();
+  store.set("gc.syncStamp", JSON.stringify(s));
+  scheduleSettingsSync();
+}
+function scheduleSettingsSync(delay = 2500){ clearTimeout(syncState.timer); syncState.timer = setTimeout(syncSettings, delay); }
+const partOn = (part) => ({ look: settings.syncLook, layout: settings.syncLayout, planner: settings.syncPlanner })[part] !== false;
+
+function currentPart(part){
+  if (part === "look") return { ...settings.look };
+  if (part === "layout") return JSON.parse(JSON.stringify(layout));
+  return { eventCalId: settings.eventCalId || "", taskListId: settings.taskListId || "" };
+}
+function applyPart(part, data){
+  if (part === "look") { settings.look = { ...LOOK_DEFAULTS, ...data }; saveSettings(); applyLook(); return; }
+  if (part === "planner") { settings.eventCalId = data.eventCalId || ""; settings.taskListId = data.taskListId || ""; saveSettings(); return; }
+  const l = normalizeLayout(data);
+  if (!l) return;
+  syncState.applying = true;
+  try { layout = l; saveLayout(); buildBoard(); maybeRefetch(); } finally { syncState.applying = false; }
+}
+
+async function driveFind(name){
+  const r = await gfetch(`${DRIVE}/files?spaces=appDataFolder&q=${enc(`name='${name}'`)}&fields=files(id)`);
+  return r.files?.[0]?.id || null;
+}
+async function driveWrite(name, id, data){
+  const json = JSON.stringify(data);
+  if (id) { await gfetch(`${DRIVE_UP}/files/${enc(id)}?uploadType=media&fields=id`, { method: "PATCH", body: json }); return id; }
+  const boundary = "planner" + Math.random().toString(36).slice(2);
+  const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({ name, parents: ["appDataFolder"] })}\r\n` +
+               `--${boundary}\r\nContent-Type: application/json\r\n\r\n${json}\r\n--${boundary}--`;
+  const r = await gfetch(`${DRIVE_UP}/files?uploadType=multipart&fields=id`, { method: "POST", headers: { "Content-Type": `multipart/related; boundary=${boundary}` }, body });
+  return r.id;
+}
+
+async function syncSettings(force = false){
+  const g = settings.syncGroup;
+  if (!g || state.demo || !tokenValid() || store.get("gc.scopes") !== SCOPE_VERSION) { renderSyncStatus(); return; }
+  if (syncState.busy) { syncState.again = true; return; }
+  // Don't rearrange the page while you're customizing it or have a dialog open; try again shortly.
+  if (!force && (state.editing || drag || document.querySelector("dialog[open]"))) { scheduleSettingsSync(5000); return; }
+  syncState.busy = true; syncState.error = ""; renderSyncStatus("syncing");
+  try {
+    if (!syncState.fileId) { syncState.fileId = await driveFind(SETTINGS_FILE); if (syncState.fileId) store.set("gc.setFile", syncState.fileId); }
+    let remote = null;
+    if (syncState.fileId) {
+      try { remote = await gfetch(`${DRIVE}/files/${enc(syncState.fileId)}?alt=media`); }
+      catch (err) { if (err.status === 404) { syncState.fileId = null; store.del("gc.setFile"); } else throw err; }
+    }
+    if (!remote || typeof remote !== "object") remote = { v: 1, profiles: {} };
+    if (!remote.profiles) remote.profiles = {};
+    let changed = false;
+    let prof = remote.profiles[g];
+    if (!prof) { prof = remote.profiles[g] = { id: g, name: groupName(g), updated: {} }; changed = true; }
+    if (!prof.updated) prof.updated = {};
+    const stamps = syncStamps(), joining = store.get("gc.syncJoin") === "1";
+    for (const part of SYNC_PARTS) {
+      if (!partOn(part)) continue;
+      const rTs = prof.updated[part] || 0, lTs = stamps[part] || 0, remoteHas = prof[part] != null;
+      if (remoteHas && (joining || rTs > lTs)) { applyPart(part, prof[part]); stamps[part] = rTs; }
+      else if (!remoteHas || lTs > rTs) { prof[part] = currentPart(part); prof.updated[part] = lTs || Date.now(); stamps[part] = prof.updated[part]; changed = true; }
+    }
+    store.set("gc.syncStamp", JSON.stringify(stamps));
+    store.del("gc.syncJoin");
+    if (changed) { syncState.fileId = await driveWrite(SETTINGS_FILE, syncState.fileId, remote); store.set("gc.setFile", syncState.fileId); }
+    syncState.groups = Object.values(remote.profiles).map((p) => ({ id: p.id, name: p.name || groupName(p.id) }));
+    store.set("gc.syncGroups", JSON.stringify(syncState.groups));
+    syncState.last = new Date();
+  } catch (err) {
+    if (err instanceof AuthError) syncState.error = "Reconnect Google to keep syncing.";
+    else if (err.status === 403 && /has not been used|is disabled|not enabled/i.test(err.message)) syncState.error = "Turn on the Google Drive API in Cloud Console to sync.";
+    else if (err.status === 403) syncState.error = "Reconnect once to turn on syncing.";
+    else syncState.error = "Sync didn't finish: " + err.message;
+  } finally {
+    syncState.busy = false;
+    renderSyncStatus();
+    if (syncState.again) { syncState.again = false; scheduleSettingsSync(800); }
+  }
+}
+
+function renderSyncStatus(kind){
+  const el = $("syncStatus"); if (!el) return;
+  let text;
+  if (state.demo) text = "Connect Google to sync settings between devices.";
+  else if (store.get("gc.scopes") !== SCOPE_VERSION) text = "Reconnect once to turn on syncing.";
+  else if (!settings.syncGroup) text = "This device keeps its settings to itself.";
+  else if (kind === "syncing") text = "Syncing…";
+  else if (syncState.error) text = syncState.error;
+  else if (syncState.last) text = `In sync with ${groupName(settings.syncGroup)} as of ${fmtTime(syncState.last)}.`;
+  else text = `This device follows ${groupName(settings.syncGroup)}.`;
+  el.textContent = text;
+  el.classList.toggle("error", !!syncState.error);
+}
+function fillSyncPane(){
+  const groups = [...syncState.groups];
+  for (const [id, name] of Object.entries(DEFAULT_GROUPS)) if (!groups.some((g) => g.id === id)) groups.push({ id, name });
+  if (syncState.pendingNew && !groups.some((g) => g.id === syncState.pendingNew.id)) groups.push(syncState.pendingNew);
+  const sel = $("syncGroup");
+  sel.innerHTML = `<option value="">Don't sync (this device only)</option>` + groups.map((g) => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join("");
+  sel.value = settings.syncGroup || "";
+  const locked = state.demo;
+  sel.disabled = locked; $("syncNew").disabled = locked; $("syncPush").disabled = locked || !settings.syncGroup;
+  $("syncLook").checked = settings.syncLook !== false;
+  $("syncLayout").checked = settings.syncLayout !== false;
+  $("syncPlanner").checked = settings.syncPlanner !== false;
+  $("setScope").textContent = settings.syncGroup && !state.demo ? `Shared with ${groupName(settings.syncGroup)}` : "Saved on this device";
+  $("syncHelp").textContent = `Suggested for this device: ${DEFAULT_GROUPS[deviceKind()]}. Your Gemini key and client ID always stay on each device.`;
+  renderSyncStatus();
+}
+function newSyncGroup(){
+  const name = (window.prompt("Name the new group, for example \"Desk setup\":") || "").trim();
+  if (!name) return;
+  const id = "g-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) + "-" + Math.random().toString(36).slice(2, 6);
+  syncState.pendingNew = { id, name };
+  fillSyncPane();
+  $("syncGroup").value = id;
+}
+function pushToGroup(){
+  if (!settings.syncGroup) return;
+  const s = syncStamps(), now = Date.now();
+  for (const part of SYNC_PARTS) if (partOn(part)) s[part] = now;
+  store.set("gc.syncStamp", JSON.stringify(s));
+  store.del("gc.syncJoin");
+  toast(`Sending this device's settings to ${groupName(settings.syncGroup)}`);
+  syncSettings(true);
+}
+
 /* ---------- Small UI helpers ---------- */
 function setStatus(text, isError = false){ const el = $("status"); el.textContent = text; el.classList.toggle("error", isError); }
 let toastTimer;
@@ -2399,6 +2578,9 @@ function bind(){
     showTab(next); $("tab-" + next).focus();
   });
   $("backupNotes").addEventListener("click", downloadNotes);
+  $("syncNew").addEventListener("click", newSyncGroup);
+  $("syncPush").addEventListener("click", pushToGroup);
+  $("syncGroup").addEventListener("change", () => { $("syncPush").disabled = true; });
   document.addEventListener("change", (e) => {
     const t = e.target.closest?.("[data-pset]"); if (!t) return;
     const [i, j, field] = t.dataset.pset.split(":");
