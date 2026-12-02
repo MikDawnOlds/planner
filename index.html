@@ -983,10 +983,10 @@ body.note-typing .typing-only{display:inline-flex !important}
     </details>
     <details><summary>Siri and Shortcuts</summary>
       <p>The Shortcuts app can open special links that tell the planner what to do. Make a shortcut once, and you can run it from Siri, the Action button, or a Home Screen icon.</p>
-      <p><b>"Add to planner":</b> in Shortcuts, tap <b>+</b>, add <b>Ask for Input</b> (Text), then <b>URL Encode</b> (the input), then <b>Open URLs</b> with this link, putting the encoded text at the end:</p>
-      <p><code class="link-code" data-link="#/add?auto=1&amp;text="></code></p>
-      <p>Name it "Add to planner." Now "Hey Siri, add to planner," then say "dentist Thursday at 3," and it's added. Leave out <code>auto=1&amp;</code> if you'd rather review suggestions first.</p>
-      <p><b>Other links:</b> <code class="link-code" data-link="#/note?text="></code> adds a line to today's note, and <code class="link-code" data-link="#/ask?text="></code> asks the Assistant.</p>
+      <p><b>"Add to planner":</b> in Shortcuts, tap <b>+</b>, add <b>Ask for Input</b> (Text), then <b>URL Encode</b> (the input), then a <b>URL</b> action with this link and the encoded text at the end:</p>
+      <p><code class="link-code" data-link="?auto=1&amp;add="></code></p>
+      <p>Build the address in a <b>URL</b> action (link, then the URL Encoded Text), then add <b>Open URLs</b> after it. Name it "Add to planner." Now "Hey Siri, add to planner," then say "dentist Thursday at 3," and it's added. Leave out <code>auto=1&amp;</code> if you'd rather review suggestions first.</p>
+      <p><b>Other links:</b> <code class="link-code" data-link="?note="></code> adds a line to today's note, and <code class="link-code" data-link="?ask="></code> asks the Assistant.</p>
       <p>Shortcuts open the planner in Safari, so use Safari for the planner on your iPhone (that's where your Gemini key and sign-in live).</p>
     </details>
     <details><summary>iPhone widgets</summary>
@@ -1097,7 +1097,7 @@ body.note-typing .typing-only{display:inline-flex !important}
 "use strict";
 
 /* ---------- Config ---------- */
-const APP_VERSION = 21, APP_BUILD = "December 2, 2026";
+const APP_VERSION = 22, APP_BUILD = "December 2, 2026";
 const CONFIG = {
   CLIENT_ID: (window.PLANNER_CONFIG && window.PLANNER_CONFIG.CLIENT_ID) || "",   // set in config.js, so updates to this file don't need it
   DEFAULT_MODEL: "gemini-flash-latest",
@@ -2911,7 +2911,7 @@ function openSettings(message, tab){
   $("helpVersion").textContent = `version ${APP_VERSION} (${APP_BUILD})`;
   fillNotifySettings();
   // The Help tab shows shortcut links for this exact site.
-  const base = location.href.split("#")[0];
+  const base = location.origin + location.pathname;
   document.querySelectorAll(".link-code[data-link]").forEach((c) => (c.textContent = base + c.dataset.link.replace(/&amp;/g, "&")));
   updateChrome();
   showTab(tab || (message ? "accounts" : TABS.includes(store.get("gc.settingsTab")) ? store.get("gc.settingsTab") : "look"));
@@ -3246,6 +3246,16 @@ function setHashQuietly(hash){
      #/note?text=...       append a line to today's note
      #/ask?text=...        ask the Assistant
    Each runs once, then the address switches to the page it opened. */
+/* The same actions as plain query links, which Shortcuts turns into a URL more reliably:
+     ?add=...  ?note=...  ?ask=...   (add &auto=1 to add without reviewing)
+   They're converted to the # form, and the query is removed so a reload doesn't run them again. */
+function linkFromSearch(){
+  const q = new URLSearchParams(location.search);
+  const k = ["add", "note", "ask"].find((x) => q.has(x)); if (!k) return;
+  const p = new URLSearchParams(); p.set("text", q.get(k) || ""); if (q.get("auto") === "1") p.set("auto", "1");
+  const hash = `#/${k}?${p.toString()}`;
+  try { history.replaceState(null, "", location.pathname + hash); } catch { location.hash = hash; }
+}
 function runLinkAction(){
   const am = location.hash.match(/^#\/(add|note|ask)\?(.*)$/);
   if (!am) return false;
@@ -5055,6 +5065,7 @@ function init(){
   if (saved && saved.exp > Date.now() + 30000) { state.token = saved.token; state.tokenExp = saved.exp; }
   if (store.get("gc.connected")) { state.demo = false; loadCache(); } else loadDemo();
 
+  linkFromSearch();
   pagesDb = loadPages(); layout = activePage().layout; persistPages(); renderPageName();
   migrateScratchpads();
   bind(); buildBoard(); render(); updateChrome(); route();

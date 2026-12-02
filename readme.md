@@ -2,10 +2,11 @@
 
 A personal planner on top of Google Calendar, Google Tasks, and Gemini, built as a website you can use from any device.
 
-**Current version: 21** (December 2, 2026). The version number is shown in **Settings** next to the title, and in **Settings → Help**. If it doesn't change after you upload a new `index.html`, your browser is still showing the old copy (add `?v=21` to the address to skip the wait).
+**Current version: 22** (December 2, 2026). The version number is shown in **Settings** next to the title, and in **Settings → Help**. If it doesn't change after you upload a new `index.html`, your browser is still showing the old copy (add `?v=22` to the address to skip the wait).
 
 ## Version history
 
+- **22:** Siri Shortcut links also work in a simpler form (`?add=...`), which Shortcuts converts to a web address more reliably.
 - **21:** Assistant chat tabs and two modes (Planning and General help); a Notifications tab with reminders that arrive through the Google Calendar app; simpler note typing on phones; version numbers in Settings.
 - **20:** Version label added to Help.
 - **19:** Siri Shortcut links, the Scriptable widget script, steadier notes header, settings tabs that only swipe sideways on phones.
@@ -106,13 +107,22 @@ Reminders come through the **Google Calendar** app on your phone (or Apple Calen
 
 ## Siri and Shortcuts
 
-The planner understands three special links, which the Shortcuts app can open (and Siri can run):
+The planner understands three links that the Shortcuts app can open (and Siri can run):
 
-- `https://YOUR-USERNAME.github.io/planner/#/add?auto=1&text=...` adds events and tasks with the AI. Leave out `auto=1&` to review them before they're added.
-- `.../#/note?text=...` adds a line to today's note.
-- `.../#/ask?text=...` asks the Assistant.
+- `https://YOUR-USERNAME.github.io/planner/?auto=1&add=...` adds events and tasks with the AI. Leave out `auto=1&` to review them before they're added.
+- `.../planner/?note=...` adds a line to today's note.
+- `.../planner/?ask=...` asks the Assistant.
 
-To make "Hey Siri, add to planner": in Shortcuts tap **+**, add **Ask for Input** (Text), then **URL Encode**, then **Open URLs** with the add link and the encoded text at the end, and name it "Add to planner." **Settings → Help → Siri and Shortcuts** shows the exact links for your site. Shortcuts open the planner in Safari, so keep using the planner in Safari on your iPhone.
+(The older `#/add?text=...` form still works too.)
+
+To make "Hey Siri, add to planner," build a shortcut with four actions, in this order:
+
+1. **Ask for Input** (Text), with a prompt like "What should I add?"
+2. **URL Encode**, using **Provided Input**.
+3. **URL**, containing the add link with **URL Encoded Text** inserted at the end, after `add=`.
+4. **Open URLs**, using the **URL** from step 3.
+
+Building the address in its own **URL** action matters: typing the link straight into Open URLs can fail with "couldn't convert from Rich Text to URL." Name the shortcut "Add to planner." **Settings → Help → Siri and Shortcuts** shows the exact links for your site. Shortcuts opens the planner in Safari, so keep using the planner in Safari on your iPhone.
 
 ## iPhone widgets
 
