@@ -371,6 +371,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 /* Settings: tabs, with Appearance previewing live behind a lighter backdrop */
 #settings{width:min(900px, calc(100vw - 24px))}
 #settings.look-mode::backdrop{background:rgba(10,16,26,.25)}
+.ver{font-size:.75rem;font-weight:700;color:var(--muted);vertical-align:3px;margin-left:4px}
 .set-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .tabs{display:flex;gap:2px;margin:12px 0 4px;border-bottom:1px solid var(--rule);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain}
 @media (max-width:759px){
@@ -465,12 +466,18 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .note-panel .day-sched[open]{max-height:min(30vh, 320px);overflow-y:auto}
 .typing-only{display:none !important}
 body.note-typing .typing-only{display:inline-flex !important}
-body.note-typing #notesEditor > .note-panel{position:fixed;left:0;right:0;top:0;z-index:70;margin:0;border:0;border-radius:0;box-shadow:none;
-  padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:var(--surface)}
-body.note-typing #notesEditor .editor-head,body.note-typing #notesEditor .day-sched,body.note-typing #notesEditor .note-foot{display:none}
-body.note-typing #notesEditor .editor-title{font-size:1.25rem;margin:2px 0}
-body.note-typing [data-note-pin],body.note-typing [data-note-del],body.note-typing #noteFolder{display:none}
-body.note-typing #notesEditor .note-tools{padding:6px 0}
+/* Phones: the note is a normal part of the page that grows as you write, so Safari keeps the cursor above the keyboard
+   on its own (the way Apple Notes behaves). The tool row stays pinned at the top while you scroll. */
+@media (max-width:799px){
+  .notes-layout{height:auto !important;min-height:0}
+  .notes-editor > .panel{flex:none}
+  .notes-view .note-panel{display:block}
+  .notes-view .note-body{overflow:hidden;min-height:55vh;padding-bottom:0}
+  .notes-view .note-tools{position:sticky;top:env(safe-area-inset-top);z-index:6;margin:0 calc(var(--pad) * -1);padding:8px var(--pad);
+    background:color-mix(in srgb, var(--surface) 94%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  body.note-typing .notes-view .note-panel{padding-bottom:45vh}   /* room to scroll the line you're on up above the keyboard */
+  body.note-typing [data-note-pin],body.note-typing [data-note-del],body.note-typing #noteFolder{display:none}
+}
 @media (max-width:699px){
   .notes-top{margin:0 0 10px;gap:6px 8px}
   .notes-top h1{font-size:1.6rem}
@@ -527,7 +534,7 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
 .day-sched .rail{margin-top:6px}
 .note-tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0}
 .note-body{display:block;flex:1;width:100%;min-height:calc(1.75em * 4);margin:0;padding:0;border:0;resize:none;background-color:transparent;font-size:1.06rem;line-height:1.75;
-  background-attachment:local;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(1.75em * 3)}
+  background-attachment:local;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(1.75em * 2)}
 .note-body:focus{outline:none}
 :root:not([data-paper="plain"]):not([data-paper="dots"]) .note-body{
   background-image:linear-gradient(to bottom, transparent calc(1.75em - 1px), color-mix(in srgb, var(--event) 20%, var(--rule)) calc(1.75em - 1px));background-size:100% 1.75em}
@@ -624,6 +631,17 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
 .as-reply ul:not(.props),.as-reply ol{margin:0 0 8px;padding-left:1.3em;max-width:72ch}
 .as-reply li{margin:2px 0}
 .as-starters{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 2px}
+.as-starters:empty{display:none}
+.as-tabs{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:0 0 10px;margin-bottom:6px;border-bottom:1px solid var(--rule);scrollbar-width:none;touch-action:pan-x;flex:none}
+.as-tabs::-webkit-scrollbar{display:none}
+.as-tab{display:flex;align-items:center;flex:none;max-width:220px;border:1px solid var(--rule);border-radius:999px;background:var(--paper)}
+.as-tab.on{border-color:var(--event);background:color-mix(in srgb, var(--event) 14%, var(--surface))}
+.as-tab-open{display:flex;align-items:center;gap:6px;min-width:0;padding:.35em .2em .35em .8em;border:0;background:none;font:inherit;font-weight:600;font-size:.88rem;color:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.as-tab-x{flex:none;width:28px;height:28px;border:0;background:none;border-radius:50%;color:var(--muted);cursor:pointer;font-size:1.05rem;line-height:1}
+.as-tab-x:hover{color:var(--danger)}
+.as-tab-new{flex:none;border:1px dashed var(--rule);border-radius:999px;background:none;padding:.35em .9em;font:inherit;font-weight:600;font-size:.88rem;color:var(--muted);cursor:pointer}
+.mode-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--event)}
+.mode-dot.general{background:var(--acc-violet, #6A4BC4)}
 .as-starters .fchip{opacity:1}
 
 .as-side h2{font-size:1.1rem;margin:0 0 4px}
@@ -780,10 +798,14 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
   <div id="assistantView" class="as-view" hidden>
     <header class="notes-top">
       <h1>Assistant</h1>
-      <div class="notes-sync"><button id="asPrefsBtn" class="btn small">Preferences</button><button id="asClear" class="btn small">Start over</button></div>
+      <div class="notes-sync">
+        <div class="seg" role="group" aria-label="Assistant mode"><button class="seg-btn" data-as-mode="plan">Planning</button><button class="seg-btn" data-as-mode="general">General help</button></div>
+        <button id="asPrefsBtn" class="btn small">Preferences</button>
+      </div>
     </header>
     <div class="as-layout">
       <section class="panel as-chat" aria-label="Conversation">
+        <div id="asTabs" class="as-tabs" role="tablist" aria-label="Chats"></div>
         <div id="asLog" class="as-log" aria-live="polite"></div>
         <div id="asStarters" class="as-starters" aria-label="Ideas to ask"></div>
         <div class="composer">
@@ -829,13 +851,14 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
 <!-- Settings (Appearance lives here as a tab) -->
 <dialog id="settings" aria-labelledby="setH">
   <div class="set-head">
-    <h2 id="setH" tabindex="-1">Settings</h2>
+    <h2 id="setH" tabindex="-1">Settings <span class="ver" id="appVersion"></span></h2>
     <span class="dialog-msg" id="setScope">Saved on this device</span>
   </div>
   <p id="settingsMsg" class="dialog-msg" hidden></p>
   <div class="tabs" role="tablist" aria-label="Settings sections" aria-orientation="vertical">
     <button class="tab" role="tab" id="tab-look" aria-controls="pane-look" data-tab="look">Appearance</button>
     <button class="tab" role="tab" id="tab-planner" aria-controls="pane-planner" data-tab="planner">Planner</button>
+    <button class="tab" role="tab" id="tab-notify" aria-controls="pane-notify" data-tab="notify">Notifications</button>
     <button class="tab" role="tab" id="tab-assistant" aria-controls="pane-assistant" data-tab="assistant">Assistant</button>
     <button class="tab" role="tab" id="tab-accounts" aria-controls="pane-accounts" data-tab="accounts">Google and AI</button>
     <button class="tab" role="tab" id="tab-help" aria-controls="pane-help" data-tab="help">Help</button>
@@ -881,6 +904,17 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
     <div class="inline-actions"><button id="signOutBtn" class="btn small danger">Disconnect Google</button></div>
   </section>
 
+  <section class="pane" role="tabpanel" id="pane-notify" aria-labelledby="tab-notify" data-pane="notify" hidden>
+    <h3 class="pane-title">How notifications reach your phone</h3>
+    <p class="dialog-msg">The planner sets reminders on your Google Calendar events, and the <b>Google Calendar</b> app on your phone shows them as notifications, even when the planner is closed. Install it and allow its notifications. (Apple's Calendar app works too if your Google account is added to it.)</p>
+    <label class="field"><span>Events you add or edit here</span><select id="nfEvents" class="nf-sel"></select>
+      <small>Each event's editor also has its own Reminder setting.</small></label>
+    <label class="field"><span>Events the AI adds</span><select id="nfAi" class="nf-sel"></select></label>
+    <label class="field"><span>Tasks with a start and end time</span><select id="nfBlocks" class="nf-sel"></select>
+      <small>These tasks block time on your calendar, so the reminder comes from that time block.</small></label>
+    <p class="dialog-msg">Google doesn't let other apps set reminders on tasks themselves. To be reminded about a task, give it a start and an Until time.</p>
+  </section>
+
   <section class="pane" role="tabpanel" id="pane-assistant" aria-labelledby="tab-assistant" data-pane="assistant" hidden>
         
           <h3 class="pane-title">Your preferences</h3>
@@ -915,7 +949,7 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
 
   <section class="pane help" role="tabpanel" id="pane-help" aria-labelledby="tab-help" data-pane="help" hidden>
     <h3 class="pane-title">How to use your planner</h3>
-    <p class="dialog-msg">You're on <b>version 20</b> (December 2, 2026). If this number doesn't change after you upload a new index.html, your browser is still showing the old copy.</p>
+    <p class="dialog-msg">You're on <b id="helpVersion"></b>. If this number doesn't change after you upload a new index.html, your browser is still showing the old copy.</p>
     <p class="dialog-msg">Tap a topic to open it.</p>
     <details open><summary>Getting around</summary>
       <p>The tabs switch between <b>Planner</b> (your widgets), <b>Calendar</b>, <b>Notes</b>, and <b>Assistant</b>. On a phone they sit at the bottom and slide away while you scroll down; scroll up a little to bring them back.</p>
@@ -1063,6 +1097,7 @@ body.note-typing #notesEditor .note-tools{padding:6px 0}
 "use strict";
 
 /* ---------- Config ---------- */
+const APP_VERSION = 21, APP_BUILD = "December 2, 2026";
 const CONFIG = {
   CLIENT_ID: (window.PLANNER_CONFIG && window.PLANNER_CONFIG.CLIENT_ID) || "",   // set in config.js, so updates to this file don't need it
   DEFAULT_MODEL: "gemini-flash-latest",
@@ -1100,7 +1135,8 @@ const LOOK_DEFAULTS = { theme: "auto", tone: "slate", accent: "blue", now: "yell
                         fill: "plain", contrast: "standard" };
 const savedSettings = getJSON("gc.settings", {});
 const settings = Object.assign({ clientId: "", geminiKey: "", model: CONFIG.DEFAULT_MODEL, taskListId: "", eventCalId: "",
-                                 syncGroup: "", syncLook: true, syncLayout: true, syncPlanner: true, weekStart: 0 }, savedSettings);
+                                 syncGroup: "", syncLook: true, syncLayout: true, syncPlanner: true, weekStart: 0,
+                                 notify: { events: "default", blocks: "10", ai: "same" } }, savedSettings);
 settings.look = { ...LOOK_DEFAULTS, ...(savedSettings.theme ? { theme: savedSettings.theme } : {}),
                   ...(savedSettings.density ? { density: savedSettings.density } : {}), ...(savedSettings.look || {}) };
 delete settings.theme; delete settings.density;
@@ -1287,7 +1323,7 @@ function normEvent(e, cal){
     start: allDay ? parseYmd(e.start.date) : new Date(e.start.dateTime),
     end: allDay ? parseYmd(e.end.date) : new Date(e.end.dateTime || e.start.dateTime),
     location: e.location || "", details: stripHtml(e.description), link: e.htmlLink || "",
-    calId: cal.id, color: cal.color || "",
+    calId: cal.id, color: cal.color || "", reminder: reminderFrom(e),
   };
 }
 function normTask(t, list){
@@ -2708,6 +2744,7 @@ async function createItem(it){
     const body = { summary: it.title };
     if (it.location) body.location = it.location;
     if (it.notes) body.description = it.notes;
+    if (aiReminder() !== "default") body.reminders = reminderBody(aiReminder());
     if (it.allDay || !it.startTime) { body.start = { date: it.date }; body.end = { date: ymd(addDays(parseYmd(it.date), 1)) }; }
     else {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -2835,7 +2872,7 @@ function rerenderLook(L){
   scroller.scrollTop = top;
 }
 
-const TABS = ["look", "planner", "assistant", "accounts", "data", "help"];
+const TABS = ["look", "planner", "notify", "assistant", "accounts", "data", "help"];
 function showTab(tab){
   for (const t of TABS) {
     const btn = $("tab-" + t), on = t === tab;
@@ -2870,6 +2907,9 @@ function openSettings(message, tab){
   syncState.pendingNew = null;
   fillSyncPane();
   fillAsSettings();
+  $("appVersion").textContent = `Version ${APP_VERSION}`;
+  $("helpVersion").textContent = `version ${APP_VERSION} (${APP_BUILD})`;
+  fillNotifySettings();
   // The Help tab shows shortcut links for this exact site.
   const base = location.href.split("#")[0];
   document.querySelectorAll(".link-code[data-link]").forEach((c) => (c.textContent = base + c.dataset.link.replace(/&amp;/g, "&")));
@@ -2890,6 +2930,9 @@ function closeSettings(save){
     settings.eventCalId = $("setCal").value;
     settings.look = readLookForm();
     saveAsSettings();
+    const nfBefore = JSON.stringify(notifyPrefs());
+    settings.notify = { events: $("nfEvents").value, ai: $("nfAi").value, blocks: $("nfBlocks").value };
+    if (JSON.stringify(settings.notify) !== nfBefore) bumpSync("planner");
     const group = $("syncGroup").value;
     if (group !== settings.syncGroup) {
       settings.syncGroup = group;
@@ -3385,21 +3428,12 @@ function sizeNotesLayout(){
   const vh = document.body.classList.contains("kb-open") ? window.innerHeight : (window.visualViewport?.height || window.innerHeight);
   const bar = matchMedia("(max-width: 699px)").matches ? 84 : 0;   // room for the phone tab bar
   el.style.setProperty("--notes-h", Math.max(320, vh - top - 16 - bar) + "px");
-  placeNoteTyping();
+  if (phoneNotes()) grow($("noteBody"));
 }
-/* On a phone, typing in a note switches to a full-screen writing view that sits exactly above the keyboard. */
+const phoneNotes = () => matchMedia("(max-width: 799px)").matches;
+/* On a phone, typing just shows a Done button and makes a little extra room at the bottom; the browser does the rest. */
 function setNoteTyping(on){
-  on = !!on && matchMedia("(max-width: 799px)").matches && !$("notesView").hidden && !!currentNoteId;
-  document.body.classList.toggle("note-typing", on);
-  placeNoteTyping();
-}
-function placeNoteTyping(){
-  const p = document.querySelector("#notesEditor > .note-panel"); if (!p) return;
-  if (!document.body.classList.contains("note-typing")) { p.style.top = ""; p.style.height = ""; return; }
-  const vv = window.visualViewport;
-  p.style.top = (vv ? vv.offsetTop : 0) + "px";
-  p.style.height = (vv ? vv.height : window.innerHeight) + "px";
-  requestAnimationFrame(() => keepCaretVisible($("noteBody")));
+  document.body.classList.toggle("note-typing", !!on && phoneNotes() && !$("notesView").hidden && !!currentNoteId);
 }
 function crumbsHtml(fid, last = false){
   const chain = folderChain(fid);
@@ -3432,22 +3466,6 @@ function renderFolderView(){
     ${notes.length ? `<h3 class="pane-title">Notes</h3><div class="fv-grid">${notes.map(card).join("")}</div>`
       : `<p class="empty">${kids.length ? "No notes directly in this folder." : "This folder is empty. Add a note or a folder inside it."}</p>`}
   </div>`;
-}
-/* Keeps the line you're typing on visible inside a scrolling note, with a little room below it, even right above
-   the iPhone keyboard. Measures where the cursor is using an invisible copy of the text. */
-let caretMirror = null;
-function keepCaretVisible(ta){
-  if (!ta || document.activeElement !== ta || ta.scrollHeight <= ta.clientHeight + 1) return;
-  const cs = getComputedStyle(ta);
-  if (!caretMirror) { caretMirror = document.createElement("div"); caretMirror.setAttribute("aria-hidden", "true"); document.body.appendChild(caretMirror); }
-  const m = caretMirror;
-  m.style.cssText = `position:absolute;visibility:hidden;left:-9999px;top:0;white-space:pre-wrap;overflow-wrap:break-word;word-break:break-word;box-sizing:border-box;
-    width:${ta.clientWidth}px;font:${cs.font};letter-spacing:${cs.letterSpacing};line-height:${cs.lineHeight};padding:${cs.padding};border:0;tab-size:${cs.tabSize}`;
-  m.textContent = ta.value.slice(0, ta.selectionEnd);
-  const mark = document.createElement("span"); mark.textContent = "\u200b"; m.appendChild(mark);
-  const line = parseFloat(cs.lineHeight) || 28, top = mark.offsetTop, room = line * 2;
-  if (top + line + room > ta.scrollTop + ta.clientHeight) ta.scrollTop = top + line + room - ta.clientHeight;
-  else if (top < ta.scrollTop + line * 0.5) ta.scrollTop = Math.max(0, top - line);
 }
 function grow(ta){ if (!ta) return; ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
 async function makeFolder(parent = ""){
@@ -3548,7 +3566,7 @@ function bindNotes(){
   });
   const ed = $("notesEditor");
   ed.addEventListener("input", (e) => {
-    if (e.target.id === "noteBody") { const n = ensureNote(currentNoteId); n.body = e.target.value; touchNote(n); requestAnimationFrame(() => keepCaretVisible(e.target)); }
+    if (e.target.id === "noteBody") { const n = ensureNote(currentNoteId); n.body = e.target.value; touchNote(n); if (phoneNotes()) grow(e.target); }
     else if (e.target.id === "noteTitle") { const n = ensureNote(currentNoteId); n.title = e.target.value; touchNote(n); }
   });
   ed.addEventListener("keydown", (e) => {
@@ -3638,10 +3656,6 @@ function bindNotes(){
   document.addEventListener("click", (e) => { if (e.target.closest("[data-new-note]")) newNote(); });
   window.addEventListener("resize", () => { sizeNotesLayout(); document.querySelectorAll(".note-input.fit").forEach(grow); });
   window.visualViewport?.addEventListener("resize", sizeNotesLayout);
-  window.visualViewport?.addEventListener("scroll", placeNoteTyping);
-  // Moving the cursor (taps, arrow keys) and the keyboard opening also keep it in view.
-  document.addEventListener("selectionchange", () => { const a = document.activeElement; if (a?.id === "noteBody") keepCaretVisible(a); });
-  window.visualViewport?.addEventListener("resize", () => setTimeout(() => keepCaretVisible($("noteBody")), 60));
   ed.addEventListener("focusin", (e) => { if (e.target.id === "noteBody" || e.target.id === "noteTitle") setNoteTyping(true); });
   ed.addEventListener("focusout", () => setTimeout(() => { if (!$("notesEditor").contains(document.activeElement)) setNoteTyping(false); }, 120));
   ed.addEventListener("click", (e) => { if (e.target.closest("[data-note-done]")) { document.activeElement?.blur(); setNoteTyping(false); } });
@@ -3676,11 +3690,11 @@ const partOn = (part) => ({ look: settings.syncLook, layout: settings.syncLayout
 function currentPart(part){
   if (part === "look") return { ...settings.look };
   if (part === "layout") { if (pagesDb) activePage().layout = layout; return { pages: JSON.parse(JSON.stringify(pagesDb ? pagesDb.pages : [{ id: "p-main", name: "Main", layout }])) }; }
-  return { eventCalId: settings.eventCalId || "", taskListId: settings.taskListId || "", weekStart: weekStart(), asPrefs: asPrefs() };
+  return { eventCalId: settings.eventCalId || "", taskListId: settings.taskListId || "", weekStart: weekStart(), asPrefs: asPrefs(), notify: notifyPrefs() };
 }
 function applyPart(part, data){
   if (part === "look") { settings.look = { ...LOOK_DEFAULTS, ...data }; saveSettings(); applyLook(); return; }
-  if (part === "planner") { settings.eventCalId = data.eventCalId || ""; settings.taskListId = data.taskListId || ""; settings.weekStart = +data.weekStart || 0; if (data.asPrefs) settings.asPrefs = data.asPrefs; saveSettings(); if (!$("assistantView").hidden) renderAssistant(); return; }
+  if (part === "planner") { settings.eventCalId = data.eventCalId || ""; settings.taskListId = data.taskListId || ""; settings.weekStart = +data.weekStart || 0; if (data.asPrefs) settings.asPrefs = data.asPrefs; if (data.notify) settings.notify = data.notify; saveSettings(); if (!$("assistantView").hidden) renderAssistant(); return; }
   syncState.applying = true;
   try {
     if (Array.isArray(data?.pages) && data.pages.length) {
@@ -4051,7 +4065,33 @@ function bindCalendar(){
 /* ---------- Assistant: a planning helper that can read your events, tasks, and notes ----------
    Each question sends a compact summary of what you allow (below the chat) to Gemini. It can suggest events and
    tasks, and text to add to a note; nothing changes until you tap Add. */
-const asState = { log: getJSON("gc.asLog", []), history: getJSON("gc.asHistory", []), busy: false, status: "" };
+/* Several conversations, each with its own mode ("plan" for scheduling, "general" for anything else). */
+const AS_MODES = {
+  plan:    { label: "Planning", hello: "What should we plan?", hint: "Ask about your week, find free time, or turn a note into a plan. Suggestions only get added when you tap Add.",
+             starters: ["Plan my day", "What's due this week?", "Find free time to study this week", "Turn today's note into tasks", "Help me get ready for my busiest day"] },
+  general: { label: "General help", hello: "What can I help with?", hint: "Ask anything: explain a concept, quiz you, help write something, or think through a decision. It can still add things to your planner if you ask.",
+             starters: ["Explain something I'm studying", "Quiz me on a topic", "Help me write an email", "Break a big project into steps", "Help me think through a decision"] },
+};
+const shortTitle = (t) => { const s = t.replace(/\s+/g, " ").trim(); return s.length > 28 ? s.slice(0, 27).trimEnd() + "…" : s || "New chat"; };
+function loadChats(){
+  const c = getJSON("gc.asChats", null);
+  if (c && Array.isArray(c.chats) && c.chats.length) {
+    for (const ch of c.chats) { ch.log = ch.log || []; ch.history = ch.history || []; ch.mode = AS_MODES[ch.mode] ? ch.mode : "plan"; }
+    if (!c.chats.some((ch) => ch.id === c.active)) c.active = c.chats[0].id;
+    return c;
+  }
+  const log = getJSON("gc.asLog", []), history = getJSON("gc.asHistory", []), first = log.find((m) => m.role === "user");
+  const id = "c-" + Date.now().toString(36);
+  return { active: id, chats: [{ id, title: first ? shortTitle(first.text) : "New chat", titled: !!first, mode: "plan", log, history, updated: Date.now() }] };
+}
+const asChats = loadChats();
+const activeChat = () => asChats.chats.find((c) => c.id === asChats.active) || asChats.chats[0];
+const asState = {
+  busyId: null, status: "",
+  get log(){ return activeChat().log; }, set log(v){ activeChat().log = v; },
+  get history(){ return activeChat().history; }, set history(v){ activeChat().history = v; },
+  get busy(){ return this.busyId === activeChat().id; },
+};
 const asSources = () => ({ events: true, tasks: true, notes: true, ...getJSON("gc.asSources", {}) });
 const AS_PREF_DEFAULTS = { start: "08:00", end: "22:00", focus: "none", block: 60, brk: 15, free: [], length: "short", other: "" };
 const asPrefs = () => ({ ...AS_PREF_DEFAULTS, ...(settings.asPrefs || {}) });
@@ -4066,8 +4106,25 @@ function prefsText(){
   if (p.other.trim()) lines.push(`- Other things to keep in mind: ${p.other.trim().replace(/\n+/g, " ")}`);
   return lines.join("\n");
 }
-const saveAs = () => { store.set("gc.asLog", JSON.stringify(asState.log.slice(-40))); store.set("gc.asHistory", JSON.stringify(asState.history.slice(-12))); };
-const AS_STARTERS = ["Plan my day", "What's due this week?", "Find free time to study this week", "Turn today's note into tasks", "Help me get ready for my busiest day"];
+const saveAs = () => store.set("gc.asChats", JSON.stringify({ active: asChats.active,
+  chats: asChats.chats.slice(-20).map((c) => ({ ...c, log: c.log.slice(-40), history: c.history.slice(-12) })) }));
+function newChat(mode = activeChat()?.mode || "plan"){
+  const id = "c-" + newId();
+  asChats.chats.push({ id, title: "New chat", titled: false, mode, log: [], history: [], updated: Date.now() });
+  asChats.active = id; saveAs(); renderAssistant();
+  if (!phoneNotes()) $("asInput").focus();
+}
+function closeChat(id){
+  const i = asChats.chats.findIndex((c) => c.id === id); if (i < 0 || asState.busyId === id) return;
+  const [gone] = asChats.chats.splice(i, 1);
+  if (!asChats.chats.length) asChats.chats.push({ id: "c-" + newId(), title: "New chat", titled: false, mode: gone.mode, log: [], history: [], updated: Date.now() });
+  if (asChats.active === id) asChats.active = asChats.chats[Math.max(0, i - 1)].id;
+  saveAs(); renderAssistant();
+  if (gone.log.length) toast(`Closed "${gone.title}"`, false, { label: "Undo", fn: () => {
+    asChats.chats = asChats.chats.filter((c) => c.log.length || c.titled);   // drop an empty placeholder chat
+    asChats.chats.splice(Math.min(i, asChats.chats.length), 0, gone); asChats.active = gone.id; saveAs(); renderAssistant();
+  } });
+}
 
 function mdLite(t){
   const inline = (s) => s.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
@@ -4109,11 +4166,16 @@ function assistantContext(){
   return parts.join("\n\n") || "(The person hasn't shared any events, tasks, or notes.)";
 }
 
-function assistantPrompt(){
+function assistantPrompt(mode = "plan"){
   const now = new Date(), tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return `You are a friendly, practical planning assistant inside the person's personal planner app.
+  const intro = mode === "general"
+    ? `You are a friendly, knowledgeable assistant inside the person's personal planner app. Help with whatever they ask: explaining things,
+studying and quizzing, writing, brainstorming, advice, or everyday questions. Their events, tasks, and notes are below in case they're relevant;
+bring them up only when they actually help. If they ask you to add, change, or remove something in their planner, use the fields below as usual.`
+    : `You are a friendly, practical planning assistant inside the person's personal planner app.
 You can see their calendar events, open tasks, and notes below (only what they chose to share). Use them to help plan days and weeks,
-find free time, spot conflicts and deadlines, break big things into steps, and suggest what to do first.
+find free time, spot conflicts and deadlines, break big things into steps, and suggest what to do first.`;
+  return `${intro}
 
 Now: ${now.toLocaleDateString("en-US", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}, ${fmtTime(now)} (${tz}).
 Calendars that events can go on: ${writableCals().map((c) => c.title).join(", ") || "the main calendar"}.
@@ -4129,8 +4191,8 @@ Respond with ONLY a JSON object, no markdown fences:
 {"reply": string, "items": [{"kind": "event" or "task", "title": string, "date": "YYYY-MM-DD" or null, "startTime": "HH:MM" or null, "endTime": "HH:MM" or null, "allDay": boolean, "location": string, "notes": string, "calendar": string, "list": string, "importance": "high" or "medium" or "low" or ""}], "noteAdds": [{"note": string, "text": string}], ${EDIT_SCHEMA}}
 
 Rules:
-- "reply" is your answer, following the reply-length preference. You may use "- " bullet lines, "1. " numbered lines, and **bold**. No headings or tables.
-- Base everything on the data above. Never invent events, tasks, or notes. If something isn't in the data, say you can't see it.
+- "reply" is your answer${mode === "general" ? ". Make it as thorough as the question needs and no longer" : ", following the reply-length preference"}. You may use "- " bullet lines, "1. " numbered lines, and **bold**. No headings or tables.
+- Never invent events, tasks, or notes that aren't in the data above. If something isn't there, say you can't see it.
 - When you suggest specific new events or tasks (like study blocks or steps of a project), put them in "items" so the person can add them with one tap. Don't claim they were added.
 - Suggest at most 8 items at a time. Don't schedule over existing events, and respect times the person mentions.
 - "noteAdds" puts text into a note when the person asks for it or when a written plan would clearly help. "note" is "today", a date as YYYY-MM-DD, or the exact title of a note above (a new title creates a new note). Keep "text" ready to paste, using "☐ " for checklist lines.
@@ -4142,30 +4204,33 @@ ${EDIT_RULES}
 async function sendAssistant(textArg, opts = {}){
   const input = $("asInput");
   const text = (textArg ?? input.value).trim();
-  if (!text || asState.busy) return;
+  const chat = activeChat();
+  if (!text || asState.busyId) return;
   if (!settings.geminiKey) { openSettings("Add a Gemini API key to use the assistant.", "accounts"); return; }
   if (textArg === undefined) input.value = "";
-  asState.log.push({ role: "user", text });
-  asState.history.push({ role: "user", text });
-  asState.busy = true; asState.status = "Reading your planner…"; renderAssistant();
+  chat.log.push({ role: "user", text });
+  chat.history.push({ role: "user", text });
+  if (!chat.titled) { chat.title = shortTitle(text); chat.titled = true; }
+  chat.updated = Date.now();
+  asState.busyId = chat.id; asState.status = "Reading your planner…"; renderAssistant();
   try {
     if (asSources().events && !state.demo && tokenValid()) { const t0 = startOfDay(new Date()); await ensureCalRange(addDays(t0, -7), addDays(t0, 43)); }
     asState.status = "Thinking…"; renderAssistant();
-    const { raw, parsed } = await callGemini(assistantPrompt(), asState.history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+    const { raw, parsed } = await callGemini(assistantPrompt(chat.mode), chat.history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
       (msg) => { asState.status = msg; renderAssistant(); });
-    asState.history.push({ role: "model", text: raw });
+    chat.history.push({ role: "model", text: raw });
     const items = cleanItems(parsed.items);
     const adds = (Array.isArray(parsed.noteAdds) ? parsed.noteAdds : []).map((n) => ({ note: String(n.note || "today").trim(), text: String(n.text || "").trim(), status: "pending" })).filter((n) => n.text).slice(0, 4);
-    asState.log.push({ role: "ai", text: String(parsed.reply || "Here's what I found."), prop: items.length ? { items, status: "pending" } : null, adds, edits: cleanEdits(parsed.edits, parsed.deletes) });
-    if (opts.auto && items.length) { const p = asState.log[asState.log.length - 1].prop; setTimeout(() => addProposalTo(p, () => { saveAs(); renderAssistant(); }), 0); }
+    chat.log.push({ role: "ai", text: String(parsed.reply || "Here's what I found."), prop: items.length ? { items, status: "pending" } : null, adds, edits: cleanEdits(parsed.edits, parsed.deletes) });
+    if (opts.auto && items.length) { const p = chat.log[chat.log.length - 1].prop; setTimeout(() => addProposalTo(p, () => { saveAs(); renderAssistant(); }), 0); }
     const first = items.filter((it) => it.date).map((it) => parseYmd(it.date)).sort((a, b) => a - b)[0];
-    if (first) asCal.start = startOfWeek(first);
+    if (first && chat === activeChat()) asCal.start = startOfWeek(first);
   } catch (err) {
-    asState.history.pop();
-    asState.log.push({ role: "error", text: err.message, retry: text });
+    chat.history.pop();
+    chat.log.push({ role: "error", text: err.message, retry: text });
   } finally {
-    asState.history = asState.history.slice(-12);
-    asState.busy = false; asState.status = "";
+    chat.history = chat.history.slice(-12);
+    asState.busyId = null; asState.status = "";
     saveAs(); renderAssistant();
   }
 }
@@ -4201,9 +4266,16 @@ function applyNoteAdd(i, j){
 }
 function renderAssistant(){
   const el = $("asLog"); if (!el) return;
+  const chat = activeChat(), mode = AS_MODES[chat.mode];
+  $("asTabs").innerHTML = asChats.chats.map((c) => `<div class="as-tab${c.id === chat.id ? " on" : ""}">
+      <button class="as-tab-open" role="tab" aria-selected="${c.id === chat.id}" data-chat="${esc(c.id)}"><span class="mode-dot ${c.mode}" aria-hidden="true"></span>${esc(c.title)}${asState.busyId === c.id ? " …" : ""}</button>
+      <button class="as-tab-x" data-chat-close="${esc(c.id)}" aria-label="Close ${esc(c.title)}"${asState.busyId === c.id ? " disabled" : ""}>×</button></div>`).join("")
+    + `<button class="as-tab-new" data-chat-new>+ New chat</button>`;
+  document.querySelectorAll("[data-as-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.asMode === chat.mode));
+  $("asInput").placeholder = chat.mode === "general" ? "Ask anything" : "Ask about your week, or what to do first";
   if (!asState.log.length && !asState.busy) {
-    el.innerHTML = `<div class="as-empty"><p class="as-hello">What should we plan?</p>
-      <p class="hint">Ask about your week, find free time, or turn a note into a plan. Suggestions only get added when you tap Add.</p></div>`;
+    el.innerHTML = `<div class="as-empty"><p class="as-hello">${esc(mode.hello)}</p>
+      <p class="hint">${esc(mode.hint)}</p></div>`;
   } else {
     el.innerHTML = asState.log.map((m, i) => {
       if (m.role === "user") return `<div class="msg user">${esc(m.text)}</div>`;
@@ -4212,8 +4284,8 @@ function renderAssistant(){
     }).join("") + (asState.busy ? `<div class="msg thinking">${esc(asState.status || "Thinking…")}</div>` : "");
     el.scrollTop = el.scrollHeight;
   }
-  $("asStarters").innerHTML = AS_STARTERS.map((s) => `<button class="fchip on" data-as-start="${esc(s)}">${esc(s)}</button>`).join("");
-  $("asSend").disabled = asState.busy;
+  $("asStarters").innerHTML = asState.log.length ? "" : mode.starters.map((s) => `<button class="fchip on" data-as-start="${esc(s)}">${esc(s)}</button>`).join("");
+  $("asSend").disabled = !!asState.busyId;
   renderAsCalendar();
 }
 function fillAsSettings(){
@@ -4290,7 +4362,12 @@ function bindAssistant(){
   $("asPrefsBtn").addEventListener("click", () => openSettings(null, "assistant"));
   $("asSend").addEventListener("click", () => sendAssistant());
   $("asInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendAssistant(); } });
-  $("asClear").addEventListener("click", () => { asState.log = []; asState.history = []; saveAs(); renderAssistant(); $("asInput").focus(); });
+  $("asTabs").addEventListener("click", (e) => {
+    const open = e.target.closest("[data-chat]"); if (open) { asChats.active = open.dataset.chat; saveAs(); renderAssistant(); return; }
+    const x = e.target.closest("[data-chat-close]"); if (x) return closeChat(x.dataset.chatClose);
+    if (e.target.closest("[data-chat-new]")) newChat();
+  });
+  document.querySelectorAll("[data-as-mode]").forEach((b) => b.addEventListener("click", () => { activeChat().mode = b.dataset.asMode; saveAs(); renderAssistant(); }));
   $("assistantView").addEventListener("click", (e) => {
     const t = e.target;
     const st = t.closest("[data-as-start]"); if (st) return sendAssistant(st.dataset.asStart);
@@ -4366,6 +4443,7 @@ function renderItemForm(carry = {}){
       <div class="two-up">${field("Starts", `<input type="date" id="ieSD" value="${sd}">`)}${field("&nbsp;", `<input type="time" id="ieST" value="${st}" class="ie-time">`)}</div>
       <div class="two-up">${field("Ends", `<input type="date" id="ieED" value="${ed}">`)}${field("&nbsp;", `<input type="time" id="ieET" value="${et}" class="ie-time">`)}</div>`
       + field("Location", `<input id="ieLoc" value="${esc(e?.location || "")}" autocomplete="off">`)
+      + field("Reminder", reminderSelect("ieRem", e ? (e.reminder || "default") : notifyPrefs().events), "Shows as a notification from the Google Calendar app on your phone.")
       + (cals.length > 1 || readOnly ? field("Calendar", `<select id="ieCal">${(readOnly ? state.calendars : cals).map((c) => `<option value="${esc(c.id)}"${c.id === calId ? " selected" : ""}>${esc(c.title)}</option>`).join("")}</select>`) : `<input type="hidden" id="ieCal" value="${esc(calId)}">`)
       + field("Description", `<textarea id="ieDesc" rows="4">${esc(carry.notes ?? e?.details ?? "")}</textarea>`)
       + (e?.link ? `<p><a class="more" href="${esc(e.link)}" target="_blank" rel="noopener">Open in Google Calendar</a></p>` : "");
@@ -4406,7 +4484,7 @@ function readEventForm(){
   let start, end;
   if (allDay) { start = parseYmd(sd); end = addDays(parseYmd(ed), 1); if (end <= start) return { error: "The end date is before the start date." }; }
   else { start = atDate(sd, $("ieST").value || "09:00"); end = atDate(ed, $("ieET").value || $("ieST").value); if (end <= start) return { error: "The end time is before the start time." }; }
-  return { title, allDay, start, end, location: $("ieLoc").value.trim(), details: $("ieDesc").value.trim(), calId: $("ieCal").value };
+  return { title, allDay, start, end, location: $("ieLoc").value.trim(), details: $("ieDesc").value.trim(), calId: $("ieCal").value, reminder: $("ieRem")?.value };
 }
 /* For a PATCH, Google merges start and end into what's already there, so switching between all-day and timed has to
    clear the other kind explicitly; otherwise the start ends up with both a date and a time and Google rejects it. */
@@ -4414,7 +4492,9 @@ function eventBody(f, patch = false){
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const when = (d) => f.allDay ? { date: ymd(d), ...(patch ? { dateTime: null, timeZone: null } : {}) }
                                : { dateTime: localISO(d), timeZone: tz, ...(patch ? { date: null } : {}) };
-  return { summary: f.title, location: f.location, description: f.details, start: when(f.start), end: when(f.end) };
+  const body = { summary: f.title, location: f.location, description: f.details, start: when(f.start), end: when(f.end) };
+  if (f.reminder !== undefined) body.reminders = reminderBody(f.reminder);
+  return body;
 }
 function readTaskForm(){
   const title = $("ieTitle").value.trim();
@@ -4459,6 +4539,7 @@ async function patchEventCore(e, f){
     if (f.calId && f.calId !== e.calId) await gfetch(`${CAL}/calendars/${enc(e.calId)}/events/${enc(e.id)}/move?destination=${enc(f.calId)}`, { method: "POST" });
   }
   Object.assign(e, { title: f.title, start: f.start, end: f.end, allDay: f.allDay, location: f.location, details: f.details, calId: f.calId, color: cal?.color || e.color });
+  if (f.reminder !== undefined) e.reminder = f.reminder;
 }
 /* f: { title, date, time, until, importance, userNotes, listId }. t is the existing task, or null to create one. */
 async function saveTaskCore(t, f){
@@ -4467,7 +4548,7 @@ async function saveTaskCore(t, f){
   const blocks = f.date && f.time && f.until;
   if (blocks) {
     const s = atDate(f.date, f.time); let e = atDate(f.date, f.until); if (e <= s) e = addDays(e, 1);
-    const evBody = { summary: f.title, description: "Time set aside for a task in your planner.",
+    const evBody = { summary: f.title, description: "Time set aside for a task in your planner.", reminders: reminderBody(notifyPrefs().blocks),
                      start: { dateTime: localISO(s), timeZone: tz }, end: { dateTime: localISO(e), timeZone: tz } };
     if (link) {
       const L = t.link;
@@ -4697,6 +4778,30 @@ function bindPages(){
   });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("pagesDrawer").hidden) { closeDrawer(); $("menuBtn").focus(); } });
 }
+
+/* ---------- Reminders ---------- */
+const REMINDER_OPTS = [["default", "Calendar's default"], ["none", "No reminder"], ["0", "At start time"], ["5", "5 minutes before"], ["10", "10 minutes before"],
+                       ["15", "15 minutes before"], ["30", "30 minutes before"], ["60", "1 hour before"], ["120", "2 hours before"], ["1440", "1 day before"]];
+const notifyPrefs = () => ({ events: "default", blocks: "10", ai: "same", ...(settings.notify || {}) });
+function reminderBody(v){
+  if (v == null || v === "default") return { useDefault: true };
+  if (v === "none") return { useDefault: false, overrides: [] };
+  return { useDefault: false, overrides: [{ method: "popup", minutes: Math.max(0, +v) }] };
+}
+function reminderFrom(e){   // what an event from Google currently has, as one of REMINDER_OPTS
+  const r = e.reminders; if (!r || r.useDefault) return "default";
+  const pop = (r.overrides || []).find((o) => o.method === "popup") || (r.overrides || [])[0];
+  return pop ? String(pop.minutes) : "none";
+}
+const reminderSelect = (id, val, withSame = false) => `<select id="${id}">${(withSame ? [["same", "Same as events you add"], ...REMINDER_OPTS] : REMINDER_OPTS)
+  .map(([v, l]) => `<option value="${v}"${String(val) === v ? " selected" : ""}>${l}</option>`).join("")}${!REMINDER_OPTS.some(([v]) => v === String(val)) && val !== "same" ? `<option value="${esc(val)}" selected>${esc(val)} minutes before</option>` : ""}</select>`;
+function fillNotifySettings(){
+  const n = notifyPrefs();
+  $("nfEvents").outerHTML = reminderSelect("nfEvents", n.events);
+  $("nfAi").outerHTML = reminderSelect("nfAi", n.ai, true);
+  $("nfBlocks").outerHTML = reminderSelect("nfBlocks", n.blocks);
+}
+const aiReminder = () => { const n = notifyPrefs(); return n.ai === "same" ? n.events : n.ai; };
 
 /* ---------- Themed replacements for the browser's prompt() and confirm() ---------- */
 let askResolve = null;
