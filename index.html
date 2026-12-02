@@ -124,6 +124,10 @@ body:not([data-view="dash"]) #customizeBtn{display:none}
 .btn:not(:disabled):hover{border-color:color-mix(in srgb, var(--ink) 35%, var(--rule))}
 .btn.primary:not(:disabled):hover{background:color-mix(in srgb, var(--event) 85%, var(--ink))}
 .btn.danger{color:var(--danger)}
+.btn.danger-solid{background:var(--danger);border-color:var(--danger);color:#fff}
+#askDialog{width:min(440px, calc(100vw - 24px))}
+#askDialog textarea{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:14px;font-family:ui-monospace, Menlo, monospace;resize:vertical}
+#askErr{color:var(--danger)}
 .btn:disabled{opacity:.5;cursor:default}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit}
 a.btn.primary{color:var(--on-accent, #fff)}
@@ -337,11 +341,21 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .dialog-actions div{display:flex;flex-wrap:wrap;gap:8px}
 .inline-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 /* Settings: tabs, with Appearance previewing live behind a lighter backdrop */
-#settings{width:min(580px, calc(100vw - 24px))}
-#settings.look-mode::backdrop{background:rgba(10,16,26,.1)}
-@media (min-width:1000px){#settings{margin:16px 16px 16px auto;max-height:calc(100dvh - 32px)}}
+#settings{width:min(900px, calc(100vw - 24px))}
+#settings.look-mode::backdrop{background:rgba(10,16,26,.25)}
 .set-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .tabs{display:flex;gap:2px;margin:12px 0 4px;border-bottom:1px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+@media (min-width:760px){
+  #settings{height:min(780px, calc(100dvh - 48px));max-height:none;padding:0;overflow:hidden}
+  #settings[open]{display:grid;grid-template-columns:210px minmax(0, 1fr);grid-template-rows:auto auto minmax(0, 1fr) auto}
+  #settings .set-head{grid-column:1 / -1;padding:18px 22px 14px;border-bottom:1px solid var(--rule)}
+  #settings #settingsMsg{grid-column:2;margin:12px 22px 0}
+  #settings .tabs{grid-column:1;grid-row:2 / 4;flex-direction:column;margin:0;padding:12px 10px;border-bottom:0;border-right:1px solid var(--rule);overflow:auto}
+  #settings .tab{text-align:left;border-bottom:0;border-left:3px solid transparent;border-radius:0 10px 10px 0;margin:0;padding:10px 12px;white-space:normal}
+  #settings .tab[aria-selected="true"]{border-left-color:var(--event);background:color-mix(in srgb, var(--event) 12%, transparent)}
+  #settings .pane{grid-column:2;grid-row:3;overflow-y:auto;padding:4px 22px 18px;min-height:0}
+  #settings .dialog-actions{grid-column:1 / -1;margin:0;padding:14px 22px;border-top:1px solid var(--rule)}
+}
 .tabs::-webkit-scrollbar{display:none}
 .tab{border:0;background:none;padding:10px 12px;font-weight:600;font-size:.95rem;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;white-space:nowrap;border-radius:8px 8px 0 0}
 .tab:hover{color:var(--ink);background:color-mix(in srgb, var(--event) 8%, transparent)}
@@ -402,8 +416,14 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .notes-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:8px 0 20px}
 .notes-top h1{margin:0;font-size:clamp(1.9rem,4.5vw,2.6rem);font-weight:800;letter-spacing:-0.025em;line-height:1;flex:1 1 auto}
 .notes-sync{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.notes-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--gap);align-items:start}
-.notes-side{position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow-y:auto;padding:12px}
+.notes-layout{display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--gap);align-items:stretch;height:var(--notes-h, calc(100dvh - 220px));min-height:360px}
+.notes-side{overflow-y:auto;overscroll-behavior:contain;padding:12px;min-height:0}
+.notes-editor{min-height:0;display:flex;flex-direction:column}
+.notes-editor > .panel{flex:1;min-height:0}
+.note-panel{display:flex;flex-direction:column;min-height:0}
+.folder-view{overflow-y:auto}
+.notes-side #notesList > .folder > .folder-body{max-height:min(320px, 45vh);overflow-y:auto;overscroll-behavior:contain}
+.note-panel .day-sched[open]{max-height:min(30vh, 320px);overflow-y:auto}
 .notes-side input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px;margin-bottom:6px}
 .side-h{font-size:.85rem;font-weight:800;color:var(--muted);margin:14px 10px 4px}
 .note-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:9px 10px;border-radius:max(6px, calc(var(--radius) - 8px));color:inherit;text-decoration:none}
@@ -454,8 +474,8 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .day-sched summary{cursor:pointer;font-weight:800;padding:4px 0;color:var(--muted)}
 .day-sched .rail{margin-top:6px}
 .note-tools{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 0}
-.note-body{display:block;width:100%;min-height:calc(1.75em * 8);margin:0;padding:0;border:0;resize:none;background-color:transparent;font-size:1.06rem;line-height:1.75;
-  background-attachment:local;overflow:hidden}
+.note-body{display:block;flex:1;width:100%;min-height:calc(1.75em * 4);margin:0;padding:0;border:0;resize:none;background-color:transparent;font-size:1.06rem;line-height:1.75;
+  background-attachment:local;overflow-y:auto;overscroll-behavior:contain}
 .note-body:focus{outline:none}
 :root:not([data-paper="plain"]):not([data-paper="dots"]) .note-body{
   background-image:linear-gradient(to bottom, transparent calc(1.75em - 1px), color-mix(in srgb, var(--event) 20%, var(--rule)) calc(1.75em - 1px));background-size:100% 1.75em}
@@ -468,11 +488,11 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .mobile-only{display:none !important}
 @media (max-width:799px){
   .notes-layout{grid-template-columns:1fr}
-  .notes-side{position:static;max-height:none}
   .notes-view.has-note .notes-side{display:none}
   .notes-view:not(.has-note) .notes-editor{display:none}
   .mobile-only{display:inline-flex !important}
   .note-panel{padding:var(--pad)}
+  .note-panel .day-sched[open]{max-height:22vh}
 }
 
 /* Opening items from rows */
@@ -748,7 +768,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
     <span class="dialog-msg" id="setScope">Saved on this device</span>
   </div>
   <p id="settingsMsg" class="dialog-msg" hidden></p>
-  <div class="tabs" role="tablist" aria-label="Settings sections">
+  <div class="tabs" role="tablist" aria-label="Settings sections" aria-orientation="vertical">
     <button class="tab" role="tab" id="tab-look" aria-controls="pane-look" data-tab="look">Appearance</button>
     <button class="tab" role="tab" id="tab-planner" aria-controls="pane-planner" data-tab="planner">Planner</button>
     <button class="tab" role="tab" id="tab-assistant" aria-controls="pane-assistant" data-tab="assistant">Assistant</button>
@@ -875,6 +895,17 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 </dialog>
 
 <!-- Add widget -->
+<dialog id="askDialog" aria-labelledby="askH">
+  <h2 id="askH" tabindex="-1"></h2>
+  <p id="askMsg" class="dialog-msg"></p>
+  <label class="field" id="askField"><span id="askLabel"></span>
+    <input id="askInput" autocomplete="off" spellcheck="false">
+    <textarea id="askArea" rows="6" spellcheck="false" hidden></textarea>
+  </label>
+  <p id="askErr" class="dialog-msg" hidden></p>
+  <div class="dialog-actions"><span></span><div><button id="askCancel" class="btn">Cancel</button><button id="askOk" class="btn primary">OK</button></div></div>
+</dialog>
+
 <dialog id="itemDialog" aria-labelledby="itemH">
   <h2 id="itemH" tabindex="-1">Edit</h2>
   <p id="itemMsg" class="dialog-msg" hidden></p>
@@ -909,7 +940,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 
 /* ---------- Config ---------- */
 const CONFIG = {
-  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",                    // paste your OAuth client ID here (it's not a secret)
+  CLIENT_ID: "",                    // paste your OAuth client ID here (it's not a secret)
   DEFAULT_MODEL: "gemini-flash-latest",
   FALLBACK_MODELS: ["gemini-3.5-flash-lite"],  // tried in order if the main model is busy
   REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
@@ -2469,7 +2500,7 @@ function readLookForm(){
   return L;
 }
 function rerenderLook(L){
-  const scroller = $("settings"), top = scroller.scrollTop;
+  const scroller = matchMedia("(min-width: 760px)").matches ? $("pane-look") : $("settings"), top = scroller.scrollTop;
   $("lookForm").innerHTML = lookFormHtml(L);
   scroller.scrollTop = top;
 }
@@ -2480,6 +2511,7 @@ function showTab(tab){
     const btn = $("tab-" + t), on = t === tab;
     btn.setAttribute("aria-selected", on); btn.tabIndex = on ? 0 : -1;
     $("pane-" + t).hidden = !on;
+    if (on) $("pane-" + t).scrollTop = 0;
   }
   $("settings").classList.toggle("look-mode", tab === "look");
   store.set("gc.settingsTab", tab);
@@ -2555,10 +2587,10 @@ function downloadNotes(){
 async function copyLayout(){
   const text = JSON.stringify(layout);
   try { await navigator.clipboard.writeText(text); toast("Layout copied. Paste it in Settings on another device."); }
-  catch { window.prompt("Copy this layout, then paste it on another device:", text); }
+  catch { await askText("Copy this layout", { message: "Select all of it, copy it, then paste it in Settings on your other device.", multiline: true, value: text, okLabel: "Done", noCancel: true, required: false }); }
 }
-function pasteLayout(){
-  const text = window.prompt("Paste a layout you copied from another device:");
+async function pasteLayout(){
+  const text = await askText("Paste a layout", { message: "Paste a layout you copied on another device. It replaces this page's widgets.", multiline: true, okLabel: "Use this layout" });
   if (!text) return;
   let l = null;
   try { l = normalizeLayout(JSON.parse(text)); } catch {}
@@ -2857,6 +2889,7 @@ function route(){
     openNote(id);
     syncNotes();
     window.scrollTo(0, 0);
+    sizeNotesLayout();
   } else if (view === "calendar") {
     if (c[1]) calState.sel = parseYmd(c[1]);
     calState.builtDay = null;
@@ -2879,6 +2912,14 @@ function openNote(id){
   $("notesView").classList.toggle("has-note", !!id);
   renderNotesList();
   if (folder) renderFolderView(); else renderEditor();
+  // Keep the open note or folder visible in the list, scrolling only the list itself.
+  const act = $("notesList").querySelector(".note-item.active, .folder.current > .folder-row");
+  for (let box = act?.parentElement; act && box && box !== document.body; box = box.parentElement) {
+    if (box.scrollHeight > box.clientHeight + 2 && /auto|scroll/.test(getComputedStyle(box).overflowY)) {
+      const r = act.getBoundingClientRect(), b = box.getBoundingClientRect();
+      if (r.top < b.top || r.bottom > b.bottom) box.scrollTop += r.top - b.top - b.height / 2 + r.height / 2;
+    }
+  }
 }
 function renderNotesList(){
   const q = $("notesSearch").value.trim().toLowerCase();
@@ -2973,7 +3014,14 @@ function renderEditor(){
       placeholder="${daily ? "Plan your day, jot down thoughts, or start a checklist." : "Start writing…"}">${esc(n?.body || "")}</textarea>
     <div class="note-foot" id="noteFoot">${n && hasContent(n) ? "Edited " + relTime(n.updated) : ""}</div>
   </div>`;
-  grow($("noteBody"));
+  sizeNotesLayout();
+}
+/* The notes area fills the rest of the screen below its header. */
+function sizeNotesLayout(){
+  const el = document.querySelector(".notes-layout"); if (!el || $("notesView").hidden) return;
+  const top = el.getBoundingClientRect().top + window.scrollY;
+  const vh = window.visualViewport?.height || window.innerHeight;
+  el.style.setProperty("--notes-h", Math.max(360, vh - top - 16) + "px");
 }
 function crumbsHtml(fid, last = false){
   const chain = folderChain(fid);
@@ -3008,8 +3056,9 @@ function renderFolderView(){
   </div>`;
 }
 function grow(ta){ if (!ta) return; ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
-function makeFolder(parent = ""){
-  const name = (window.prompt(parent ? `Name the folder inside "${getFolder(parent)?.name}":` : "Name the folder:") || "").trim(); if (!name) return null;
+async function makeFolder(parent = ""){
+  const name = await askText(parent ? `New folder in ${getFolder(parent)?.name}` : "New folder", { label: "Folder name", placeholder: "Data Structures", okLabel: "Create folder" });
+  if (!name) return null;
   const id = "f-" + newId();
   notesDb.folders[id] = { id, name, parent, updated: Date.now() }; saveNotesLocal(); scheduleSync();
   const o = openFolders(); o.add(id); if (parent) { o.add(parent); o.delete("__closed:" + parent); } store.set("gc.openFolders", JSON.stringify([...o]));
@@ -3017,19 +3066,19 @@ function makeFolder(parent = ""){
   return id;
 }
 function afterFolderChange(){ renderNotesList(); refreshFolderSelect(); if (currentFolderId) renderFolderView(); }
-function renameFolder(fid){
+async function renameFolder(fid){
   const f = getFolder(fid); if (!f) return;
-  const name = (window.prompt("Rename the folder:", f.name) || "").trim(); if (!name) return;
+  const name = await askText("Rename folder", { label: "Folder name", value: f.name, okLabel: "Rename" }); if (!name) return;
   f.name = name; f.updated = Date.now(); saveNotesLocal(); scheduleSync(); afterFolderChange();
 }
 function moveFolder(fid, parent){
   const f = getFolder(fid); if (!f || descendantsOf(fid).has(parent)) return;
   f.parent = parent; f.updated = Date.now(); saveNotesLocal(); scheduleSync(); afterFolderChange();
 }
-function deleteFolder(fid){
+async function deleteFolder(fid){
   const f = getFolder(fid); if (!f) return;
   const up = parentOf(f), upName = up ? `"${getFolder(up).name}"` : "the top level";
-  if (!confirm(`Delete the "${f.name}" folder? Its notes and folders move to ${upName}.`)) return;
+  if (!(await askConfirm(`Delete "${f.name}"?`, { message: `Its notes and folders move to ${upName}.`, okLabel: "Delete folder", danger: true }))) return;
   for (const n of liveNotes()) if (n.folder === fid) { n.folder = up; n.updated = Date.now(); }
   for (const c of liveFolders()) if (c.parent === fid) { c.parent = up; c.updated = Date.now(); }
   notesDb.folders[fid] = { id: fid, deleted: true, updated: Date.now() };
@@ -3097,15 +3146,15 @@ function bindNotes(){
     const tg = t.closest("[data-folder-toggle]");
     if (tg) {
       const o = openFolders(), id = tg.dataset.folderToggle;
-      if (o.has(id) || tg.getAttribute("aria-expanded") === "true") { o.delete(id); if (folderChain(currentFolderId || folderOfNote(getNote(currentNoteId))).some((f) => f.id === id)) o.add("__closed:" + id); }
-      else o.add(id);
+      if (tg.getAttribute("aria-expanded") === "true") { o.delete(id); o.add("__closed:" + id); }
+      else { o.add(id); o.delete("__closed:" + id); }
       store.set("gc.openFolders", JSON.stringify([...o])); renderNotesList(); return;
     }
     if (t.closest("[data-folder-new]")) { makeFolder(); return; }
   });
   const ed = $("notesEditor");
   ed.addEventListener("input", (e) => {
-    if (e.target.id === "noteBody") { const n = ensureNote(currentNoteId); n.body = e.target.value; touchNote(n); grow(e.target); }
+    if (e.target.id === "noteBody") { const n = ensureNote(currentNoteId); n.body = e.target.value; touchNote(n); }
     else if (e.target.id === "noteTitle") { const n = ensureNote(currentNoteId); n.title = e.target.value; touchNote(n); }
   });
   ed.addEventListener("keydown", (e) => {
@@ -3183,17 +3232,18 @@ function bindNotes(){
     if (e.target.closest("[data-fv-rename]")) renameFolder(currentFolderId);
     if (e.target.closest("[data-fv-delete]")) deleteFolder(currentFolderId);
   });
-  ed.addEventListener("change", (e) => {
+  ed.addEventListener("change", async (e) => {
     if (e.target.id === "fvMove") { moveFolder(currentFolderId, e.target.value); return; }
     if (e.target.id !== "noteFolder") return;
     let fid = e.target.value;
-    if (fid === "__new") { fid = makeFolder(folderOfNote(getNote(currentNoteId))); if (!fid) { e.target.value = folderOfNote(getNote(currentNoteId)); return; } }
+    if (fid === "__new") { const sel = e.target; fid = await makeFolder(folderOfNote(getNote(currentNoteId))); if (!fid) { sel.value = folderOfNote(getNote(currentNoteId)); return; } }
     const n = ensureNote(currentNoteId); n.folder = fid; touchNote(n);
     renderNotesList(); refreshFolderSelect(); renderCrumbs();
   });
   ed.addEventListener("toggle", (e) => { if (e.target.classList?.contains("day-sched")) store.set("gc.schedOpen", e.target.open ? "1" : "0"); }, true);
   document.addEventListener("click", (e) => { if (e.target.closest("[data-new-note]")) newNote(); });
-  window.addEventListener("resize", () => { if (!$("notesView").hidden) grow($("noteBody")); document.querySelectorAll(".note-input.fit").forEach(grow); });
+  window.addEventListener("resize", () => { sizeNotesLayout(); document.querySelectorAll(".note-input.fit").forEach(grow); });
+  window.visualViewport?.addEventListener("resize", sizeNotesLayout);
 }
 
 /* ---------- Settings sync: devices in the same group share appearance, layout, and planner defaults ----------
@@ -3330,8 +3380,8 @@ function fillSyncPane(){
   $("syncHelp").textContent = `Suggested for this device: ${DEFAULT_GROUPS[deviceKind()]}. Your Gemini key and client ID always stay on each device.`;
   renderSyncStatus();
 }
-function newSyncGroup(){
-  const name = (window.prompt("Name the new group, for example \"Desk setup\":") || "").trim();
+async function newSyncGroup(){
+  const name = await askText("New sync group", { label: "Group name", placeholder: "Desk setup", okLabel: "Create group" });
   if (!name) return;
   const id = "g-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 24) + "-" + Math.random().toString(36).slice(2, 6);
   syncState.pendingNew = { id, name };
@@ -4013,7 +4063,7 @@ async function removeItem(kind, obj){
 }
 async function deleteItem(){
   const isEv = itemEd.kind === "event";
-  if (!confirm(isEv ? "Delete this event from Google Calendar?" : "Delete this task?")) return;
+  if (!(await askConfirm(isEv ? "Delete this event?" : "Delete this task?", { message: isEv ? "It will be removed from Google Calendar." : "", okLabel: "Delete", danger: true }))) return;
   try {
     const obj = isEv ? findEvent(itemEd.ref) : findTask(itemEd.ref); if (!obj) return;
     await removeItem(itemEd.kind, obj);
@@ -4021,7 +4071,7 @@ async function deleteItem(){
   } catch (err) { itemError(err instanceof AuthError ? "Your Google session ended. Reconnect, then try again." : "Couldn't delete: " + err.message); }
 }
 async function quickDelete(kind, obj){
-  if (!confirm(`Delete "${obj.title}"${kind === "event" ? " from Google Calendar" : ""}?`)) return;
+  if (!(await askConfirm(`Delete "${obj.title}"?`, { message: kind === "event" ? "It will be removed from Google Calendar." : "", okLabel: "Delete", danger: true }))) return;
   try {
     await removeItem(kind, obj);
     calState.builtDay = null; render(); renderAssistant();
@@ -4096,8 +4146,8 @@ function switchPage(id){
   if (location.hash && !/^#\/?$/.test(location.hash)) location.hash = "#/";
   closeDrawer();
 }
-function addPage(key){
-  const name = (window.prompt("Name this page:", key === "copy" ? `${activePage().name} copy` : PAGE_TEMPLATES[key].label === "Blank page" ? "" : PAGE_TEMPLATES[key].label) || "").trim();
+async function addPage(key){
+  const name = await askText("New page", { label: "Page name", value: key === "copy" ? `${activePage().name} copy` : key === "blank" ? "" : PAGE_TEMPLATES[key].label, placeholder: "Study", okLabel: "Create page" });
   if (!name) return;
   const id = "p-" + newId();
   pagesDb.pages.push({ id, name, layout: templateLayout(key) });
@@ -4105,9 +4155,9 @@ function addPage(key){
   switchPage(id);
   toast(`Made the ${name} page`);
 }
-function renamePage(id){
+async function renamePage(id){
   const p = pagesDb.pages.find((x) => x.id === id); if (!p) return;
-  const name = (window.prompt("Rename this page:", p.name) || "").trim(); if (!name) return;
+  const name = await askText("Rename page", { label: "Page name", value: p.name, okLabel: "Rename" }); if (!name) return;
   p.name = name; persistPages(); bumpSync("layout"); renderPagesDrawer(); renderPageName();
 }
 function deletePage(id){
@@ -4172,6 +4222,49 @@ function bindPages(){
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("pagesDrawer").hidden) { closeDrawer(); $("menuBtn").focus(); } });
 }
 
+/* ---------- Themed replacements for the browser's prompt() and confirm() ---------- */
+let askResolve = null;
+function askOpen(o){
+  return new Promise((resolve) => {
+    if (askResolve) askResolve(null);
+    askResolve = resolve;
+    const d = $("askDialog"), input = o.multiline ? $("askArea") : $("askInput");
+    $("askH").textContent = o.title;
+    $("askMsg").textContent = o.message || ""; $("askMsg").hidden = !o.message;
+    $("askField").hidden = !o.text;
+    $("askInput").hidden = !!o.multiline; $("askArea").hidden = !o.multiline;
+    $("askLabel").textContent = o.label || "";
+    $("askErr").hidden = true;
+    $("askOk").textContent = o.okLabel || "OK";
+    $("askOk").className = "btn " + (o.danger ? "danger-solid" : "primary");
+    $("askCancel").hidden = !!o.noCancel;
+    d.dataset.text = o.text ? "1" : "";
+    d.dataset.required = o.required === false ? "" : "1";
+    if (o.text) { input.value = o.value || ""; input.placeholder = o.placeholder || ""; }
+    d.showModal();
+    if (o.text) { input.focus(); input.select(); } else $("askOk").focus();
+  });
+}
+function askFinish(ok){
+  const d = $("askDialog"); if (!askResolve) return;
+  let val = true;
+  if (d.dataset.text) {
+    val = ($("askArea").hidden ? $("askInput") : $("askArea")).value.trim();
+    if (ok && !val && d.dataset.required) { $("askErr").textContent = "Type a name first."; $("askErr").hidden = false; return; }
+  }
+  const r = askResolve; askResolve = null;
+  d.close();
+  r(ok ? val : d.dataset.text ? null : false);
+}
+const askText = (title, o = {}) => askOpen({ ...o, title, text: true });
+const askConfirm = (title, o = {}) => askOpen({ ...o, title, text: false });
+function bindAsk(){
+  $("askOk").addEventListener("click", () => askFinish(true));
+  $("askCancel").addEventListener("click", () => askFinish(false));
+  $("askInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); askFinish(true); } });
+  $("askDialog").addEventListener("close", () => { if (askResolve) { const r = askResolve; askResolve = null; r($("askDialog").dataset.text ? null : false); } });
+}
+
 /* ---------- Small UI helpers ---------- */
 function setStatus(text, isError = false){
   const el = $("status"); el.textContent = text; el.classList.toggle("error", isError);
@@ -4209,8 +4302,10 @@ function bind(){
   });
   document.querySelector(".tabs").addEventListener("click", (e) => { const t = e.target.closest("[data-tab]"); if (t) showTab(t.dataset.tab); });
   document.querySelector(".tabs").addEventListener("keydown", (e) => {
-    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-    const i = TABS.indexOf(store.get("gc.settingsTab")), next = TABS[(i + (e.key === "ArrowRight" ? 1 : TABS.length - 1)) % TABS.length];
+    const fwd = e.key === "ArrowRight" || e.key === "ArrowDown", back = e.key === "ArrowLeft" || e.key === "ArrowUp";
+    if (!fwd && !back) return;
+    e.preventDefault();
+    const i = TABS.indexOf(store.get("gc.settingsTab")), next = TABS[(i + (fwd ? 1 : TABS.length - 1)) % TABS.length];
     showTab(next); $("tab-" + next).focus();
   });
   $("backupNotes").addEventListener("click", downloadNotes);
@@ -4227,8 +4322,8 @@ function bind(){
   $("colMinus").addEventListener("click", () => setColumns(layout.columns.length - 1));
   $("widthMode").addEventListener("change", (e) => setWidthMode(e.target.value === "free"));
   $("colPlus").addEventListener("click", () => setColumns(layout.columns.length + 1));
-  $("resetLayout").addEventListener("click", () => {
-    if (!confirm("Reset to the starting layout? Your widgets, sizes, and filters on this device will be replaced.")) return;
+  $("resetLayout").addEventListener("click", async () => {
+    if (!(await askConfirm("Reset this page?", { message: "Its widgets, sizes, and filters go back to the starting layout.", okLabel: "Reset", danger: true }))) return;
     layout = defaultLayout(); saveLayout(); buildBoard();
   });
   $("noticeBtn").addEventListener("click", () => (state.demo && !clientId() ? openSettings("Add your Google OAuth client ID to connect.") : connect()));
@@ -4309,12 +4404,23 @@ function bind(){
     document.querySelectorAll(".widget.w-focus").forEach((x) => { if (x !== w) x.classList.remove("w-focus"); });
     if (w && !state.editing) w.classList.add("w-focus");
   };
+  let wasFocused = null;
   document.addEventListener("pointerdown", (e) => {
     if (e.target.closest("dialog, .drawer, .toast")) return;
-    focusWidget(e.target.closest("#board .widget"));
+    const w = e.target.closest("#board .widget");
+    wasFocused = w && w.classList.contains("w-focus") ? w : null;
+    focusWidget(w);
   }, true);
+  // A tap (not a scroll) on blank space inside an already-focused widget lets go of it.
+  const INTERACTIVE = "a, button, input, textarea, select, label, summary, [data-edit-ev], [data-edit-task], .msg, .props, .note-links";
+  document.addEventListener("click", (e) => {
+    const w = e.target.closest("#board .widget");
+    if (!w || w !== wasFocused || state.editing || e.target.closest(INTERACTIVE) || getSelection()?.toString()) return;
+    w.classList.remove("w-focus");
+  });
   document.addEventListener("focusin", (e) => { const w = e.target.closest?.("#board .widget"); if (w) focusWidget(w); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) focusWidget(null); });
+  bindAsk();
   bindNotes();
   bindCalendar();
   bindAssistant();
