@@ -73,18 +73,34 @@ body:not([data-view="dash"]) .menu-btn{display:none}
 .navtab[aria-current="page"]{background:var(--event);color:var(--on-accent, #fff)}
 .top .actions{grid-area:actions;justify-self:end;justify-content:flex-end;flex-wrap:nowrap;min-width:0}
 .top .status{max-width:16em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.icon-btn{display:inline-flex;align-items:center;gap:6px}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;position:relative}
+#refreshBtn[data-sync]:not([data-sync=""])::after{content:"";position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--imp-low);box-shadow:0 0 0 2px var(--surface)}
+#refreshBtn[data-sync="error"]::after{background:var(--danger)}
+#refreshBtn[data-sync="busy"]::after{background:var(--now)}
 .icon-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 body:not([data-view="dash"]) .top .date .dateline{font-size:1.6rem}
 body:not([data-view="dash"]) #customizeBtn{display:none}
 @media (max-width:1100px){ .icon-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap} .icon-btn{padding:.55em .7em} }
-@media (max-width:860px){
+@media (max-width:1180px){
   .top{grid-template-columns:minmax(0, 1fr) auto;grid-template-areas:"date actions" "tabs tabs"}
+  .top .status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
   .tabnav{justify-self:stretch;justify-content:space-between}
   .navtab{flex:1;text-align:center;padding:.5em .4em}
 }
 @media (max-width:699px){ #connectBtn{display:none} }
 @media (max-width:420px){ .navtab{font-size:.88rem;padding:.5em .2em} }
+.top .date{overflow:hidden}
+.top .date .dateline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dl-short{display:none}
+@media (max-width:520px){ .dl-long{display:none} .dl-short{display:inline} }
+@media (max-width:520px){
+  .top{gap:10px 8px}
+  .date-wrap{gap:8px}
+  .top .date .dateline{font-size:1.6rem}
+  .top .date .weekday{font-size:.95rem}
+  .top .actions{gap:6px}
+  .icon-btn,.menu-btn{padding:.45em .55em;min-height:38px}
+}
 .date .weekday{display:block;font-size:1.1rem;font-weight:600;color:var(--muted)}
 .date .dateline{display:block;margin:0;font-size:clamp(2rem,5vw,3.4rem);font-weight:800;line-height:1;letter-spacing:-0.025em}
 :root[data-header="compact"] .top{align-items:center;margin:4px 0 16px}
@@ -147,13 +163,22 @@ a.btn.primary{color:var(--on-accent, #fff)}
 .panel h2{margin:0;font-size:1.15rem;font-weight:800;letter-spacing:-0.01em}
 .count{color:var(--muted);font-size:.9rem;white-space:nowrap}
 
-.widget{position:relative;display:flex;flex-direction:column;min-height:0}
+.widget{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;overflow-x:clip}
+.widget .w-body{overflow-x:clip;min-width:0;touch-action:pan-y}
+.panel-head{flex-wrap:wrap}
+.panel-head h2{min-width:0;overflow-wrap:anywhere}
+html,body{overflow-x:clip}
 .widget.has-accent::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:5px;background:var(--w-accent);border-radius:var(--radius) var(--radius) 0 0}
 :root[data-radius="sharp"] .widget.has-accent::before{border-radius:0}
 .widget.no-title .panel-head{display:none}
 .editing .widget.no-title .panel-head{display:flex;opacity:.55}
 .widget.fixed{overflow:hidden}
-.widget.fixed .w-body{flex:1;min-height:0;overflow-y:auto}
+.widget.fixed .w-body{flex:1;min-height:0;overflow-y:hidden}
+.widget.fixed.w-focus .w-body{overflow-y:auto;overscroll-behavior:contain}
+.widget.fixed:not(.w-focus) .w-body{-webkit-mask-image:linear-gradient(to bottom, #000 calc(100% - 36px), transparent);mask-image:linear-gradient(to bottom, #000 calc(100% - 36px), transparent)}
+.widget:not(.w-focus) .ai-log,.widget:not(.w-focus) .note-input:not(.fit){overflow-y:hidden}
+.widget.w-focus{outline:2px solid var(--event);outline-offset:2px}
+.widget.w-focus .ai-log{overscroll-behavior:contain}
 .w-ai .w-body,.w-notes .w-body{display:flex;flex-direction:column}
 .w-edit{display:none}
 .editing .widget{outline:1px dashed color-mix(in srgb, var(--event) 50%, transparent);outline-offset:3px;padding-bottom:26px}
@@ -392,6 +417,24 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .side-row .link{font-weight:600;padding:0}
 .side-pad{padding:0 10px}
 .empty.small{font-size:.85rem;margin:4px 10px}
+.folder-row{display:flex;align-items:center;gap:2px}
+.folder-chev{flex:none;width:28px;height:32px;display:grid;place-items:center;border:0;background:none;border-radius:8px;cursor:pointer}
+.folder-chev:disabled{opacity:.3;cursor:default}
+.folder-chev:not(:disabled):hover{background:var(--paper)}
+.folder-link{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 4px;border-radius:max(6px, calc(var(--radius) - 8px));color:inherit;text-decoration:none}
+.folder-link:hover{background:var(--paper)}
+.folder.current > .folder-row .folder-link{background:color-mix(in srgb, var(--event) 15%, var(--surface))}
+.folder-link .fname{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder-link .m{font-size:.78rem;color:var(--muted)}
+.crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:.88rem;color:var(--muted)}
+.crumbs a{color:inherit}
+.crumbs .sep{opacity:.6}
+.fv-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));gap:10px;margin-top:8px}
+.fv-card{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--rule);border-radius:max(8px, calc(var(--radius) - 4px));background:var(--paper);color:inherit;text-decoration:none;min-width:0}
+.fv-card:hover{border-color:var(--event)}
+.fv-card b{font-weight:800;overflow-wrap:anywhere}
+.fv-prev{color:var(--muted);font-size:.9rem;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fv-folder{border-left:4px solid var(--event)}
 .folder-toggle{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border:0;border-radius:max(6px, calc(var(--radius) - 8px));background:none;cursor:pointer;font:inherit;color:inherit;text-align:left}
 .folder-toggle:hover{background:var(--paper)}
 .folder-toggle .fname{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -470,6 +513,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .board-empty p{margin:0 0 12px}
 
 /* Assistant page */
+#pane-assistant textarea{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px;resize:vertical}
 .as-layout{display:grid;grid-template-columns:minmax(0, 1fr) minmax(340px, 32%);gap:var(--gap);align-items:start}
 .as-side{display:flex;flex-direction:column;gap:var(--gap)}
 .as-cal-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
@@ -651,7 +695,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
   <div id="assistantView" class="as-view" hidden>
     <header class="notes-top">
       <h1>Assistant</h1>
-      <div class="notes-sync"><button id="asClear" class="btn small">Start over</button></div>
+      <div class="notes-sync"><button id="asPrefsBtn" class="btn small">Preferences</button><button id="asClear" class="btn small">Start over</button></div>
     </header>
     <div class="as-layout">
       <section class="panel as-chat" aria-label="Conversation">
@@ -671,35 +715,6 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
           <p class="dialog-msg" id="apLegend">Dashed items are suggestions that haven't been added yet.</p>
           <div id="apDays"></div>
         </section>
-        <details class="panel as-box" id="asPrefsBox">
-          <summary>Your preferences</summary>
-          <p class="dialog-msg">The assistant follows these when it plans or schedules anything.</p>
-          <div class="two-up">
-            <label class="field"><span>Day starts</span><input type="time" id="apStart"></label>
-            <label class="field"><span>Day ends</span><input type="time" id="apEnd"></label>
-          </div>
-          <label class="field"><span>Best time for focused work</span>
-            <select id="apFocus"><option value="none">No preference</option><option value="morning">Mornings</option><option value="afternoon">Afternoons</option><option value="evening">Evenings</option></select></label>
-          <div class="two-up">
-            <label class="field"><span>Usual work block</span>
-              <select id="apBlock"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></label>
-            <label class="field"><span>Break between things</span>
-              <select id="apBreak"><option value="0">None</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label>
-          </div>
-          <fieldset><legend>Keep these days free</legend><div class="day-chips" id="apFree"></div></fieldset>
-          <label class="field"><span>Replies</span>
-            <select id="apLength"><option value="short">Short and to the point</option><option value="detailed">More detail</option></select></label>
-          <label class="field"><span>Anything else it should know</span>
-            <textarea id="apOther" rows="3" placeholder="Gym Mon, Wed, Fri at 6 PM. Keep Sunday mornings free."></textarea></label>
-        </details>
-        <details class="panel as-box">
-          <summary>What it can see</summary>
-          <label class="check-field"><input type="checkbox" id="asEvents">Events from the past week and next six weeks</label>
-          <label class="check-field"><input type="checkbox" id="asTasks">Open tasks</label>
-          <label class="check-field"><input type="checkbox" id="asNotes">Notes</label>
-          <p id="asSeeing" class="dialog-msg"></p>
-          <p class="dialog-msg">Each question sends what's checked here, plus your preferences, to Google's Gemini so it can answer. On the free tier, Google may use it to improve its products. Your planner only changes when you tap Add.</p>
-        </details>
       </div>
     </div>
   </div>
@@ -736,6 +751,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
   <div class="tabs" role="tablist" aria-label="Settings sections">
     <button class="tab" role="tab" id="tab-look" aria-controls="pane-look" data-tab="look">Appearance</button>
     <button class="tab" role="tab" id="tab-planner" aria-controls="pane-planner" data-tab="planner">Planner</button>
+    <button class="tab" role="tab" id="tab-assistant" aria-controls="pane-assistant" data-tab="assistant">Assistant</button>
     <button class="tab" role="tab" id="tab-accounts" aria-controls="pane-accounts" data-tab="accounts">Google and AI</button>
     <button class="tab" role="tab" id="tab-data" aria-controls="pane-data" data-tab="data">Sync and backup</button>
   </div>
@@ -777,6 +793,38 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
       <small>gemini-flash-latest always points at Google's current Flash model.</small>
     </label>
     <div class="inline-actions"><button id="signOutBtn" class="btn small danger">Disconnect Google</button></div>
+  </section>
+
+  <section class="pane" role="tabpanel" id="pane-assistant" aria-labelledby="tab-assistant" data-pane="assistant" hidden>
+        
+          <h3 class="pane-title">Your preferences</h3>
+          <p class="dialog-msg">The assistant follows these when it plans or schedules anything.</p>
+          <div class="two-up">
+            <label class="field"><span>Day starts</span><input type="time" id="apStart"></label>
+            <label class="field"><span>Day ends</span><input type="time" id="apEnd"></label>
+          </div>
+          <label class="field"><span>Best time for focused work</span>
+            <select id="apFocus"><option value="none">No preference</option><option value="morning">Mornings</option><option value="afternoon">Afternoons</option><option value="evening">Evenings</option></select></label>
+          <div class="two-up">
+            <label class="field"><span>Usual work block</span>
+              <select id="apBlock"><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1.5 hours</option><option value="120">2 hours</option></select></label>
+            <label class="field"><span>Break between things</span>
+              <select id="apBreak"><option value="0">None</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label>
+          </div>
+          <fieldset><legend>Keep these days free</legend><div class="day-chips" id="apFree"></div></fieldset>
+          <label class="field"><span>Replies</span>
+            <select id="apLength"><option value="short">Short and to the point</option><option value="detailed">More detail</option></select></label>
+          <label class="field"><span>Anything else it should know</span>
+            <textarea id="apOther" rows="3" placeholder="Gym Mon, Wed, Fri at 6 PM. Keep Sunday mornings free."></textarea></label>
+        
+        
+          <h3 class="pane-title">What it can see</h3>
+          <label class="check-field"><input type="checkbox" id="asEvents">Events from the past week and next six weeks</label>
+          <label class="check-field"><input type="checkbox" id="asTasks">Open tasks</label>
+          <label class="check-field"><input type="checkbox" id="asNotes">Notes</label>
+          <p id="asSeeing" class="dialog-msg"></p>
+          <p class="dialog-msg">Each question sends what's checked here, plus your preferences above, to Google's Gemini so it can answer. On the free tier, Google may use it to improve its products. Your planner only changes when you tap Add.</p>
+        
   </section>
 
   <section class="pane" role="tabpanel" id="pane-data" aria-labelledby="tab-data" data-pane="data" hidden>
@@ -861,7 +909,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 
 /* ---------- Config ---------- */
 const CONFIG = {
-  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",                    // paste your OAuth client ID here (it's not a secret)
+  CLIENT_ID: "",                    // paste your OAuth client ID here (it's not a secret)
   DEFAULT_MODEL: "gemini-flash-latest",
   FALLBACK_MODELS: ["gemini-3.5-flash-lite"],  // tried in order if the main model is busy
   REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
@@ -1558,7 +1606,7 @@ function renderData(){
 function render(){
   const now = new Date();
   $("weekday").textContent = now.toLocaleDateString(undefined, { weekday: "long" });
-  $("dateline").textContent = now.toLocaleDateString(undefined, { month: "long", day: "numeric" });
+  $("dateline").innerHTML = `<span class="dl-long">${esc(now.toLocaleDateString(undefined, { month: "long", day: "numeric" }))}</span><span class="dl-short">${esc(now.toLocaleDateString(undefined, { month: "short", day: "numeric" }))}</span>`;
   renderData();
   if (!$("notesView").hidden) refreshDaySchedule();
   if (!$("calendarView").hidden) renderCalendar();
@@ -1568,6 +1616,7 @@ function render(){
 /* ---------- Customize mode ---------- */
 function setEditing(on){
   state.editing = on;
+  if (on) document.querySelectorAll(".widget.w-focus").forEach((x) => x.classList.remove("w-focus"));
   $("editHint").textContent = layout.free
     ? "Drag Move to rearrange. Drag a widget's bottom edge to change its height, or its right edge to change its width."
     : "Drag Move to rearrange. Drag a widget's bottom edge to change its height, or the bars between columns to change widths.";
@@ -2425,7 +2474,7 @@ function rerenderLook(L){
   scroller.scrollTop = top;
 }
 
-const TABS = ["look", "planner", "accounts", "data"];
+const TABS = ["look", "planner", "assistant", "accounts", "data"];
 function showTab(tab){
   for (const t of TABS) {
     const btn = $("tab-" + t), on = t === tab;
@@ -2458,6 +2507,7 @@ function openSettings(message, tab){
   $("lookForm").innerHTML = lookFormHtml(settings.look);
   syncState.pendingNew = null;
   fillSyncPane();
+  fillAsSettings();
   updateChrome();
   showTab(tab || (message ? "accounts" : TABS.includes(store.get("gc.settingsTab")) ? store.get("gc.settingsTab") : "look"));
   if (!$("settings").open) $("settings").showModal();
@@ -2474,6 +2524,7 @@ function closeSettings(save){
     settings.taskListId = $("setList").value;
     settings.eventCalId = $("setCal").value;
     settings.look = readLookForm();
+    saveAsSettings();
     const group = $("syncGroup").value;
     if (group !== settings.syncGroup) {
       settings.syncGroup = group;
@@ -2525,8 +2576,36 @@ let notesDb = getJSON(NOTES_KEY, null) || { v: 1, items: {}, folders: {} };
 if (!notesDb.items) notesDb.items = {};
 if (!notesDb.folders) notesDb.folders = {};
 const liveFolders = () => Object.values(notesDb.folders).filter((f) => !f.deleted).sort((a, b) => a.name.localeCompare(b.name));
+const getFolder = (id) => { const f = notesDb.folders[id]; return f && !f.deleted ? f : null; };
 const openFolders = () => new Set(getJSON("gc.openFolders", []));
-const lastNoteId = () => { const id = store.get("gc.lastNote"); return id && (isDayId(id) || getNote(id)) ? id : dayId(new Date()); };
+let currentFolderId = null;
+function lastNoteId(){
+  const id = store.get("gc.lastNote");
+  if (id?.startsWith("folder/") && getFolder(id.slice(7))) return id;
+  return id && (isDayId(id) || getNote(id)) ? id : dayId(new Date());
+}
+/* Folders can sit inside other folders ("parent"). If a parent disappears, its folders move up to the top. */
+const parentOf = (f) => (f.parent && getFolder(f.parent) ? f.parent : "");
+const childFolders = (pid) => liveFolders().filter((f) => parentOf(f) === pid);
+const folderOfNote = (n) => (n?.folder && getFolder(n.folder) ? n.folder : "");
+function folderChain(fid){
+  const out = [], seen = new Set();
+  for (let f = getFolder(fid); f && !seen.has(f.id); f = getFolder(parentOf(f))) { seen.add(f.id); out.unshift(f); }
+  return out;
+}
+const folderPath = (fid) => folderChain(fid).map((f) => f.name).join(" › ");
+function descendantsOf(fid){ const out = new Set([fid]); let grew = true; while (grew) { grew = false; for (const f of liveFolders()) if (!out.has(f.id) && out.has(parentOf(f))) { out.add(f.id); grew = true; } } return out; }
+const notesInFolder = (fid) => liveNotes().filter((n) => !isDayId(n.id) && folderOfNote(n) === fid).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated);
+const nestedCount = (fid) => { const ids = descendantsOf(fid); return liveNotes().filter((n) => ids.has(folderOfNote(n))).length; };
+const folderOptions = (selected, exclude = new Set()) => liveFolders().filter((f) => !exclude.has(f.id))
+  .map((f) => [f.id, folderPath(f.id)]).sort((a, b) => a[1].localeCompare(b[1]))
+  .map(([id, label]) => `<option value="${esc(id)}"${id === selected ? " selected" : ""}>${esc(label)}</option>`).join("");
+function refreshFolderSelect(){
+  const sel = $("noteFolder"); if (!sel) return;
+  const cur = folderOfNote(getNote(currentNoteId));
+  sel.innerHTML = `<option value="">No folder</option>${folderOptions(cur)}<option value="__new">New folder…</option>`;
+  sel.value = cur;
+}
 const notesSync = { fileId: store.get("gc.notesFile") || null, busy: false, again: false, timer: null };
 let currentNoteId = null;
 
@@ -2663,6 +2742,7 @@ async function syncNotes(){
     if (!$("notesView").hidden) {
       renderNotesList();
       if (currentNoteId && notesDb.items[currentNoteId]?.updated !== openBefore && !editing) renderEditor();
+      if (currentFolderId) renderFolderView();
     }
     renderData();
   } catch (err) {
@@ -2793,10 +2873,12 @@ function route(){
 function openNote(id){
   if (id) store.set("gc.lastNote", id);
   if (currentNoteId && currentNoteId !== id) cleanupEmpty(currentNoteId);
-  currentNoteId = id;
+  const folder = id?.startsWith("folder/") ? id.slice(7) : null;
+  currentFolderId = folder;
+  currentNoteId = folder ? null : id;
   $("notesView").classList.toggle("has-note", !!id);
   renderNotesList();
-  renderEditor();
+  if (folder) renderFolderView(); else renderEditor();
 }
 function renderNotesList(){
   const q = $("notesSearch").value.trim().toLowerCase();
@@ -2814,18 +2896,23 @@ function renderNotesList(){
     const today = getNote(tid) || { id: tid, body: "", updated: null };
     html = `<div class="side-h">Today</div>` + item(today, "Today's note", notePreview(today) || "Plan your day");
     html += section("Pinned", all.filter((n) => n.pinned && n.id !== tid).sort((a, b) => b.updated - a.updated));
-    const folders = liveFolders(), open = openFolders(), inFolder = (fid) => all.filter((n) => !isDayId(n.id) && !n.pinned && n.folder === fid).sort((a, b) => b.updated - a.updated);
-    const cur = getNote(currentNoteId);
-    html += `<div class="side-h side-row"><span>Folders</span><button class="link" data-folder-new>New folder</button></div>`;
-    html += folders.length ? folders.map((f) => {
-      const notes = inFolder(f.id), isOpen = open.has(f.id) || cur?.folder === f.id;
-      return `<div class="folder${isOpen ? " open" : ""}">
-        <button class="folder-toggle" data-folder-toggle="${esc(f.id)}" aria-expanded="${isOpen}"><span class="chev" aria-hidden="true"></span><span class="fname">${esc(f.name)}</span><span class="m">${notes.length}</span></button>
-        ${isOpen ? `<div class="folder-body">${notes.map((n) => item(n)).join("") || `<p class="empty small">No notes here yet.</p>`}
-          <div class="folder-tools"><button class="link" data-folder-note="${esc(f.id)}">New note here</button><button class="link" data-folder-rename="${esc(f.id)}">Rename</button><button class="link danger-link" data-folder-delete="${esc(f.id)}">Delete folder</button></div></div>` : ""}
+    const open = openFolders();
+    const curFolder = currentFolderId || folderOfNote(getNote(currentNoteId));
+    const onPath = new Set(folderChain(curFolder).map((f) => f.id));
+    const tree = (pid) => childFolders(pid).map((f) => {
+      const isOpen = (open.has(f.id) || onPath.has(f.id)) && !open.has("__closed:" + f.id), kids = childFolders(f.id), notes = notesInFolder(f.id).filter((n) => !n.pinned);
+      const hasInside = kids.length || notes.length;
+      return `<div class="folder${isOpen ? " open" : ""}${f.id === currentFolderId ? " current" : ""}">
+        <div class="folder-row">
+          <button class="folder-chev" data-folder-toggle="${esc(f.id)}" aria-expanded="${isOpen}" aria-label="${isOpen ? "Collapse" : "Expand"} ${esc(f.name)}"${hasInside ? "" : " disabled"}><span class="chev" aria-hidden="true"></span></button>
+          <a class="folder-link" href="#/notes/folder/${enc(f.id)}"${f.id === currentFolderId ? ' aria-current="page"' : ""}><span class="fname">${esc(f.name)}</span><span class="m">${nestedCount(f.id)}</span></a>
+        </div>
+        ${isOpen && hasInside ? `<div class="folder-body">${tree(f.id)}${notes.map((n) => item(n)).join("")}</div>` : ""}
       </div>`;
-    }).join("") : `<p class="empty small side-pad">Group notes into folders, like one per class.</p>`;
-    html += section("Notes", all.filter((n) => !isDayId(n.id) && !n.pinned && !(n.folder && notesDb.folders[n.folder] && !notesDb.folders[n.folder].deleted)).sort((a, b) => b.updated - a.updated));
+    }).join("");
+    html += `<div class="side-h side-row"><span>Folders</span><button class="link" data-folder-new>New folder</button></div>`;
+    html += liveFolders().length ? tree("") : `<p class="empty small side-pad">Group notes into folders, like one per class.</p>`;
+    html += section("Notes", all.filter((n) => !isDayId(n.id) && !n.pinned && !folderOfNote(n)).sort((a, b) => b.updated - a.updated));
     html += section("Past and future days", all.filter((n) => isDayId(n.id) && !n.pinned && n.id !== tid).sort((a, b) => b.id.localeCompare(a.id)));
   }
   $("notesList").innerHTML = html;
@@ -2869,7 +2956,7 @@ function renderEditor(){
       <h2 class="editor-title">${esc(longDate(d))}${relLabel ? ` <span class="badge rel">${relLabel}</span>` : ""}</h2>
       <details class="day-sched"${open ? " open" : ""}><summary>Schedule</summary><div id="daySched">${scheduleInner(d)}</div></details>`;
   } else {
-    head = `<div class="editor-head"><a class="btn small mobile-only" href="#/notes/list">All notes</a></div>
+    head = `<div class="editor-head"><a class="btn small mobile-only" href="#/notes/list">All notes</a><nav class="crumbs" id="noteCrumbs" aria-label="Folder">${crumbsHtml(folderOfNote(n))}</nav></div>
       <input class="editor-title" id="noteTitle" placeholder="Untitled" aria-label="Note title" autocomplete="off" value="${esc(n.title)}">`;
   }
   ed.innerHTML = `<div class="panel note-panel">${head}
@@ -2878,7 +2965,7 @@ function renderEditor(){
       <button class="btn small" data-fmt="toggle" title="Ctrl or ⌘ + Enter">Check off</button>
       <button class="btn small" data-fmt="bullet">Bullet</button>
       <span class="w-spacer"></span>
-      ${daily ? "" : `<select class="mini" id="noteFolder" aria-label="Folder"><option value="">No folder</option>${liveFolders().map((f) => `<option value="${esc(f.id)}"${n?.folder === f.id ? " selected" : ""}>${esc(f.name)}</option>`).join("")}<option value="__new">New folder…</option></select>`}
+      ${daily ? "" : `<select class="mini" id="noteFolder" aria-label="Folder"><option value="">No folder</option>${folderOptions(folderOfNote(n))}<option value="__new">New folder…</option></select>`}
       <button class="btn small" data-note-pin>${n?.pinned ? "Unpin" : "Pin"}</button>
       <button class="btn small danger" data-note-del>${daily ? "Clear" : "Delete"}</button>
     </div>
@@ -2888,13 +2975,67 @@ function renderEditor(){
   </div>`;
   grow($("noteBody"));
 }
+function crumbsHtml(fid, last = false){
+  const chain = folderChain(fid);
+  if (!chain.length) return "";
+  return chain.map((f, i) => last && i === chain.length - 1 ? `<span aria-current="page">${esc(f.name)}</span>` : `<a href="#/notes/folder/${enc(f.id)}">${esc(f.name)}</a>`).join(`<span class="sep" aria-hidden="true">›</span>`);
+}
+function renderCrumbs(){ const el = $("noteCrumbs"); if (el) el.innerHTML = crumbsHtml(folderOfNote(getNote(currentNoteId))); }
+/* A folder opened in the main area: everything inside it, before you pick a note. */
+function renderFolderView(){
+  const ed = $("notesEditor"), f = getFolder(currentFolderId);
+  if (!f) { ed.innerHTML = `<div class="panel editor-empty"><p class="empty">This folder isn't here anymore.</p><a class="btn" href="#/notes/list">All notes</a></div>`; return; }
+  const kids = childFolders(f.id), notes = notesInFolder(f.id), parent = parentOf(f);
+  const card = (n) => `<a class="fv-card" href="#/notes/${enc(n.id)}"><b>${esc(noteTitle(n))}${n.pinned ? `<span class="pin">Pinned</span>` : ""}</b>
+      <span class="fv-prev">${esc(((n.title || "").trim() ? n.body || "" : (n.body || "").split("\n").slice(1).join("\n")).trim().slice(0, 220)) || "Empty note"}</span>
+      <span class="m">Edited ${esc(relTime(n.updated))}</span></a>`;
+  ed.innerHTML = `<div class="panel note-panel folder-view">
+    <div class="editor-head"><a class="btn small mobile-only" href="${parent ? "#/notes/folder/" + enc(parent) : "#/notes/list"}">${parent ? "Back" : "All notes"}</a>
+      <nav class="crumbs" aria-label="Folder">${crumbsHtml(f.id, true)}</nav></div>
+    <h2 class="editor-title">${esc(f.name)}</h2>
+    <p class="dialog-msg">${[kids.length && plural(kids.length, "folder"), plural(notes.length, "note")].filter(Boolean).join(" and ")}</p>
+    <div class="note-tools" role="toolbar" aria-label="Folder tools">
+      <button class="btn small primary" data-fv-note>New note here</button>
+      <button class="btn small" data-fv-folder>New folder inside</button>
+      <span class="w-spacer"></span>
+      <label class="bar-select"><span>Inside</span><select class="mini" id="fvMove" aria-label="Put this folder inside"><option value="">Top level</option>${folderOptions(parent, descendantsOf(f.id))}</select></label>
+      <button class="btn small" data-fv-rename>Rename</button>
+      <button class="btn small danger" data-fv-delete>Delete folder</button>
+    </div>
+    ${kids.length ? `<h3 class="pane-title">Folders</h3><div class="fv-grid">${kids.map((k) => `<a class="fv-card fv-folder" href="#/notes/folder/${enc(k.id)}"><b>${esc(k.name)}</b><span class="m">${plural(nestedCount(k.id), "note")}${childFolders(k.id).length ? `, ${plural(childFolders(k.id).length, "folder")}` : ""}</span></a>`).join("")}</div>` : ""}
+    ${notes.length ? `<h3 class="pane-title">Notes</h3><div class="fv-grid">${notes.map(card).join("")}</div>`
+      : `<p class="empty">${kids.length ? "No notes directly in this folder." : "This folder is empty. Add a note or a folder inside it."}</p>`}
+  </div>`;
+}
 function grow(ta){ if (!ta) return; ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }
-function makeFolder(){
-  const name = (window.prompt("Name the folder:") || "").trim(); if (!name) return null;
+function makeFolder(parent = ""){
+  const name = (window.prompt(parent ? `Name the folder inside "${getFolder(parent)?.name}":` : "Name the folder:") || "").trim(); if (!name) return null;
   const id = "f-" + newId();
-  notesDb.folders[id] = { id, name, updated: Date.now() }; saveNotesLocal(); scheduleSync();
-  const o = openFolders(); o.add(id); store.set("gc.openFolders", JSON.stringify([...o]));
+  notesDb.folders[id] = { id, name, parent, updated: Date.now() }; saveNotesLocal(); scheduleSync();
+  const o = openFolders(); o.add(id); if (parent) { o.add(parent); o.delete("__closed:" + parent); } store.set("gc.openFolders", JSON.stringify([...o]));
+  afterFolderChange();
   return id;
+}
+function afterFolderChange(){ renderNotesList(); refreshFolderSelect(); if (currentFolderId) renderFolderView(); }
+function renameFolder(fid){
+  const f = getFolder(fid); if (!f) return;
+  const name = (window.prompt("Rename the folder:", f.name) || "").trim(); if (!name) return;
+  f.name = name; f.updated = Date.now(); saveNotesLocal(); scheduleSync(); afterFolderChange();
+}
+function moveFolder(fid, parent){
+  const f = getFolder(fid); if (!f || descendantsOf(fid).has(parent)) return;
+  f.parent = parent; f.updated = Date.now(); saveNotesLocal(); scheduleSync(); afterFolderChange();
+}
+function deleteFolder(fid){
+  const f = getFolder(fid); if (!f) return;
+  const up = parentOf(f), upName = up ? `"${getFolder(up).name}"` : "the top level";
+  if (!confirm(`Delete the "${f.name}" folder? Its notes and folders move to ${upName}.`)) return;
+  for (const n of liveNotes()) if (n.folder === fid) { n.folder = up; n.updated = Date.now(); }
+  for (const c of liveFolders()) if (c.parent === fid) { c.parent = up; c.updated = Date.now(); }
+  notesDb.folders[fid] = { id: fid, deleted: true, updated: Date.now() };
+  saveNotesLocal(); scheduleSync();
+  if (currentFolderId === fid) location.hash = up ? "#/notes/folder/" + up : "#/notes/list";
+  afterFolderChange();
 }
 function newNote(folder = ""){
   const id = "n-" + newId();
@@ -2954,20 +3095,13 @@ function bindNotes(){
   $("notesList").addEventListener("click", (e) => {
     const t = e.target;
     const tg = t.closest("[data-folder-toggle]");
-    if (tg) { const o = openFolders(), id = tg.dataset.folderToggle; o.has(id) ? o.delete(id) : o.add(id); store.set("gc.openFolders", JSON.stringify([...o])); renderNotesList(); return; }
-    if (t.closest("[data-folder-new]")) { if (makeFolder()) renderNotesList(); return; }
-    const fn = t.closest("[data-folder-note]"); if (fn) return newNote(fn.dataset.folderNote);
-    const rn = t.closest("[data-folder-rename]");
-    if (rn) { const f = notesDb.folders[rn.dataset.folderRename], name = (window.prompt("Rename the folder:", f.name) || "").trim();
-      if (name) { f.name = name; f.updated = Date.now(); saveNotesLocal(); scheduleSync(); renderNotesList(); renderEditor(); } return; }
-    const dl = t.closest("[data-folder-delete]");
-    if (dl) {
-      const f = notesDb.folders[dl.dataset.folderDelete];
-      if (!confirm(`Delete the "${f.name}" folder? Its notes stay, just without a folder.`)) return;
-      for (const n of liveNotes()) if (n.folder === f.id) { n.folder = ""; n.updated = Date.now(); }
-      notesDb.folders[f.id] = { id: f.id, deleted: true, updated: Date.now() };
-      saveNotesLocal(); scheduleSync(); renderNotesList(); renderEditor();
+    if (tg) {
+      const o = openFolders(), id = tg.dataset.folderToggle;
+      if (o.has(id) || tg.getAttribute("aria-expanded") === "true") { o.delete(id); if (folderChain(currentFolderId || folderOfNote(getNote(currentNoteId))).some((f) => f.id === id)) o.add("__closed:" + id); }
+      else o.add(id);
+      store.set("gc.openFolders", JSON.stringify([...o])); renderNotesList(); return;
     }
+    if (t.closest("[data-folder-new]")) { makeFolder(); return; }
   });
   const ed = $("notesEditor");
   ed.addEventListener("input", (e) => {
@@ -3044,13 +3178,18 @@ function bindNotes(){
       e.target.closest("[data-note-pin]").textContent = n.pinned ? "Unpin" : "Pin"; renderNotesList(); return;
     }
     if (e.target.closest("[data-note-del]")) deleteNote();
+    if (e.target.closest("[data-fv-note]")) newNote(currentFolderId);
+    if (e.target.closest("[data-fv-folder]")) makeFolder(currentFolderId);
+    if (e.target.closest("[data-fv-rename]")) renameFolder(currentFolderId);
+    if (e.target.closest("[data-fv-delete]")) deleteFolder(currentFolderId);
   });
   ed.addEventListener("change", (e) => {
+    if (e.target.id === "fvMove") { moveFolder(currentFolderId, e.target.value); return; }
     if (e.target.id !== "noteFolder") return;
     let fid = e.target.value;
-    if (fid === "__new") { fid = makeFolder(); if (!fid) { e.target.value = getNote(currentNoteId)?.folder || ""; return; } }
+    if (fid === "__new") { fid = makeFolder(folderOfNote(getNote(currentNoteId))); if (!fid) { e.target.value = folderOfNote(getNote(currentNoteId)); return; } }
     const n = ensureNote(currentNoteId); n.folder = fid; touchNote(n);
-    renderNotesList(); renderEditor();
+    renderNotesList(); refreshFolderSelect(); renderCrumbs();
   });
   ed.addEventListener("toggle", (e) => { if (e.target.classList?.contains("day-sched")) store.set("gc.schedOpen", e.target.open ? "1" : "0"); }, true);
   document.addEventListener("click", (e) => { if (e.target.closest("[data-new-note]")) newNote(); });
@@ -3597,13 +3736,20 @@ function renderAssistant(){
   }
   $("asStarters").innerHTML = AS_STARTERS.map((s) => `<button class="fchip on" data-as-start="${esc(s)}">${esc(s)}</button>`).join("");
   $("asSend").disabled = asState.busy;
+  renderAsCalendar();
+}
+function fillAsSettings(){
+  fillPrefs();
   const src = asSources();
   $("asEvents").checked = src.events; $("asTasks").checked = src.tasks; $("asNotes").checked = src.notes;
   const counts = [src.events ? plural(calEvents(addDays(startOfDay(new Date()), -7), addDays(startOfDay(new Date()), 43)).length, "event") : "",
                   src.tasks ? plural(state.tasks.length, "task") : "", src.notes ? plural(liveNotes().length, "note") : ""].filter(Boolean);
   $("asSeeing").textContent = counts.length ? `Right now that's ${counts.join(", ")}.` : "The assistant can't see anything right now.";
-  fillPrefs();
-  renderAsCalendar();
+}
+function saveAsSettings(){
+  const before = JSON.stringify(asPrefs());
+  savePrefs(before);
+  store.set("gc.asSources", JSON.stringify({ events: $("asEvents").checked, tasks: $("asTasks").checked, notes: $("asNotes").checked }));
 }
 const asCal = { start: null };
 function pendingSuggestions(){
@@ -3651,25 +3797,22 @@ function fillPrefs(){
   const order = [0, 1, 2, 3, 4, 5, 6].map((i) => (i + weekStart()) % 7);
   $("apFree").innerHTML = order.map((d) => `<label><input type="checkbox" value="${d}"${p.free.includes(d) ? " checked" : ""}><span>${WEEKDAYS[d].slice(0, 3)}</span></label>`).join("");
 }
-function savePrefs(){
+function savePrefs(before = JSON.stringify(asPrefs())){
   settings.asPrefs = { start: $("apStart").value || "08:00", end: $("apEnd").value || "22:00", focus: $("apFocus").value,
     block: +$("apBlock").value, brk: +$("apBreak").value, length: $("apLength").value, other: $("apOther").value,
     free: [...$("apFree").querySelectorAll("input:checked")].map((x) => +x.value) };
-  saveSettings(); bumpSync("planner"); renderAsCalendar();
+  saveSettings();
+  if (JSON.stringify(asPrefs()) !== before) bumpSync("planner");
+  if (!$("assistantView").hidden) renderAsCalendar();
 }
 function bindAssistant(){
   $("apPrev").addEventListener("click", () => { asCal.start = addDays(asCal.start, -7); renderAsCalendar(); });
   $("apNext").addEventListener("click", () => { asCal.start = addDays(asCal.start, 7); renderAsCalendar(); });
   $("apToday").addEventListener("click", () => { asCal.start = startOfWeek(new Date()); renderAsCalendar(); });
-  $("asPrefsBox").addEventListener("change", savePrefs);
-  let prefTimer; $("apOther").addEventListener("input", () => { clearTimeout(prefTimer); prefTimer = setTimeout(savePrefs, 500); });
-  if (!store.get("gc.asPrefsSeen")) { $("asPrefsBox").open = true; store.set("gc.asPrefsSeen", "1"); }
+  $("asPrefsBtn").addEventListener("click", () => openSettings(null, "assistant"));
   $("asSend").addEventListener("click", () => sendAssistant());
   $("asInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendAssistant(); } });
   $("asClear").addEventListener("click", () => { asState.log = []; asState.history = []; saveAs(); renderAssistant(); $("asInput").focus(); });
-  for (const k of ["events", "tasks", "notes"]) $("as" + k[0].toUpperCase() + k.slice(1)).addEventListener("change", (e) => {
-    const s = asSources(); s[k] = e.target.checked; store.set("gc.asSources", JSON.stringify(s)); renderAssistant();
-  });
   $("assistantView").addEventListener("click", (e) => {
     const t = e.target;
     const st = t.closest("[data-as-start]"); if (st) return sendAssistant(st.dataset.asStart);
@@ -4030,7 +4173,12 @@ function bindPages(){
 }
 
 /* ---------- Small UI helpers ---------- */
-function setStatus(text, isError = false){ const el = $("status"); el.textContent = text; el.classList.toggle("error", isError); }
+function setStatus(text, isError = false){
+  const el = $("status"); el.textContent = text; el.classList.toggle("error", isError);
+  // On narrower screens the status text is hidden; the Refresh button carries it instead.
+  const r = $("refreshBtn"); r.title = text || "Refresh"; r.setAttribute("aria-label", text ? `Refresh. ${text}` : "Refresh");
+  r.dataset.sync = !text ? "" : isError ? "error" : /syncing/i.test(text) ? "busy" : "ok";
+}
 let toastTimer;
 function toast(text, isError = false, action = null){
   const el = $("toast"), btn = $("toastAction");
@@ -4156,6 +4304,17 @@ function bind(){
     const h = a.getAttribute("href");
     if (location.hash !== h) location.hash = h; else route();
   }, true);
+  // Tapping or clicking a widget focuses it: it gets a highlight and becomes scrollable. Tapping elsewhere unfocuses it.
+  const focusWidget = (w) => {
+    document.querySelectorAll(".widget.w-focus").forEach((x) => { if (x !== w) x.classList.remove("w-focus"); });
+    if (w && !state.editing) w.classList.add("w-focus");
+  };
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("dialog, .drawer, .toast")) return;
+    focusWidget(e.target.closest("#board .widget"));
+  }, true);
+  document.addEventListener("focusin", (e) => { const w = e.target.closest?.("#board .widget"); if (w) focusWidget(w); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) focusWidget(null); });
   bindNotes();
   bindCalendar();
   bindAssistant();
