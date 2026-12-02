@@ -87,7 +87,18 @@ body:not([data-view="dash"]) #customizeBtn{display:none}
   .tabnav{justify-self:stretch;justify-content:space-between}
   .navtab{flex:1;text-align:center;padding:.5em .4em}
 }
-@media (max-width:699px){ #connectBtn{display:none} }
+@media (max-width:699px){
+  #connectBtn{display:none}
+  .top{grid-template-areas:"date actions" !important}
+  .tabnav{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(100% - 20px);max-width:520px;z-index:35;
+    justify-content:space-between;box-shadow:0 10px 30px rgba(10,20,40,.22);background:color-mix(in srgb, var(--surface) 90%, transparent);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:transform .25s ease, opacity .25s ease}
+  body.nav-hidden .tabnav,body.kb-open .tabnav{transform:translate(-50%, calc(100% + 30px));opacity:0;pointer-events:none}
+  .app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.nav-hidden .toast{bottom:max(20px, env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion: reduce){ .tabnav{transition:none} }
 @media (max-width:420px){ .navtab{font-size:.88rem;padding:.5em .2em} }
 .top .date{overflow:hidden}
 .top .date .dateline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -312,6 +323,11 @@ body.free-widths .stepper{display:none !important}
 .shape{width:12px;height:12px;margin-top:6px;border:2px solid var(--c, var(--event));border-radius:50%}
 .task > .shape,.prop.task .shape,.wk.task .shape{border-color:var(--tc, var(--task));border-radius:3px}
 .prop-opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.prop-time{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.prop-time .to{color:var(--muted);font-size:.85rem}
+.prop-time input[type=date],.prop-time input[type=time]{min-width:0}
+.mini-check{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:600;cursor:pointer}
+.mini-check input{width:18px;height:18px;accent-color:var(--event)}
 .mini{font-size:16px;padding:3px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--paper);max-width:100%}
 .prop-actions{display:flex;flex-wrap:wrap;gap:8px}
 .prop-status{color:var(--muted);font-size:.9rem;margin:0}
@@ -424,6 +440,19 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .folder-view{overflow-y:auto}
 .notes-side #notesList > .folder > .folder-body{max-height:min(320px, 45vh);overflow-y:auto;overscroll-behavior:contain}
 .note-panel .day-sched[open]{max-height:min(30vh, 320px);overflow-y:auto}
+.typing-only{display:none !important}
+body.note-typing .typing-only{display:inline-flex !important}
+body.note-typing #notesEditor > .note-panel{position:fixed;left:0;right:0;top:0;z-index:70;margin:0;border:0;border-radius:0;box-shadow:none;
+  padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:var(--surface)}
+body.note-typing #notesEditor .editor-head,body.note-typing #notesEditor .day-sched,body.note-typing #notesEditor .note-foot{display:none}
+body.note-typing #notesEditor .editor-title{font-size:1.25rem;margin:2px 0}
+body.note-typing [data-note-pin],body.note-typing [data-note-del],body.note-typing #noteFolder{display:none}
+body.note-typing #notesEditor .note-tools{padding:6px 0}
+@media (max-width:699px){
+  .notes-top{margin:0 0 10px;gap:6px 8px}
+  .notes-top h1{font-size:1.6rem}
+  #notesStatus{flex-basis:100%;order:3;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
 .notes-side input[type=search]{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px;margin-bottom:6px}
 .side-h{font-size:.85rem;font-weight:800;color:var(--muted);margin:14px 10px 4px}
 .note-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 8px;padding:9px 10px;border-radius:max(6px, calc(var(--radius) - 8px));color:inherit;text-decoration:none}
@@ -533,6 +562,9 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .board-empty p{margin:0 0 12px}
 
 /* Assistant page */
+.help details{border:1px solid var(--rule);border-radius:12px;padding:10px 14px;margin-top:10px;background:var(--paper)}
+.help summary{cursor:pointer;font-weight:800}
+.help p{margin:8px 0 0;max-width:68ch;line-height:1.55}
 #pane-assistant textarea{width:100%;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px;resize:vertical}
 .as-layout{display:grid;grid-template-columns:minmax(0, 1fr) minmax(340px, 32%);gap:var(--gap);align-items:start}
 .as-side{display:flex;flex-direction:column;gap:var(--gap)}
@@ -615,7 +647,10 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .wlabel{font-size:.72rem;color:var(--muted);text-align:right;padding-right:6px;align-self:center}
 .wall{display:flex;flex-direction:column;gap:2px;min-width:0;min-height:26px;padding:0;border:0;background:none;cursor:pointer;text-align:left}
 .wscroll{max-height:min(68vh, 760px);overflow-y:auto;position:relative}
-.wgrid{display:grid;grid-template-columns:52px repeat(7, minmax(0, 1fr));gap:2px;position:relative;height:calc(var(--hour) * 24)}
+.wgrid{display:grid;grid-template-columns:52px repeat(7, minmax(0, 1fr));gap:2px;position:relative;height:calc(var(--hour) * var(--hours, 24))}
+.week.fit .wscroll{max-height:none;overflow:visible}
+.week.fit .whour{transform:translateY(-2px);font-size:.66rem}
+.week.fit .wblock{font-size:.68rem;padding:1px 4px}
 .whours{position:relative}
 .whour{position:absolute;right:6px;transform:translateY(-50%);font-size:.72rem;color:var(--muted);white-space:nowrap}
 .wcol{position:relative;background-image:linear-gradient(to bottom, var(--rule) 1px, transparent 1px);background-size:100% var(--hour);border-left:1px solid var(--rule)}
@@ -636,7 +671,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
   .mchip.task{background:var(--c);box-shadow:none}
   .mmore{display:none}
   .week{overflow-x:auto}
-  .wrow,.wgrid{min-width:640px}
+  .wrow,.wgrid{min-width:600px}
   .wscroll{overflow-x:visible}
 }
 
@@ -773,6 +808,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
     <button class="tab" role="tab" id="tab-planner" aria-controls="pane-planner" data-tab="planner">Planner</button>
     <button class="tab" role="tab" id="tab-assistant" aria-controls="pane-assistant" data-tab="assistant">Assistant</button>
     <button class="tab" role="tab" id="tab-accounts" aria-controls="pane-accounts" data-tab="accounts">Google and AI</button>
+    <button class="tab" role="tab" id="tab-help" aria-controls="pane-help" data-tab="help">Help</button>
     <button class="tab" role="tab" id="tab-data" aria-controls="pane-data" data-tab="data">Sync and backup</button>
   </div>
 
@@ -845,6 +881,47 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
           <p id="asSeeing" class="dialog-msg"></p>
           <p class="dialog-msg">Each question sends what's checked here, plus your preferences above, to Google's Gemini so it can answer. On the free tier, Google may use it to improve its products. Your planner only changes when you tap Add.</p>
         
+  </section>
+
+  <section class="pane help" role="tabpanel" id="pane-help" aria-labelledby="tab-help" data-pane="help" hidden>
+    <h3 class="pane-title">How to use your planner</h3>
+    <p class="dialog-msg">Tap a topic to open it.</p>
+    <details open><summary>Getting around</summary>
+      <p>The tabs switch between <b>Planner</b> (your widgets), <b>Calendar</b>, <b>Notes</b>, and <b>Assistant</b>. On a phone they sit at the bottom and slide away while you scroll down; scroll up a little to bring them back.</p>
+      <p><b>Refresh</b> syncs right away (it also syncs every couple of minutes and whenever you come back to the app). On smaller screens a dot on Refresh shows the sync status: green is synced, yellow is syncing, red means something went wrong.</p>
+      <p>Your Google sign-in lasts about an hour. When it ends, tap <b>Reconnect</b>; your last sync stays on screen meanwhile.</p>
+    </details>
+    <details><summary>Widgets, pages, and customizing</summary>
+      <p>Tap <b>Customize</b> to rearrange the Planner. Drag <b>Move</b> to reposition a widget, drag its bottom edge for height, and use <b>Add widget</b>, <b>Edit</b> (name, filters, accent color), and <b>Remove</b>. Under <b>Widths</b>, choose <b>By column</b> (drag the bars between columns) or <b>Per widget</b> (drag each widget's right edge).</p>
+      <p>Tap a widget to focus it: it gets a highlighted border and scrolls if it has more inside. Tap a blank part of it again, or anywhere else, to let go.</p>
+      <p>The <b>☰</b> button opens <b>Pages</b>, separate sets of widgets for different needs, like Study or Week planning.</p>
+    </details>
+    <details><summary>Adding and editing events and tasks</summary>
+      <p>Tap any event or task name to edit it: title, times, location, description, calendar, or for tasks the due date and time, importance, list, and notes. The trash button on a row deletes it.</p>
+      <p>Widgets that show events or tasks have an <b>+ Add</b> button. In <b>Add with AI</b>, describe things in your own words; before you tap Add, you can change each suggestion's date, times, calendar, list, and importance right in the suggestion.</p>
+      <p>Importance comes from <b>!Importance_low</b>, <b>!Importance_medium</b>, or <b>!Importance_high</b> in a task's notes (green, yellow, red). Setting importance here writes that for you.</p>
+      <p>Google doesn't let other apps read the time you set on a task in Google's own apps. Set the time here instead (it's saved in the task's notes), or put it in the title, like "Call mom at 3pm," and the task lands on your timeline.</p>
+    </details>
+    <details><summary>Calendar</summary>
+      <p><b>Month</b> shows each day's events and tasks; <b>Week</b> shows them by time. Tap a day to see its details, write that day's note, or add things to it with the AI. Use <b>New</b>, double-click a day, or tap an empty spot in Week view to add an event. The chips above the calendar show or hide each calendar and your tasks.</p>
+    </details>
+    <details><summary>Notes</summary>
+      <p>Every day has its own note, with that day's schedule above it; <b>‹ ›</b> moves between days. <b>New note</b> makes a note that isn't tied to a day. Folders can hold notes and other folders: tap a folder to see everything inside it.</p>
+      <p><b>Checklist</b> starts a list of ☐ boxes; tap a box to tick it. Enter continues a list, and Enter on an empty item ends it. On a phone, typing opens a full-screen writing view; tap <b>Done</b> when you're finished.</p>
+      <p>Notes sync between your devices through a private folder in your Google Drive.</p>
+    </details>
+    <details><summary>Assistant</summary>
+      <p>Ask it to plan your day, find free time, or turn a note into tasks. Its suggestions show up dashed on the calendar beside the chat so you can see how they fit, and nothing is added until you tap Add.</p>
+      <p>Set your active hours, focus time, block lengths, and days to keep free in <b>Settings → Assistant</b>, along with what it's allowed to read.</p>
+    </details>
+    <details><summary>Syncing between devices</summary>
+      <p>In <b>Sync and backup</b>, put devices in the same group (like your laptop and PC in Computers) to share appearance, layout, pages, and planner defaults. Each device keeps its own Gemini key.</p>
+    </details>
+    <details><summary>If something isn't working</summary>
+      <p><b>"Gemini is busy":</b> the app retries and switches to a lighter model automatically; if it still fails, wait a minute and tap Try again. You can also set the model to <b>gemini-3.5-flash-lite</b> in Google and AI.</p>
+      <p><b>Notes or settings won't sync:</b> make sure the Google Drive API is turned on in Google Cloud Console, then tap Reconnect once.</p>
+      <p><b>Sign-in pop-up doesn't open:</b> allow pop-ups for the site, and on iPhone use Safari.</p>
+    </details>
   </section>
 
   <section class="pane" role="tabpanel" id="pane-data" aria-labelledby="tab-data" data-pane="data" hidden>
@@ -934,13 +1011,14 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 
 <div id="toast" class="toast" role="status" hidden><span id="toastText"></span><button id="toastAction" hidden></button></div>
 
+<script src="config.js"></script>
 <script>
 (() => {
 "use strict";
 
 /* ---------- Config ---------- */
 const CONFIG = {
-  CLIENT_ID: "1040692331700-01g4gmalr7l41f92di61579ih3s0kphs.apps.googleusercontent.com",                    // paste your OAuth client ID here (it's not a secret)
+  CLIENT_ID: (window.PLANNER_CONFIG && window.PLANNER_CONFIG.CLIENT_ID) || "",   // set in config.js, so updates to this file don't need it
   DEFAULT_MODEL: "gemini-flash-latest",
   FALLBACK_MODELS: ["gemini-3.5-flash-lite"],  // tried in order if the main model is busy
   REFRESH_MINUTES: 2,               // how often to re-sync while the page is open
@@ -1103,11 +1181,16 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 /* Google Tasks' API stores a due DATE only. Tasks added here keep their time as a
    first line in the notes ("Due at 3:00 PM"), which this app reads back. */
 const DUE_AT = /^due at (\d{1,2}):(\d{2})\s*([ap])?\.?m?\.?/i;
-function taskTime(due, notes){
+/* Google doesn't let apps read the time you set on a task in its own apps, so the time comes from either the
+   "Due at 3:00 PM" line this app writes, or a time written into the task's title ("Call mom at 3pm"). */
+const TITLE_TIME = /(?:^|[\s(@])(\d{1,2})(?::([0-5]\d))?\s*([ap])\.?m\.?(?=$|[\s),.!?;-])/i;
+const TITLE_24H = /\b(?:at|@)\s*([01]?\d|2[0-3]):([0-5]\d)\b/i;
+function taskTime(due, notes, title = ""){
   if (!due) return null;
-  const m = (notes || "").trim().match(DUE_AT);
+  let m = (notes || "").trim().match(DUE_AT);
+  if (!m) m = String(title).match(TITLE_TIME) || String(title).match(TITLE_24H);
   if (!m) return null;
-  let h = +m[1]; const min = +m[2]; const ap = (m[3] || "").toLowerCase();
+  let h = +m[1]; const min = +(m[2] || 0); const ap = (m[3] || "").toLowerCase();
   if (ap === "p" && h < 12) h += 12;
   if (ap === "a" && h === 12) h = 0;
   if (h > 23 || min > 59) return null;
@@ -1143,7 +1226,7 @@ function normTask(t, list){
   const due = t.due ? parseYmd(t.due) : null;
   return {
     kind: "task", id: t.id, listId: list.id, listTitle: list.title,
-    title: t.title || "(No title)", due, at: taskTime(due, t.notes), notes: t.notes || "", importance: parseImportance(t.notes),
+    title: t.title || "(No title)", due, at: taskTime(due, t.notes, t.title), notes: t.notes || "", importance: parseImportance(t.notes),
   };
 }
 
@@ -1155,7 +1238,7 @@ function loadCache(){
   const c = getJSON("gc.cache", null);
   if (!c) return false;
   state.events = (c.events || []).map((e) => ({ ...e, start: new Date(e.start), end: new Date(e.end) }));
-  state.tasks = (c.tasks || []).map((t) => ({ ...t, due: t.due ? new Date(t.due) : null, at: t.at ? new Date(t.at) : null, importance: parseImportance(t.notes) }));
+  state.tasks = (c.tasks || []).map((t) => { const due = t.due ? new Date(t.due) : null; return { ...t, due, at: taskTime(due, t.notes, t.title), importance: parseImportance(t.notes) }; });
   state.lists = c.lists || [];
   state.calendars = c.calendars || [];
   state.lastSync = c.lastSync ? new Date(c.lastSync) : null;
@@ -2313,6 +2396,21 @@ async function sendAI(retryText, inputEl){
   }
 }
 
+/* Applies a change from a suggestion's inline date, time, or picker. */
+function setPropField(it, field, el){
+  if (el.type === "checkbox") { it[field] = el.checked; if (field === "allDay" && !el.checked && !it.startTime) { it.startTime = "09:00"; it.endTime = "10:00"; } return; }
+  if (field === "importance") { it.importance = +el.value; return; }
+  if (field === "date") { if (el.value || it.kind === "task") it.date = el.value || null; return; }
+  if (field === "startTime" || field === "endTime") {
+    const v = normHHMM(el.value);
+    if (field === "startTime" && it.kind === "event" && v && it.startTime && it.endTime) {   // moving the start keeps the same length
+      const len = (atDate("2000-01-01", it.endTime) - atDate("2000-01-01", it.startTime)) / 60000;
+      if (len > 0) { const e = new Date(atDate("2000-01-01", v).getTime() + len * 60000); it.endTime = hhmm(e); }
+    }
+    it[field] = v; return;
+  }
+  it[field] = el.value;
+}
 function propHtml(p, i, ns = ""){
   const A = (name) => `data-${ns}${name}`;
   if (p.status === "replaced") return `<p class="prop-status">Replaced by the newer version below.</p>`;
@@ -2328,11 +2426,17 @@ function propHtml(p, i, ns = ""){
                                         : [state.lists.length > 1 ? state.lists.find((l) => l.id === it.listId)?.title : "", it.importance ? `${IMP[it.importance].name.toLowerCase()} importance` : ""].filter(Boolean).join(", ");
       return where ? `<div class="meta">${esc(where)}</div>` : "";
     }
+    const inp = (field, type, label, val) => `<input type="${type}" class="mini" ${A("pset")}="${i}:${j}:${field}" aria-label="${esc(label)}" value="${esc(val || "")}">`;
+    const when = it.kind === "event"
+      ? `<div class="prop-time">${inp("date", "date", `Date for ${it.title}`, it.date)}
+          ${it.allDay ? "" : `${inp("startTime", "time", `Start time for ${it.title}`, it.startTime || "")}<span class="to">to</span>${inp("endTime", "time", `End time for ${it.title}`, it.endTime || (it.startTime ? hhmm(eventTimes(it).end) : ""))}`}
+          <label class="mini-check"><input type="checkbox" ${A("pset")}="${i}:${j}:allDay"${it.allDay ? " checked" : ""}>All day</label></div>`
+      : `<div class="prop-time">${inp("date", "date", `Due date for ${it.title}`, it.date)}${inp("startTime", "time", `Due time for ${it.title}`, it.startTime || "")}</div>`;
     const parts = it.kind === "event"
       ? (cals.length > 1 ? [select(i, j, "calId", `Calendar for ${it.title}`, cals.map((c) => [c.id, c.title]), it.calId)] : [])
       : [state.lists.length > 1 ? select(i, j, "listId", `Task list for ${it.title}`, state.lists.map((l) => [l.id, l.title]), it.listId) : "",
          select(i, j, "importance", `Importance for ${it.title}`, impOpts, it.importance)];
-    return parts.filter(Boolean).length ? `<div class="prop-opts">${parts.join("")}</div>` : "";
+    return when + (parts.filter(Boolean).length ? `<div class="prop-opts">${parts.join("")}</div>` : "");
   };
   const calColor = (it) => { const c = cals.find((c) => c.id === it.calId); return it.kind === "event" && cals.length > 1 && /^#[0-9a-f]{3,8}$/i.test(c?.color || "") ? ` style="--c:${c.color}"` : ""; };
   const rows = p.items.map((it, j) => `<li class="prop ${it.kind} imp-${it.importance || 0}"><span class="shape" aria-hidden="true"${calColor(it)}></span>
@@ -2367,7 +2471,7 @@ async function createItem(it){
       const due = it.date ? parseYmd(it.date) : null;
       const notes = buildNotes(it.startTime, it.notes, it.importance);
       const list = state.lists.find((l) => l.id === it.listId) || state.lists[0] || {};
-      state.tasks.push({ kind: "task", id: "n" + Math.random(), listId: list.id, listTitle: list.title, title: it.title, due, at: taskTime(due, notes), notes, importance: it.importance || 0 });
+      state.tasks.push({ kind: "task", id: "n" + Math.random(), listId: list.id, listTitle: list.title, title: it.title, due, at: taskTime(due, notes, it.title), notes, importance: it.importance || 0 });
     }
     return;
   }
@@ -2505,7 +2609,7 @@ function rerenderLook(L){
   scroller.scrollTop = top;
 }
 
-const TABS = ["look", "planner", "assistant", "accounts", "data"];
+const TABS = ["look", "planner", "assistant", "accounts", "data", "help"];
 function showTab(tab){
   for (const t of TABS) {
     const btn = $("tab-" + t), on = t === tab;
@@ -2524,8 +2628,8 @@ function openSettings(message, tab){
   $("setClient").value = CONFIG.CLIENT_ID || settings.clientId;
   $("setClient").disabled = !!CONFIG.CLIENT_ID;
   $("clientHelp").textContent = CONFIG.CLIENT_ID
-    ? "Set in the file's CONFIG, so it's the same on every device."
-    : "From Google Cloud Console, Credentials. You can also paste it into CONFIG at the top of the script so every device has it.";
+    ? "Set in config.js, so it's the same on every device."
+    : "From Google Cloud Console, Credentials. Putting it in config.js next to index.html sets it for every device.";
   $("setKey").value = settings.geminiKey;
   $("setModel").value = settings.model || CONFIG.DEFAULT_MODEL;
   const cals = state.demo ? [] : writableCals();
@@ -3005,6 +3109,7 @@ function renderEditor(){
       <button class="btn small" data-fmt="check" title="Ctrl or ⌘ + Shift + C">Checklist</button>
       <button class="btn small" data-fmt="toggle" title="Ctrl or ⌘ + Enter">Check off</button>
       <button class="btn small" data-fmt="bullet">Bullet</button>
+      <button class="btn small primary typing-only" data-note-done>Done</button>
       <span class="w-spacer"></span>
       ${daily ? "" : `<select class="mini" id="noteFolder" aria-label="Folder"><option value="">No folder</option>${folderOptions(folderOfNote(n))}<option value="__new">New folder…</option></select>`}
       <button class="btn small" data-note-pin>${n?.pinned ? "Unpin" : "Pin"}</button>
@@ -3020,8 +3125,23 @@ function renderEditor(){
 function sizeNotesLayout(){
   const el = document.querySelector(".notes-layout"); if (!el || $("notesView").hidden) return;
   const top = el.getBoundingClientRect().top + window.scrollY;
-  const vh = window.visualViewport?.height || window.innerHeight;
-  el.style.setProperty("--notes-h", Math.max(360, vh - top - 16) + "px");
+  const vh = document.body.classList.contains("kb-open") ? window.innerHeight : (window.visualViewport?.height || window.innerHeight);
+  const bar = matchMedia("(max-width: 699px)").matches ? 84 : 0;   // room for the phone tab bar
+  el.style.setProperty("--notes-h", Math.max(320, vh - top - 16 - bar) + "px");
+  placeNoteTyping();
+}
+/* On a phone, typing in a note switches to a full-screen writing view that sits exactly above the keyboard. */
+function setNoteTyping(on){
+  on = !!on && matchMedia("(max-width: 799px)").matches && !$("notesView").hidden && !!currentNoteId;
+  document.body.classList.toggle("note-typing", on);
+  placeNoteTyping();
+}
+function placeNoteTyping(){
+  const p = document.querySelector("#notesEditor > .note-panel"); if (!p) return;
+  if (!document.body.classList.contains("note-typing")) { p.style.top = ""; p.style.height = ""; return; }
+  const vv = window.visualViewport;
+  p.style.top = (vv ? vv.offsetTop : 0) + "px";
+  p.style.height = (vv ? vv.height : window.innerHeight) + "px";
 }
 function crumbsHtml(fid, last = false){
   const chain = folderChain(fid);
@@ -3244,6 +3364,10 @@ function bindNotes(){
   document.addEventListener("click", (e) => { if (e.target.closest("[data-new-note]")) newNote(); });
   window.addEventListener("resize", () => { sizeNotesLayout(); document.querySelectorAll(".note-input.fit").forEach(grow); });
   window.visualViewport?.addEventListener("resize", sizeNotesLayout);
+  window.visualViewport?.addEventListener("scroll", placeNoteTyping);
+  ed.addEventListener("focusin", (e) => { if (e.target.id === "noteBody" || e.target.id === "noteTitle") setNoteTyping(true); });
+  ed.addEventListener("focusout", () => setTimeout(() => { if (!$("notesEditor").contains(document.activeElement)) setNoteTyping(false); }, 120));
+  ed.addEventListener("click", (e) => { if (e.target.closest("[data-note-done]")) { document.activeElement?.blur(); setNoteTyping(false); } });
 }
 
 /* ---------- Settings sync: devices in the same group share appearance, layout, and planner defaults ----------
@@ -3486,6 +3610,24 @@ function renderCalWeek(){
   const start = startOfWeek(calState.sel), end = addDays(start, 7), today = startOfDay(new Date()), now = new Date();
   ensureCalRange(start, end);
   const evs = calEvents(start, end);
+  // On phones the whole day fits on screen: the grid covers your active hours (stretched to fit anything outside them)
+  // and the hour height shrinks to match, so the week only scrolls sideways.
+  const fit = matchMedia("(max-width: 640px)").matches;
+  let sH = 0, eH = 24, HOUR = CAL_HOUR;
+  if (fit) {
+    const p = asPrefs();
+    sH = Math.max(0, Math.floor(+p.start.split(":")[0])); eH = Math.min(24, Math.ceil(+p.end.split(":")[0] + (+p.end.split(":")[1] > 0 ? 1 : 0))) || 24;
+    for (let i = 0; i < 7; i++) {
+      const d0 = addDays(start, i), d1 = addDays(d0, 1);
+      for (const e of evs) if (!e.allDay && e.start < d1 && e.end > d0) { const a = Math.max(0, (e.start - d0) / 3600000), b = Math.min(24, (e.end - d0) / 3600000); sH = Math.min(sH, Math.floor(a)); eH = Math.max(eH, Math.ceil(b)); }
+      for (const t of state.tasks) if (t.at && t.at >= d0 && t.at < d1) { const a = (t.at - d0) / 3600000; sH = Math.min(sH, Math.floor(a)); eH = Math.max(eH, Math.min(24, Math.ceil(a + 0.5))); }
+    }
+    if (eH - sH < 6) eH = Math.min(24, sH + 6);
+    const top = $("calMain").getBoundingClientRect().top + window.scrollY;
+    const avail = (window.visualViewport?.height || window.innerHeight) - top - 96 - 84 - 24;   // day headers + all-day row, tab bar, padding
+    HOUR = Math.max(16, Math.min(52, Math.floor(avail / (eH - sH))));
+  }
+  calState.wk = { sH, HOUR };
   let heads = "", alls = "", cols = "";
   for (let i = 0; i < 7; i++) {
     const d = addDays(start, i), d0 = startOfDay(d), { events, tasks } = dayItems(d, evs);
@@ -3497,26 +3639,28 @@ function renderCalWeek(){
       ...events.filter((e) => !e.allDay).map((e) => ({ kind: "e", it: e, s: Math.max(0, (e.start - d0) / 60000), e: Math.min(1440, Math.max((e.end - d0) / 60000, (e.start - d0) / 60000 + 20)) })),
       ...tasks.filter((t) => t.at).map((t) => ({ kind: "t", it: t, s: (t.at - d0) / 60000, e: (t.at - d0) / 60000 + 30 })),
     ]).map((b) => {
-      const style = `top:${b.s * CAL_HOUR / 60}px;height:${Math.max(18, (b.e - b.s) * CAL_HOUR / 60 - 2)}px;left:calc(${b.col / b.ncol * 100}% + 1px);width:calc(${100 / b.ncol}% - 3px)`;
+      const s0 = Math.max(0, b.s - sH * 60), e0 = Math.min((eH - sH) * 60, b.e - sH * 60);
+      const style = `top:${s0 * HOUR / 60}px;height:${Math.max(16, (e0 - s0) * HOUR / 60 - 2)}px;left:calc(${b.col / b.ncol * 100}% + 1px);width:calc(${100 / b.ncol}% - 3px)`;
       return b.kind === "e"
         ? `<button class="wblock" data-edit-ev="${esc(b.it.calId || "")}|${esc(b.it.id)}" style="${style};--c:${safeColor(b.it.color)}"><b>${esc(b.it.title)}</b><span>${fmtTime(b.it.start)}</span></button>`
         : `<button class="wblock task imp-${b.it.importance || 0}" data-edit-task="${esc(b.it.listId)}|${esc(b.it.id)}" style="${style}"><b>${esc(b.it.title)}</b><span>Due ${fmtTime(b.it.at)}</span></button>`;
     }).join("");
-    const nowLine = +d0 === +today ? `<div class="wnow" style="top:${(now - d0) / 60000 * CAL_HOUR / 60}px" aria-hidden="true"></div>` : "";
+    const nowMin = (now - d0) / 60000 - sH * 60;
+    const nowLine = +d0 === +today && nowMin >= 0 && nowMin <= (eH - sH) * 60 ? `<div class="wnow" style="top:${nowMin * HOUR / 60}px" aria-hidden="true"></div>` : "";
     cols += `<div class="wcol${+d0 === +today ? " today" : ""}" data-slot-day="${ymd(d)}" title="Click an empty spot to add an event">${blocks}${nowLine}</div>`;
   }
-  const hours = Array.from({ length: 24 }, (_, h) => `<div class="whour" style="top:${h * CAL_HOUR}px">${h === 0 ? "" : fmtTime(new Date(2000, 0, 1, h)).replace(":00", "")}</div>`).join("");
+  const hours = Array.from({ length: eH - sH }, (_, k) => { const h = sH + k; return `<div class="whour" style="top:${k * HOUR}px">${k === 0 && !fit ? "" : fmtTime(new Date(2000, 0, 1, h)).replace(":00", "")}</div>`; }).join("");
   const prev = $("calMain").querySelector(".wscroll")?.scrollTop;
   const key = ymd(start);
   const f = start.toLocaleDateString(undefined, { month: "short", day: "numeric" }), l = addDays(start, 6).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
   $("calTitle").textContent = `${f} – ${l}`;
-  $("calMain").innerHTML = `<div class="week" style="--hour:${CAL_HOUR}px">
+  $("calMain").innerHTML = `<div class="week${fit ? " fit" : ""}" style="--hour:${HOUR}px;--hours:${eH - sH}">
       <div class="wrow wheads"><div></div>${heads}</div>
       <div class="wrow walls"><div class="wlabel">All day</div>${alls}</div>
       <div class="wscroll"><div class="wgrid"><div class="whours">${hours}</div>${cols}</div></div>
     </div>`;
   const sc = $("calMain").querySelector(".wscroll");
-  sc.scrollTop = calState.scrolledWeek === key && prev != null ? prev : 7 * CAL_HOUR;
+  if (!fit) sc.scrollTop = calState.scrolledWeek === key && prev != null ? prev : 7 * CAL_HOUR;
   calState.scrolledWeek = key;
 }
 
@@ -3588,7 +3732,8 @@ function bindCalendar(){
     if (cell) return selectCalDay(parseYmd(cell.dataset.calday));
     const col = e.target.closest("[data-slot-day]");
     if (col && e.target === col) {   // an empty spot in the week grid: new event starting there, rounded to the half hour
-      const mins = Math.max(0, Math.min(1410, Math.floor(e.offsetY / CAL_HOUR * 2) * 30));
+      const { sH = 0, HOUR = CAL_HOUR } = calState.wk || {};
+      const mins = Math.max(0, Math.min(1410, sH * 60 + Math.floor(e.offsetY / HOUR * 2) * 30));
       calState.sel = parseYmd(col.dataset.slotDay); renderCalendar();
       openItemEditor({ create: true, kind: "event", date: col.dataset.slotDay, time: `${pad(Math.floor(mins / 60))}:${pad(mins % 60)}` });
     }
@@ -3878,7 +4023,7 @@ function bindAssistant(){
     const t = e.target.closest?.("[data-as-pset]"); if (!t) return;
     const [i, j, field] = t.dataset.asPset.split(":");
     const it = asState.log[+i]?.prop?.items[+j]; if (!it) return;
-    it[field] = field === "importance" ? +t.value : t.value;
+    setPropField(it, field, t);
     saveAs(); renderAssistant();
   });
 }
@@ -4029,7 +4174,7 @@ async function saveTask(){
   const body = { title: f.title, notes: f.notes, due: f.date ? `${f.date}T00:00:00.000Z` : null };
   const list = state.lists.find((l) => l.id === f.listId) || {};
   const local = { title: f.title, notes: f.notes, due: f.date ? parseYmd(f.date) : null, importance: f.importance, listId: f.listId, listTitle: list.title };
-  local.at = taskTime(local.due, f.notes);
+  local.at = taskTime(local.due, f.notes, f.title);
   if (itemEd.mode === "create") {
     if (state.demo) state.tasks.push({ kind: "task", id: "n" + newId(), ...local });
     else { const b = { ...body }; if (!b.due) delete b.due; await gfetch(`${TASKS}/lists/${enc(f.listId)}/tasks`, { method: "POST", body: JSON.stringify(b) }); }
@@ -4316,7 +4461,7 @@ function bind(){
     const t = e.target.closest?.("[data-pset]"); if (!t) return;
     const [i, j, field] = t.dataset.pset.split(":");
     const it = state.log[+i]?.prop?.items[+j]; if (!it) return;
-    it[field] = field === "importance" ? +t.value : t.value;
+    setPropField(it, field, t);
     renderLog();
   });
   $("colMinus").addEventListener("click", () => setColumns(layout.columns.length - 1));
@@ -4420,6 +4565,29 @@ function bind(){
   });
   document.addEventListener("focusin", (e) => { const w = e.target.closest?.("#board .widget"); if (w) focusWidget(w); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) focusWidget(null); });
+  // Phone tab bar: slides away while you scroll down through a page, comes back as soon as you scroll up,
+  // and is always there at the top and bottom of a page. It also steps aside while the keyboard is open.
+  const phone = () => matchMedia("(max-width: 699px)").matches;
+  let lastY = window.scrollY;
+  window.addEventListener("scroll", () => {
+    const y = window.scrollY, dy = y - lastY;
+    if (Math.abs(dy) < 6) return;
+    const atEnd = y + innerHeight >= document.documentElement.scrollHeight - 4;
+    document.body.classList.toggle("nav-hidden", phone() && dy > 0 && y > 60 && !atEnd);
+    lastY = y;
+  }, { passive: true });
+  let touchY = null;   // pages that don't scroll (like a full-screen note) still respond to a swipe
+  document.addEventListener("touchstart", (e) => { touchY = e.touches[0]?.clientY ?? null; }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (touchY == null || !phone() || document.documentElement.scrollHeight > innerHeight + 4) return;
+    const dy = (e.touches[0]?.clientY ?? touchY) - touchY;
+    if (Math.abs(dy) > 30) { document.body.classList.toggle("nav-hidden", dy < 0); touchY = null; }
+  }, { passive: true });
+  const isField = (el) => el && (el.tagName === "TEXTAREA" || (el.tagName === "INPUT" && !/checkbox|radio|button|range/.test(el.type)) || el.isContentEditable);
+  document.addEventListener("focusin", (e) => { if (phone() && isField(e.target)) document.body.classList.add("kb-open"); });
+  document.addEventListener("focusout", () => setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove("kb-open"); }, 60));
+  window.addEventListener("hashchange", () => document.body.classList.remove("nav-hidden"));
+  let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (!$("calendarView").hidden && calState.view === "week") renderCalendar(); }, 150); });
   bindAsk();
   bindNotes();
   bindCalendar();
