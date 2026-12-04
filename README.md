@@ -2,10 +2,12 @@
 
 A personal planner on top of Google Calendar, Google Tasks, and Gemini, built as a website you can use from any device.
 
-**Current version: 24** (December 4, 2026). The version number is shown in **Settings** next to the title, and in **Settings → Help**. If it doesn't change after you upload a new `index.html`, your browser is still showing the old copy (add `?v=24` to the address to skip the wait).
+**Current version: 26** (December 4, 2026). The version number is shown in **Settings** next to the title, and in **Settings → Help**. If it doesn't change after you upload a new `index.html`, your browser is still showing the old copy (add `?v=26` to the address to skip the wait).
 
 ## Version history
 
+- **26:** New **Hobbies** tab: log time with one tap or exactly, a live timer that survives reloads and syncs between devices, optional weekly goals, totals, milestones, ideas for next time, planning a session on your calendar, and a weekly summary in words and bars. Hobbies widget for the dashboard; the Assistant can see your hobby time when you ask about it.
+- **25:** − and + buttons on Kitchen items for quick amount changes.
 - **24:** The planner can use several free AI services (Groq, Cerebras, Mistral, OpenRouter, plus Gemini) and switches between them automatically, skipping busy ones. Requests time out instead of hanging, unreadable answers get retried, and answers that mention more items than they include get fixed. The Assistant sends only what each question needs. New **Plan my meals for today** in the Kitchen, saved to today's note. Photos now show a checklist of what was found before adding.
 - **23:** New **Kitchen** tab for tracking the food you have, using it before it goes bad, meal ideas from what's on hand, a shopping list, a cheap-trip planner, favorite foods, and free food resources. Kitchen widget for the dashboard; the Assistant can see your kitchen.
 - **22:** Siri Shortcut links also work in a simpler form (`?add=...`), which Shortcuts converts to a web address more reliably.
@@ -103,6 +105,20 @@ Tap **Notes** in the top bar, or **Open** in the Notes widget, to open the notes
 
 If the notes page says to turn on the Google Drive API, enable it in Cloud Console (step 2), then reload the page.
 
+## Hobbies
+
+The **Hobbies** tab tracks time on the things you do for yourself.
+
+- **Adding hobbies:** tap a suggestion or use **New hobby**. Each one gets a name, an optional emoji, a color, and an optional weekly goal in hours (a gentle target with a progress bar, not a streak). **Edit** changes any of it.
+- **Logging time:** **+15 min**, **+30 min**, and **+1 h** log instantly (with Undo). **Log…** lets you set the exact hours and minutes, the day, and a note like "finished the chorus."
+- **Timer:** **Start timer** runs a clock at the top of the page and in the Hobbies widget. It keeps running if you close the page, and syncs, so you can start on your phone and stop on your computer. **Stop and log** saves the time; **Discard** throws it away. Starting a different hobby's timer logs the first one.
+- **Progress:** each hobby shows time this week, total hours, when you last did it, days this month, and the next milestone (1, 5, 10, 25, 50, 100 hours, and so on). You get a 🎉 when you pass one.
+- **Ideas for next time:** a short list per hobby (a song idea, a photo spot) so starting is easier. Tick ideas off when done. **Plan a session** puts one on your calendar, using your first open idea as the title.
+- **This week:** a sentence with your totals, followed by one bar per hobby (longer bar means more time; a dark line marks the weekly goal).
+- **Recent sessions:** your last 15 logs; **Edit** changes or deletes one.
+
+Hobbies sync between devices through the same private Drive folder as notes. Ask the Assistant things like "how much music production did I do this week?" and it can see your hobby time.
+
 ## More free AI services
 
 Gemini's free tier is often busy. In **Settings → Google and AI → More free AI services**, you can add free keys from:
@@ -117,6 +133,7 @@ Paste a key and tap **Test**. If it says "Couldn't connect," that service doesn'
 The **Kitchen** tab keeps track of the food you have and helps you get the most out of it.
 
 - **Adding food:** type a list ("12 eggs, rice, 2 cans black beans, milk use by Friday") and tap **Add**, or tap **Photo** and snap your groceries, your fridge, or a receipt. Receipts work best, and you'll get a checklist of what it found to fix or uncheck before anything is added. With a Gemini key, the AI sorts it, guesses where it's kept, tags protein and staples, and estimates use-by dates for food that spoils (marked with ~). Without a key, typed lists still work; you can edit any item by tapping its name.
+- **Amounts:** tap **−** or **+** next to an item. The number changes and the unit follows it ("2 cans" to "1 can"); at 0 the item goes on your shopping list, and + brings it back. Amounts without a number, like "half a bag," step through the how-much-is-left levels instead.
 - **How much is left:** tap the bars next to an item to go from plenty to half to low to out. Low and out items show up on your **Shopping list** automatically; ticking something off the list puts it back in your kitchen.
 - **Use soon:** anything with a use-by date in the next three days, most urgent first.
 - **Plan my meals for today** (the default in **What can I make?**): breakfast, lunch, dinner, and a snack from what you have, timed around today's schedule. **Save this plan to today's note** adds it as a checklist.
