@@ -95,11 +95,11 @@ body:not([data-view="dash"]) #customizeBtn{display:none}
     -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:transform .25s ease, opacity .25s ease}
   body.nav-hidden .tabnav,body.kb-open .tabnav{transform:translate(-50%, calc(100% + 30px));opacity:0;pointer-events:none}
   .app{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
-  body.nav-hidden .toast{bottom:max(20px, env(safe-area-inset-bottom))}
+  body .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  body.nav-hidden .toast,body.kb-open .toast{bottom:max(20px, env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion: reduce){ .tabnav{transition:none} }
-@media (max-width:420px){ .navtab{font-size:.88rem;padding:.5em .2em} }
+@media (max-width:420px){ .navtab{font-size:.8rem;padding:.5em .15em} }
 .top .date{overflow:hidden}
 .top .date .dateline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dl-short{display:none}
@@ -371,6 +371,10 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 /* Settings: tabs, with Appearance previewing live behind a lighter backdrop */
 #settings{width:min(900px, calc(100vw - 24px))}
 #settings.look-mode::backdrop{background:rgba(10,16,26,.25)}
+.ai-prov{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--paper)}
+.ai-prov .field{margin-top:8px}
+.ai-prov-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ai-prov .more{margin:0}
 .ver{font-size:.75rem;font-weight:700;color:var(--muted);vertical-align:3px;margin-left:4px}
 .set-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .tabs{display:flex;gap:2px;margin:12px 0 4px;border-bottom:1px solid var(--rule);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior:contain}
@@ -419,7 +423,7 @@ fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}
 .preset strong{display:block}
 .preset span{color:var(--muted);font-size:.9rem}
 
-.toast{position:fixed;left:50%;bottom:max(20px, env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;
+.toast{width:max-content;position:fixed;left:50%;bottom:max(20px, env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:12px;
   background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:999px;font-weight:600;max-width:calc(100vw - 32px)}
 .toast.error{background:var(--danger);color:#fff}
 .toast button{background:none;border:0;color:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:4px}
@@ -591,6 +595,78 @@ body.note-typing .typing-only{display:inline-flex !important}
 .board-empty{grid-column:1 / -1;padding:40px 20px;text-align:center;border:2px dashed var(--rule);border-radius:var(--radius);color:var(--muted);width:100%}
 .board-empty p{margin:0 0 12px}
 
+/* Kitchen page */
+.k-add .composer{border-top:0;padding-top:0}
+.k-add-btns{display:flex;flex-direction:column;gap:6px}
+.k-add #kAddInput{flex:1;min-height:48px;max-height:180px;resize:vertical;border:1px solid var(--rule);border-radius:12px;padding:10px 12px;background:var(--paper);font-size:16px}
+.k-add .dialog-msg:empty{display:none}
+.k-grid{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:var(--gap);align-items:start;margin-top:var(--gap)}
+.k-col{display:flex;flex-direction:column;gap:var(--gap);min-width:0}
+@media (max-width:899px){ .k-grid{grid-template-columns:1fr} }
+.k-list{list-style:none;margin:0;padding:0}
+.k-item{display:grid;grid-template-columns:auto minmax(0, 1fr) auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--rule)}
+.k-item:last-child{border-bottom:0}
+.k-item.out{opacity:.55}
+.k-name{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;min-width:0;border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.k-name b{font-weight:600;overflow-wrap:anywhere}
+.k-name:hover b{text-decoration:underline}
+.k-qty{color:var(--muted);font-size:.88rem}
+.k-meta{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+.k-ub{font-size:.76rem;font-weight:700;padding:.05em .5em;border-radius:999px;background:var(--paper);border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.k-ub.soon{--tc:var(--imp-med)} .k-ub.urgent{--tc:var(--imp-high)}
+.k-ub.soon,.k-ub.urgent{color:color-mix(in srgb, var(--tc) 62%, var(--ink));background:color-mix(in srgb, var(--tc) 16%, var(--surface));border-color:color-mix(in srgb, var(--tc) 45%, transparent)}
+.k-tag{font-size:.72rem;color:var(--muted);border:1px solid var(--rule);border-radius:999px;padding:0 .45em;white-space:nowrap}
+.k-level{display:flex;gap:2px;align-items:flex-end;height:26px;padding:4px 5px;border:1px solid var(--rule);border-radius:7px;background:var(--surface);cursor:pointer}
+.k-level i{display:block;width:4px;border-radius:1px;background:var(--rule)}
+.k-level i:nth-child(1){height:5px} .k-level i:nth-child(2){height:9px} .k-level i:nth-child(3){height:13px} .k-level i:nth-child(4){height:16px}
+.k-level i.on{background:var(--imp-low)}
+.k-level.lv-low i.on{background:var(--imp-med)}
+.k-level.lv-out{border-color:color-mix(in srgb, var(--imp-high) 60%, var(--rule))}
+.k-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:4px}
+.k-filters input{flex:1;min-width:110px;padding:7px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);font-size:16px}
+.k-hint{font-size:.82rem;margin:4px 0 6px}
+.k-input{width:100%;padding:9px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--paper);font-size:16px;margin-bottom:8px}
+.k-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.k-row .k-input{flex:1;min-width:100px;margin:0}
+.k-shop{list-style:none;margin:0;padding:0}
+.k-shop li{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.k-shop li > span:first-of-type{flex:1;min-width:0;overflow-wrap:anywhere}
+.k-shop small{display:block;color:var(--muted);font-size:.8rem}
+.k-got{width:22px;height:22px;flex:none;border:2px solid var(--task);border-radius:6px;background:var(--surface);cursor:pointer}
+.k-got:hover{background:color-mix(in srgb, var(--task) 18%, var(--surface))}
+.k-why{font-size:.78rem;color:var(--muted);white-space:nowrap}
+.k-chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.k-chip{--tc:var(--imp-low);display:inline-flex;align-items:center;gap:2px;padding:.2em .25em .2em .75em;border-radius:999px;font-weight:600;font-size:.9rem;
+  background:color-mix(in srgb, var(--tc) 14%, var(--surface));border:1px solid color-mix(in srgb, var(--tc) 40%, transparent)}
+.k-chip.dislike{--tc:var(--imp-high)}
+.k-chip button{border:0;background:none;cursor:pointer;color:var(--muted);font-size:1.05rem;line-height:1;padding:0 6px}
+.k-chips-h{font-size:.8rem;color:var(--muted);font-weight:700;margin-right:4px;align-self:center}
+.k-meal{border:1px solid var(--rule);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--paper)}
+.k-slot{margin:0 0 2px !important;font-size:.8rem;font-weight:800;color:var(--event);text-transform:none}
+.k-review{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.k-review li{display:grid;grid-template-columns:auto minmax(0, 1fr) auto;gap:8px;align-items:center}
+.k-review input[type=checkbox]{width:20px;height:20px;accent-color:var(--event)}
+.k-review .k-input{margin:0}
+.k-meal-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.k-meal p{margin:4px 0}
+.k-missing{color:color-mix(in srgb, var(--imp-med) 55%, var(--ink)) !important}
+.k-ok{color:color-mix(in srgb, var(--imp-low) 70%, var(--ink)) !important}
+.k-meal details{margin:6px 0} .k-meal summary{cursor:pointer;font-weight:600}
+.k-meal ol{margin:6px 0 0;padding-left:1.3em}
+.k-cover{font-weight:700;margin:4px 0 0}
+.k-cheap{margin-top:12px;border-top:1px solid var(--rule);padding-top:10px}
+.k-cheap summary{cursor:pointer;font-weight:700}
+.k-planbox{margin-top:10px}
+.k-tips{margin:6px 0;padding-left:1.2em;color:var(--muted);font-size:.9rem}
+.k-res{list-style:none;margin:0;padding:0}
+.k-res li{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--rule)}
+.k-res li:last-child{border-bottom:0}
+.k-res a{color:inherit}
+.k-res p{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.k-res-tools{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.k-w-h{font-size:.85rem;font-weight:800;color:var(--muted);margin:6px 0 2px}
+.k-w-idea{margin:0 0 6px}
+
 /* Assistant page */
 .help details{border:1px solid var(--rule);border-radius:12px;padding:10px 14px;margin-top:10px;background:var(--paper)}
 .help summary{cursor:pointer;font-weight:800}
@@ -741,6 +817,7 @@ body.note-typing .typing-only{display:inline-flex !important}
       <a class="navtab" href="#/" data-nav="dash">Planner</a>
       <a class="navtab" href="#/calendar" data-nav="calendar">Calendar</a>
       <a class="navtab" href="#/notes" data-nav="notes">Notes</a>
+      <a class="navtab" href="#/kitchen" data-nav="kitchen">Kitchen</a>
       <a class="navtab" href="#/assistant" data-nav="assistant">Assistant</a>
     </nav>
     <div class="actions">
@@ -792,6 +869,56 @@ body.note-typing .typing-only{display:inline-flex !important}
         <div id="notesList"></div>
       </aside>
       <section id="notesEditor" class="notes-editor" aria-label="Note editor"></section>
+    </div>
+  </div>
+
+  <div id="kitchenView" class="k-view" hidden>
+    <header class="notes-top"><h1>Kitchen</h1></header>
+    <section class="panel k-add" aria-label="Add food">
+      <div class="composer">
+        <textarea id="kAddInput" rows="2" enterkeyhint="done" aria-label="Add food you have"
+          placeholder="12 eggs, rice, 2 cans black beans, milk (use by Friday)"></textarea>
+        <div class="k-add-btns"><button id="kAddBtn" class="btn primary">Add</button><button id="kPhotoBtn" class="btn">Photo</button></div>
+      </div>
+      <input type="file" id="kPhoto" accept="image/*" hidden>
+      <p class="dialog-msg" id="kAddStatus" role="status"></p>
+      <p class="hint k-hint">Photos work best with a receipt. You'll get to check what it found before anything is added.</p>
+    </section>
+    <div class="k-grid">
+      <div class="k-col">
+        <section class="panel" aria-labelledby="kSoonH"><div class="panel-head"><h2 id="kSoonH">Use soon</h2><span class="count" id="kSoonCount"></span></div><div id="kSoon"></div></section>
+        <section class="panel" aria-labelledby="kHaveH"><div class="panel-head"><h2 id="kHaveH">What I have</h2><span class="count" id="kHaveCount"></span></div>
+          <div class="k-filters">
+            <div class="seg" role="group" aria-label="Where">
+              <button class="seg-btn" data-k-place="all">All</button><button class="seg-btn" data-k-place="fridge">Fridge</button><button class="seg-btn" data-k-place="freezer">Freezer</button><button class="seg-btn" data-k-place="pantry">Pantry</button>
+            </div>
+            <input id="kSearch" type="search" placeholder="Search" aria-label="Search your food" autocomplete="off">
+          </div>
+          <p class="hint k-hint">Tap the bars to say how much is left. Low and out items go on your shopping list.</p>
+          <div id="kHave"></div></section>
+      </div>
+      <div class="k-col">
+        <section class="panel" aria-labelledby="kMealH"><div class="panel-head"><h2 id="kMealH">What can I make?</h2></div>
+          <div class="k-row"><select id="kMode" class="mini" aria-label="What kind of meal"></select><button id="kMealGo" class="btn small primary">Get ideas</button></div>
+          <div id="kMeals"></div></section>
+        <section class="panel" aria-labelledby="kShopH"><div class="panel-head"><h2 id="kShopH">Shopping list</h2></div>
+          <input id="kShopAdd" class="k-input" placeholder="Add something, then press Enter" aria-label="Add to shopping list" autocomplete="off">
+          <div id="kShop"></div>
+          <details class="k-cheap"><summary>Plan a cheap grocery trip</summary>
+            <div class="k-row" style="margin-top:10px">
+              <input id="kBudget" class="k-input" placeholder="Budget, like $25" aria-label="Budget" autocomplete="off">
+              <select id="kDays" class="mini" aria-label="How long it should last"><option value="3">3 days</option><option value="7" selected>1 week</option><option value="14">2 weeks</option></select>
+              <input id="kStore" class="k-input" placeholder="Store (optional)" aria-label="Store" autocomplete="off">
+            </div>
+            <button id="kPlanGo" class="btn small primary">Make my list</button>
+            <div id="kPlan"></div>
+          </details></section>
+        <section class="panel" aria-labelledby="kLikeH"><div class="panel-head"><h2 id="kLikeH">Foods I like</h2></div>
+          <input id="kLikeAdd" class="k-input" placeholder="Add a favorite, or &quot;no mushrooms,&quot; then Enter" aria-label="Add a food you like or don't" autocomplete="off">
+          <div id="kLikes"></div></section>
+        <section class="panel" aria-labelledby="kHelpH"><div class="panel-head"><h2 id="kHelpH">Free food and help</h2><button class="btn small" data-k-res-new>Add</button></div>
+          <div id="kHelp"></div></section>
+      </div>
     </div>
   </div>
 
@@ -901,6 +1028,11 @@ body.note-typing .typing-only{display:inline-flex !important}
       <input id="setModel" autocomplete="off" spellcheck="false">
       <small>gemini-flash-latest always points at Google's current Flash model.</small>
     </label>
+    <h3 class="pane-title">More free AI services</h3>
+    <p class="dialog-msg">Add a free key from any of these and the planner switches between them automatically, so one being busy doesn't stop you. Keys stay on this device. Photos always use Gemini.</p>
+    <label class="field"><span>Use first</span><select id="aiMain"></select>
+      <small>Automatic tries the fastest services first and skips any that are busy.</small></label>
+    <div id="aiProviders"></div>
     <div class="inline-actions"><button id="signOutBtn" class="btn small danger">Disconnect Google</button></div>
   </section>
 
@@ -942,6 +1074,7 @@ body.note-typing .typing-only{display:inline-flex !important}
           <label class="check-field"><input type="checkbox" id="asEvents">Events from the past week and next six weeks</label>
           <label class="check-field"><input type="checkbox" id="asTasks">Open tasks</label>
           <label class="check-field"><input type="checkbox" id="asNotes">Notes</label>
+          <label class="check-field"><input type="checkbox" id="asKitchen">Kitchen (food you have, like, and need)</label>
           <p id="asSeeing" class="dialog-msg"></p>
           <p class="dialog-msg">Each question sends what's checked here, plus your preferences above, to Google's Gemini so it can answer. On the free tier, Google may use it to improve its products. Your planner only changes when you tap Add.</p>
         
@@ -981,6 +1114,12 @@ body.note-typing .typing-only{display:inline-flex !important}
       <p>Ask it to plan your day, find free time, or turn a note into tasks. Its suggestions show up dashed on the calendar beside the chat so you can see how they fit, and nothing is added until you tap Add.</p>
       <p>Set your active hours, focus time, block lengths, and days to keep free in <b>Settings → Assistant</b>, along with what it's allowed to read.</p>
     </details>
+    <details><summary>Kitchen</summary>
+      <p>Type what food you have ("12 eggs, rice, 2 cans black beans") or tap <b>Photo</b> to snap your groceries, fridge, or a receipt. With a Gemini key, it sorts everything, guesses where it's kept, and estimates use-by dates for food that spoils (shown with a ~). Without a key, typed lists still work.</p>
+      <p>Tap the bars next to an item to say how much is left. Anything low or out lands on your shopping list; ticking it off on the list puts it back in your kitchen.</p>
+      <p><b>What can I make?</b> suggests meals from what you have, starting with what needs using up, and leans on your favorites. <b>I made this</b> lowers what you used. <b>Plan a cheap grocery trip</b> builds a list for your budget around what you already have.</p>
+      <p><b>Free food and help</b> lists the Pitt Pantry and other resources. Hours change each term, so check before you go; you can edit entries and add your own.</p>
+    </details>
     <details><summary>Siri and Shortcuts</summary>
       <p>The Shortcuts app can open special links that tell the planner what to do. Make a shortcut once, and you can run it from Siri, the Action button, or a Home Screen icon.</p>
       <p><b>"Add to planner":</b> in Shortcuts, tap <b>+</b>, add <b>Ask for Input</b> (Text), then <b>URL Encode</b> (the input), then a <b>URL</b> action with this link and the encoded text at the end:</p>
@@ -998,7 +1137,8 @@ body.note-typing .typing-only{display:inline-flex !important}
       <p>In <b>Sync and backup</b>, put devices in the same group (like your laptop and PC in Computers) to share appearance, layout, pages, and planner defaults. Each device keeps its own Gemini key.</p>
     </details>
     <details><summary>If something isn't working</summary>
-      <p><b>"Gemini is busy":</b> the app retries and switches to a lighter model automatically; if it still fails, wait a minute and tap Try again. You can also set the model to <b>gemini-3.5-flash-lite</b> in Google and AI.</p>
+      <p><b>AI is busy or fails:</b> add a free key for Groq or Cerebras in <b>Settings → Google and AI → More free AI services</b>. The planner then switches between services on its own and skips any that are busy for a couple of minutes. Use <b>Test</b> to check a key.</p>
+      <p><b>"Couldn't reach any AI service":</b> your connection dropped, or an ad blocker, content blocker, or VPN is blocking it. Try turning those off for this site.</p>
       <p><b>Notes or settings won't sync:</b> make sure the Google Drive API is turned on in Google Cloud Console, then tap Reconnect once.</p>
       <p><b>Sign-in pop-up doesn't open:</b> allow pop-ups for the site, and on iPhone use Safari.</p>
     </details>
@@ -1052,6 +1192,12 @@ body.note-typing .typing-only{display:inline-flex !important}
 </dialog>
 
 <!-- Add widget -->
+<dialog id="kitchenDialog" aria-labelledby="kdTitle">
+  <h2 id="kdTitle" tabindex="-1">Edit food</h2>
+  <div id="kdForm"></div>
+  <div class="dialog-actions"><div><button id="kdDelete" class="btn danger">Remove</button></div><div><button id="kdCancel" class="btn">Cancel</button><button id="kdSave" class="btn primary">Save</button></div></div>
+</dialog>
+
 <dialog id="askDialog" aria-labelledby="askH">
   <h2 id="askH" tabindex="-1"></h2>
   <p id="askMsg" class="dialog-msg"></p>
@@ -1097,7 +1243,7 @@ body.note-typing .typing-only{display:inline-flex !important}
 "use strict";
 
 /* ---------- Config ---------- */
-const APP_VERSION = 22, APP_BUILD = "December 2, 2026";
+const APP_VERSION = 24, APP_BUILD = "December 4, 2026";
 const CONFIG = {
   CLIENT_ID: (window.PLANNER_CONFIG && window.PLANNER_CONFIG.CLIENT_ID) || "",   // set in config.js, so updates to this file don't need it
   DEFAULT_MODEL: "gemini-flash-latest",
@@ -1621,6 +1767,8 @@ const TYPES = {
             defaults: { overdueT: true, undated: true, taskDays: 0, limit: 15, lists: null, importance: null, include: "", exclude: "" },
             fields: ["importance", "overdueT", "undated", "taskDays", "limit", "lists", "include", "exclude"], render: renderPriorities },
   ai:     { name: "Add with AI", desc: "Describe events and tasks in your own words.", defaults: {}, fields: [] },
+  kitchen:{ name: "Kitchen", desc: "Food to use up soon, a meal idea, and what's on your shopping list.",
+            defaults: { limit: 4 }, fields: ["limit"], render: (f) => renderKitchenWidget(f) },
   notes:  { name: "Notes", desc: "Write in today's note (or any note) right here, with your recent notes below.",
             defaults: { noteId: "today", noteSize: "fit", recent: 3 }, fields: ["noteId", "noteSize", "recent"], update: (el, w) => updateNotesWidget(el, w) },
 };
@@ -1630,7 +1778,7 @@ const PRESETS = [
   { type: "next" }, { type: "week" }, { type: "events" }, { type: "tasks" },
   { type: "tasks", title: "Overdue tasks", desc: "Only tasks past their due date.", f: { overdueT: true, todayT: false, upcoming: false, undated: false } },
   { type: "tasks", title: "Tasks without a date", desc: "Open tasks that have no due date.", f: { overdueT: false, todayT: false, upcoming: false, undated: true } },
-  { type: "ai" }, { type: "notes" },
+  { type: "ai" }, { type: "notes" }, { type: "kitchen" },
 ];
 const FIELDS = {
   events:   { kind: "check", label: "Show events" },
@@ -2313,7 +2461,7 @@ async function refresh(){
     state.calendars = cals; state.events = events; state.tasks = perList.flat(); state.lists = listItems;
     state.lastSync = new Date(); state.fetchedDays = days;
     saveCache(); render(); updateChrome();
-    syncNotes(); syncSettings();
+    syncNotes(); syncSettings(); syncKitchen();
     setStatus("Synced " + fmtTime(state.lastSync));
   } catch (err) {
     if (!(err instanceof AuthError)) setStatus("Sync failed: " + err.message, true);
@@ -2379,10 +2527,10 @@ Respond with ONLY a JSON object, no markdown fences, in exactly this shape:
 {"reply": string, "items": [{"kind": "event" or "task", "title": string, "date": "YYYY-MM-DD" or null, "startTime": "HH:MM" 24-hour or null, "endTime": "HH:MM" 24-hour or null, "allDay": boolean, "location": string, "notes": string, "calendar": string, "list": string, "importance": "high" or "medium" or "low" or ""}], ${EDIT_SCHEMA}}
 
 EXISTING EVENTS (refs you can edit or delete):
-${eventLines(addDays(startOfDay(now), -3), addDays(startOfDay(now), 31), 200)}
+${eventLines(addDays(startOfDay(now), -1), addDays(startOfDay(now), 22), 120)}
 
 EXISTING OPEN TASKS:
-${taskLines(150)}
+${taskLines(80)}
 
 Rules:
 - "event" is something that happens at a time or on a day: classes, meetings, appointments, shifts, plans with people. "task" is a to-do or deadline.
@@ -2401,12 +2549,6 @@ Rules:
 - A task can have both "startTime" and "endTime" when the person gives a time range for working on it ("study 3 to 5"); that also blocks the time on their calendar.
 ${EDIT_RULES}
 - Use empty arrays for anything you have nothing for.`;
-}
-function parseLooseJSON(raw){
-  const s = raw.replace(/```(?:json)?/gi, "").trim();
-  const a = s.indexOf("{"), b = s.lastIndexOf("}");
-  if (a < 0 || b < a) throw new Error("The AI's answer wasn't readable. Try rephrasing.");
-  return JSON.parse(s.slice(a, b + 1));
 }
 function normHHMM(v){
   const m = /^(\d{1,2}):(\d{2})$/.exec(String(v || "").trim());
@@ -2588,54 +2730,149 @@ function describe(it){
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-function geminiError(message, { retryable = false, skipModel = false } = {}){
-  const e = new Error(message); e.retryable = retryable; e.skipModel = skipModel; return e;
+/* ---------- AI services ----------
+   The planner can use several free AI services and switches between them automatically. Gemini speaks its own format;
+   the others share the common "chat completions" format. A service that's busy or failing gets skipped for a minute or two,
+   so the next request goes straight to one that's working instead of waiting on the busy one again. */
+const AI_PROVIDERS = {
+  gemini:     { label: "Gemini (Google)", vision: true },
+  groq:       { label: "Groq", base: "https://api.groq.com/openai/v1", model: "openai/gpt-oss-120b", keyUrl: "https://console.groq.com/keys" },
+  cerebras:   { label: "Cerebras", base: "https://api.cerebras.ai/v1", model: "gpt-oss-120b", keyUrl: "https://cloud.cerebras.ai" },
+  mistral:    { label: "Mistral", base: "https://api.mistral.ai/v1", model: "mistral-small-latest", keyUrl: "https://console.mistral.ai/api-keys" },
+  openrouter: { label: "OpenRouter", base: "https://openrouter.ai/api/v1", model: "google/gemma-4-31b-it:free", keyUrl: "https://openrouter.ai/keys" },
+};
+const AUTO_ORDER = ["groq", "cerebras", "gemini", "mistral", "openrouter"];   // fastest first
+const aiCfg = () => ({ main: "auto", keys: {}, models: {}, ...(settings.ai || {}) });
+const providerKey = (p) => p === "gemini" ? settings.geminiKey : aiCfg().keys[p] || "";
+const providerModel = (p) => p === "gemini" ? (settings.model || CONFIG.DEFAULT_MODEL).trim() : (aiCfg().models[p] || AI_PROVIDERS[p].model).trim();
+const aiReady = () => Object.keys(AI_PROVIDERS).some((p) => providerKey(p));
+const cooldown = {};   // "provider|model" → time it can be tried again
+const coolKey = (p, m) => `${p}|${m}`;
+function aiError(message, o = {}){ const e = new Error(message); Object.assign(e, { retryable: false, skip: false, cool: 0, kind: "" }, o); return e; }
+
+/* Every attempt we could make, best first: the chosen service's model, then the other services, then Gemini's backups. */
+function aiPlan(needVision){
+  const cfg = aiCfg();
+  let order = cfg.main && cfg.main !== "auto" ? [cfg.main, ...AUTO_ORDER.filter((p) => p !== cfg.main)] : AUTO_ORDER;
+  order = order.filter((p) => providerKey(p) && (!needVision || AI_PROVIDERS[p].vision));
+  const steps = [];
+  for (const p of order) {
+    if (p === "gemini") { const main = providerModel("gemini"); [main, ...CONFIG.FALLBACK_MODELS.filter((m) => m !== main)].forEach((m) => steps.push({ p, m })); }
+    else steps.push({ p, m: providerModel(p) });
+  }
+  const now = Date.now(), fresh = steps.filter((s) => (cooldown[coolKey(s.p, s.m)] || 0) <= now), cooling = steps.filter((s) => !fresh.includes(s));
+  return [...fresh, ...cooling];   // if everything is cooling down, still try them rather than give up
+}
+async function fetchWithTimeout(url, opts, ms){
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(url, { ...opts, signal: ctl.signal }); }
+  catch (err) {
+    if (err.name === "AbortError") throw aiError("took too long to answer", { retryable: true, cool: 60000, kind: "timeout" });
+    throw aiError("couldn't be reached", { retryable: true, cool: 90000, kind: "network" });   // "Failed to fetch": offline, blocked, or down
+  } finally { clearTimeout(t); }
+}
+async function httpError(r, name){
+  let msg = r.statusText || ""; try { const j = await r.json(); msg = j.error?.message || j.message || msg; } catch {}
+  if (r.status === 429) return aiError("hit its free limit", { retryable: true, cool: 120000, kind: "limit" });
+  if (r.status >= 500) return aiError("is busy", { retryable: true, cool: 60000, kind: "busy" });
+  if (r.status === 401 || r.status === 403 || (r.status === 400 && /api key|unauthori|permission/i.test(msg))) return aiError("rejected its key", { skip: true, cool: 600000, kind: "key" });
+  if (r.status === 404 || /model/i.test(msg) && r.status === 400 && /not (found|exist)|unknown|invalid model|decommission/i.test(msg)) return aiError("doesn't have that model", { skip: true, cool: 600000, kind: "model" });
+  if (r.status === 413 || /context|too long|too large|maximum.*tokens/i.test(msg)) return aiError("couldn't fit the request", { skip: true, kind: "size" });
+  return aiError(`said "${msg.slice(0, 120)}"`, { skip: true, kind: "other", status: r.status });
 }
 async function geminiOnce(model, system, contents){
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${enc(model)}:generateContent`, {
+  const r = await fetchWithTimeout(`https://generativelanguage.googleapis.com/v1beta/models/${enc(model)}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": settings.geminiKey },
-    body: JSON.stringify({
-      systemInstruction: { parts: [{ text: system }] },
-      contents,
-      generationConfig: { responseMimeType: "application/json" },
-    }),
-  });
-  if (!r.ok) {
-    let msg = r.statusText;
-    try { const j = await r.json(); msg = j.error?.message || msg; } catch {}
-    if ([500, 502, 503, 504].includes(r.status)) throw geminiError("Gemini's servers are busy right now.", { retryable: true });
-    if (r.status === 429) throw geminiError("Gemini's free-tier limit was reached.", { retryable: true });
-    if (r.status === 404) throw geminiError(`Gemini couldn't find the model "${model}". Check the model name in Settings.`, { skipModel: true });
-    if (r.status === 400 && /api key/i.test(msg)) throw geminiError("Gemini rejected the API key. Check it in Settings.");
-    throw geminiError("Gemini error: " + msg);
-  }
+    body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents, generationConfig: { responseMimeType: "application/json" } }),
+  }, 45000);
+  if (!r.ok) throw await httpError(r, "Gemini");
   const data = await r.json();
-  const parts = data.candidates?.[0]?.content?.parts || [];
-  const raw = parts.filter((p) => p.text && !p.thought).map((p) => p.text).join("");
-  if (!raw) throw geminiError("Gemini sent back an empty answer.", { retryable: true });
-  return { raw, parsed: parseLooseJSON(raw) };
+  const raw = (data.candidates?.[0]?.content?.parts || []).filter((p) => p.text && !p.thought).map((p) => p.text).join("");
+  if (!raw) throw aiError("sent back an empty answer", { retryable: true, kind: "empty" });
+  return raw;
 }
-/* Tries the main model a few times with growing waits, then each fallback model. */
-async function callGemini(system = systemPrompt(), contents = state.history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })), onStatus = setAiStatus){
-  const primary = (settings.model || CONFIG.DEFAULT_MODEL).trim();
-  const models = [primary, ...CONFIG.FALLBACK_MODELS.filter((m) => m !== primary)];
-  const waits = [1200];   // one quick retry, then move on to the next model instead of waiting on a busy one
-  let lastErr;
-  for (const [mi, model] of models.entries()) {
-    for (let attempt = 0; attempt <= waits.length; attempt++) {
+async function chatOnce(p, model, system, contents){
+  const cfg = AI_PROVIDERS[p];
+  const messages = [{ role: "system", content: system },
+    ...contents.map((c) => ({ role: c.role === "model" ? "assistant" : "user", content: (c.parts || []).map((x) => x.text || "").join("\n") }))];
+  const send = (extras) => fetchWithTimeout(`${cfg.base}/chat/completions`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${providerKey(p)}`,
+               ...(p === "openrouter" ? { "HTTP-Referer": location.origin, "X-Title": "Planner" } : {}) },
+    body: JSON.stringify({ model, messages, max_tokens: 6000, ...extras }),
+  }, 40000);
+  const extras = { response_format: { type: "json_object" }, ...(/gpt-oss/i.test(model) ? { reasoning_effort: "low" } : {}) };
+  let r = await send(extras);
+  if (r.status === 400) {   // some models don't take the JSON-only or reasoning options; ask again without them
+    const e = await httpError(r.clone(), cfg.label);
+    if (e.kind === "other") r = await send({});
+    else throw e;
+  }
+  if (!r.ok) throw await httpError(r, cfg.label);
+  const data = await r.json();
+  const raw = data.choices?.[0]?.message?.content || "";
+  if (!raw.trim()) throw aiError("sent back an empty answer", { retryable: true, kind: "empty" });
+  return raw;
+}
+function parseLooseJSON(raw){
+  let s = String(raw).replace(/```(?:json)?/gi, "").trim();
+  const a = s.indexOf("{"), b = s.lastIndexOf("}");
+  if (a < 0 || b < a) throw aiError("sent back something that wasn't readable", { retryable: true, kind: "json" });
+  s = s.slice(a, b + 1);
+  try { return JSON.parse(s); } catch {}
+  try { return JSON.parse(s.replace(/,\s*([}\]])/g, "$1")); } catch {}   // trailing commas
+  throw aiError("sent back something that wasn't readable", { retryable: true, kind: "json" });
+}
+/* One request, tried across services until one gives a usable answer.
+   check(parsed) can return a follow-up message when an answer looks incomplete; the AI then gets one chance to fix it. */
+async function callAI(system = systemPrompt(), contents = state.history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })), onStatus = setAiStatus, opts = {}){
+  const needVision = contents.some((c) => (c.parts || []).some((x) => x.inline_data));
+  if (!aiReady()) throw aiError("Add an AI key first, in Settings → Google and AI.");
+  const plan = aiPlan(needVision);
+  if (!plan.length) throw aiError(needVision ? "Reading photos needs a Gemini key (Settings → Google and AI)." : "Add an AI key first, in Settings → Google and AI.");
+  const failures = [];
+  for (const [i, step] of plan.entries()) {
+    const name = step.p === "gemini" ? `Gemini (${step.m})` : AI_PROVIDERS[step.p].label;
+    if (i > 0) onStatus(`Trying ${step.p === "gemini" ? "Gemini" : AI_PROVIDERS[step.p].label}…`);
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        if (mi > 0 && attempt === 0) onStatus("Main model is busy. Trying a lighter one…");
-        return await geminiOnce(model, system, contents);
+        const msgs = attempt ? [...contents, { role: "user", parts: [{ text: "Your last reply wasn't valid JSON. Reply again with only the JSON object, nothing else." }] }] : contents;
+        const raw = step.p === "gemini" ? await geminiOnce(step.m, system, msgs) : await chatOnce(step.p, step.m, system, msgs);
+        let parsed = parseLooseJSON(raw), finalRaw = raw;
+        const followUp = opts.check?.(parsed);
+        if (followUp) {
+          try {
+            const msgs2 = [...msgs, { role: "model", parts: [{ text: raw }] }, { role: "user", parts: [{ text: followUp }] }];
+            const raw2 = step.p === "gemini" ? await geminiOnce(step.m, system, msgs2) : await chatOnce(step.p, step.m, system, msgs2);
+            const p2 = parseLooseJSON(raw2);
+            if (!opts.check(p2)) { parsed = p2; finalRaw = raw2; }
+          } catch { /* keep the first answer */ }
+        }
+        delete cooldown[coolKey(step.p, step.m)];
+        return { raw: finalRaw, parsed, provider: step.p, model: step.m };
       } catch (err) {
-        lastErr = err;
-        if (err.skipModel && models.length === 1) throw err;
-        if (!err.retryable) { if (err.skipModel) break; throw err; }
-        if (attempt < waits.length) { onStatus("Gemini is busy. Retrying…"); await sleep(waits[attempt]); }
+        if (!(err.retryable || err.skip)) throw err;
+        if (err.kind === "json" && attempt === 0) continue;   // one more try on the same service, asking for clean JSON
+        if (err.cool) cooldown[coolKey(step.p, step.m)] = Date.now() + err.cool;
+        failures.push(`${name} ${err.message}`);
+        break;
       }
     }
   }
-  throw lastErr?.retryable ? geminiError(lastErr.message + " Wait a minute, then tap Try again.") : lastErr;
+  const allNetwork = failures.length && failures.every((f) => /couldn't be reached/.test(f));
+  throw aiError(allNetwork
+    ? "Couldn't reach any AI service. Check your internet connection, and if you use an ad blocker, content blocker, or VPN, try turning it off for this site."
+    : `Every AI service was busy or failed: ${failures.slice(0, 4).join("; ")}. Wait a minute and tap Try again.`);
+}
+const callGemini = callAI;   // older name, still used in a few places
+/* Catches the "I've added three things" reply that only includes one of them. */
+function itemsCheck(parsed){
+  const reply = String(parsed.reply || ""), n = (reply.match(/^\s*(?:[-*•]|\d+[.)])\s+/gm) || []).length;
+  const got = (Array.isArray(parsed.items) ? parsed.items.length : 0) + (Array.isArray(parsed.edits) ? parsed.edits.length : 0) + (Array.isArray(parsed.deletes) ? parsed.deletes.length : 0);
+  if (n >= 2 && got < n && /\b(add|added|schedul|creat|set up|block|put)\w*/i.test(reply))
+    return `Your reply lists ${n} things but "items"/"edits" only has ${got}. Send the full JSON again with every one of them included, and don't say anything was added; the person adds them after reviewing.`;
+  return null;
 }
 function setAiStatus(text){ state.aiStatus = text; renderLog(); }
 
@@ -2644,13 +2881,13 @@ async function sendAI(retryText, inputEl, opts = {}){
   const day = retryText === undefined && inputEl?.dataset.day;
   const text = typed && day ? `For ${longDate(parseYmd(day))} (${day}): ${typed}` : typed;
   if (!text || state.aiBusy) return;
-  if (!settings.geminiKey) { openSettings("Add a Gemini API key to use AI task adding."); return; }
+  if (!aiReady()) { openSettings("Add an AI key to use AI task adding.", "accounts"); return; }
   if (retryText === undefined && inputEl) inputEl.value = "";
   state.log.push({ role: "user", text });
   state.history.push({ role: "user", text });
   state.aiBusy = true; renderLog();
   try {
-    const { raw, parsed } = await callGemini();
+    const { raw, parsed } = await callAI(undefined, undefined, undefined, { check: itemsCheck });
     state.history.push({ role: "model", text: raw });
     const items = cleanItems(parsed.items), edits = cleanEdits(parsed.edits, parsed.deletes);
     if (items.length) for (const m of state.log) if (m.prop?.status === "pending") m.prop.status = "replaced";
@@ -2895,6 +3132,7 @@ function openSettings(message, tab){
     : "From Google Cloud Console, Credentials. Putting it in config.js next to index.html sets it for every device.";
   $("setKey").value = settings.geminiKey;
   $("setModel").value = settings.model || CONFIG.DEFAULT_MODEL;
+  fillAiSettings();
   const cals = state.demo ? [] : writableCals();
   $("setCal").innerHTML = [`<option value="">Main calendar</option>`].concat(cals.map((c) => `<option value="${esc(c.id)}">${esc(c.title)}</option>`)).join("");
   $("setCal").value = cals.some((c) => c.id === settings.eventCalId) ? settings.eventCalId : "";
@@ -2919,12 +3157,47 @@ function openSettings(message, tab){
   $("settings").scrollTop = 0;
   $("setH").focus();
 }
+function fillAiSettings(){
+  const cfg = aiCfg();
+  $("aiMain").innerHTML = `<option value="auto">Automatic</option>` + Object.entries(AI_PROVIDERS).map(([k, p]) => `<option value="${k}">${p.label}</option>`).join("");
+  $("aiMain").value = cfg.main || "auto";
+  $("aiProviders").innerHTML = Object.entries(AI_PROVIDERS).filter(([k]) => k !== "gemini").map(([k, p]) => `<div class="ai-prov">
+      <div class="ai-prov-h"><b>${p.label}</b><a class="more" href="${p.keyUrl}" target="_blank" rel="noopener">Get a free key</a></div>
+      <div class="two-up">
+        <label class="field"><span>Key</span><input type="password" data-ai-key="${k}" value="${esc(cfg.keys[k] || "")}" autocomplete="off" spellcheck="false"></label>
+        <label class="field"><span>Model</span><input data-ai-model="${k}" value="${esc(cfg.models[k] || "")}" placeholder="${esc(p.model)}" autocomplete="off" spellcheck="false"></label>
+      </div>
+      <div class="inline-actions"><button class="btn small" data-ai-test="${k}">Test</button><span class="dialog-msg" data-ai-result="${k}"></span></div>
+    </div>`).join("");
+}
+function readAiSettings(){
+  const keys = {}, models = {};
+  document.querySelectorAll("[data-ai-key]").forEach((x) => { if (x.value.trim()) keys[x.dataset.aiKey] = x.value.trim(); });
+  document.querySelectorAll("[data-ai-model]").forEach((x) => { if (x.value.trim()) models[x.dataset.aiModel] = x.value.trim(); });
+  return { main: $("aiMain").value, keys, models };
+}
+async function testProvider(p){
+  const out = document.querySelector(`[data-ai-result="${p}"]`);
+  const key = document.querySelector(`[data-ai-key="${p}"]`).value.trim(), model = document.querySelector(`[data-ai-model="${p}"]`).value.trim() || AI_PROVIDERS[p].model;
+  if (!key) { out.textContent = "Paste a key first."; return; }
+  out.textContent = "Testing…";
+  const saved = settings.ai; settings.ai = { ...aiCfg(), keys: { ...aiCfg().keys, [p]: key }, models: { ...aiCfg().models, [p]: model } };
+  const t = Date.now();
+  try {
+    const raw = await chatOnce(p, model, 'Reply with only this JSON: {"ok": true}', [{ role: "user", parts: [{ text: "Test" }] }]);
+    parseLooseJSON(raw);
+    out.textContent = `Works (${((Date.now() - t) / 1000).toFixed(1)} s).`;
+  } catch (err) {
+    out.textContent = err.kind === "network" ? "Couldn't connect. This service may not allow websites to call it directly, or something is blocking it." : `${AI_PROVIDERS[p].label} ${err.message}.`;
+  } finally { settings.ai = saved; }
+}
 function closeSettings(save){
   if (save) {
     const newClient = $("setClient").value.trim();
     if (!CONFIG.CLIENT_ID && newClient !== settings.clientId) { settings.clientId = newClient; tokenClient = null; initTokenClient(); }
     settings.geminiKey = $("setKey").value.trim();
     settings.model = $("setModel").value.trim() || CONFIG.DEFAULT_MODEL;
+    settings.ai = readAiSettings();
     const plannerBefore = settings.eventCalId + "|" + settings.taskListId, lookBeforeSave = JSON.stringify(settings.look);
     settings.taskListId = $("setList").value;
     settings.eventCalId = $("setCal").value;
@@ -3284,14 +3557,15 @@ function route(){
   if (runLinkAction()) return;
   const m = location.hash.match(/^#\/notes(?:\/([^?]+))?/);
   const c = location.hash.match(/^#\/calendar(?:\/(\d{4}-\d{2}-\d{2}))?/);
-  const view = m ? "notes" : c ? "calendar" : /^#\/assistant/.test(location.hash) ? "assistant" : "dash";
+  const view = m ? "notes" : c ? "calendar" : /^#\/assistant/.test(location.hash) ? "assistant" : /^#\/kitchen/.test(location.hash) ? "kitchen" : "dash";
   $("dashView").hidden = view !== "dash";
   $("notesView").hidden = view !== "notes";
   $("calendarView").hidden = view !== "calendar";
   $("assistantView").hidden = view !== "assistant";
+  $("kitchenView").hidden = view !== "kitchen";
   document.body.dataset.view = view;
   document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  document.title = { dash: "Planner", calendar: "Calendar · Planner", notes: "Notes · Planner", assistant: "Assistant · Planner" }[view];
+  document.title = { dash: "Planner", calendar: "Calendar · Planner", notes: "Notes · Planner", assistant: "Assistant · Planner", kitchen: "Kitchen · Planner" }[view];
   if (view !== "dash" && state.editing) setEditing(false);
   if (view !== "notes" && currentNoteId) { cleanupEmpty(currentNoteId); currentNoteId = null; }
   if (view === "notes") {
@@ -3309,6 +3583,10 @@ function route(){
     calState.builtDay = null;
     renderCalendar();
     window.scrollTo(0, 0);
+  } else if (view === "kitchen") {
+    renderKitchen();
+    window.scrollTo(0, 0);
+    syncKitchen();
   } else if (view === "assistant") {
     renderAssistant();
     window.scrollTo(0, 0);
@@ -4102,7 +4380,7 @@ const asState = {
   get history(){ return activeChat().history; }, set history(v){ activeChat().history = v; },
   get busy(){ return this.busyId === activeChat().id; },
 };
-const asSources = () => ({ events: true, tasks: true, notes: true, ...getJSON("gc.asSources", {}) });
+const asSources = () => ({ events: true, tasks: true, notes: true, kitchen: true, ...getJSON("gc.asSources", {}) });
 const AS_PREF_DEFAULTS = { start: "08:00", end: "22:00", focus: "none", block: 60, brk: 15, free: [], length: "short", other: "" };
 const asPrefs = () => ({ ...AS_PREF_DEFAULTS, ...(settings.asPrefs || {}) });
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -4149,34 +4427,44 @@ function mdLite(t){
   return list ? html + `</${list}>` : html;
 }
 
-function assistantContext(){
-  const src = asSources(), now = new Date(), t0 = startOfDay(now);
-  const parts = [];
-  const day = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
-  if (src.events) {
-    const from = addDays(t0, -7), to = addDays(t0, 43);
-    parts.push(`EVENTS from ${day(from)} to ${day(to)} (each has a ref you can use to edit or delete it):\n` + eventLines(from, to));
-  }
-  if (src.tasks) {
-    parts.push("OPEN TASKS (each has a ref):\n" + taskLines());
-  }
-  if (src.notes) {
-    const tid = dayId(now);
-    const notes = liveNotes().sort((a, b) => (b.id === tid) - (a.id === tid) || b.updated - a.updated).slice(0, 40);
-    let budget = 24000, out = [];
-    for (const n of notes) {
-      const label = isDayId(n.id) ? `Daily note for ${day(parseYmd(n.id.slice(4)))}` : `Note "${noteTitle(n)}"`;
-      const body = (n.body || "").slice(0, 2000);
-      if (budget - body.length < 0) break;
-      budget -= body.length;
-      out.push(`## ${label}${n.pinned ? " (pinned)" : ""}\n${body}`);
-    }
-    parts.push("NOTES:\n" + (out.join("\n\n") || "(none)"));
-  }
-  return parts.join("\n\n") || "(The person hasn't shared any events, tasks, or notes.)";
+/* Light models get lost in huge prompts, so the Assistant only sends what the question is about,
+   with a size cap. Food questions get the kitchen and today's schedule; schedule questions get events and tasks;
+   notes go along when they're mentioned or match the question. */
+const FOOD_RE = /\b(food|eat|eating|meal|meals|cook|cooking|dinner|lunch|breakfast|snack|grocer|hungry|recipe|pantry|fridge|kitchen|protein|shopping)\b/i;
+const WIDE_RE = /\b(month|semester|next week|weeks|finals|break|december|january|february|march|april|may|june|july|august|september|october|november)\b/i;
+const NOTES_RE = /\b(note|notes|wrote|journal|written|checklist)\b/i;
+function questionTopics(q, mode){
+  const food = FOOD_RE.test(q), notes = NOTES_RE.test(q);
+  const schedule = !food || /\b(today|tomorrow|tonight|week|schedule|plan|when|time|free|busy|class|exam|due)\b/i.test(q);
+  return { food, notes, schedule, wide: WIDE_RE.test(q), general: mode === "general" };
 }
-
-function assistantPrompt(mode = "plan"){
+function assistantContext(question = "", mode = "plan"){
+  const src = asSources(), now = new Date(), t0 = startOfDay(now), tp = questionTopics(question, mode);
+  const parts = [], day = (d) => d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  if (src.events && (tp.schedule || tp.food)) {
+    const from = addDays(t0, tp.wide ? -7 : -1), to = addDays(t0, tp.food && !tp.schedule ? 2 : tp.wide ? 43 : 15);
+    parts.push(`EVENTS from ${day(from)} to ${day(to)} (each has a ref you can use to edit or delete it):\n` + eventLines(from, to, tp.wide ? 250 : 120));
+  }
+  if (src.tasks && (tp.schedule || !tp.food)) parts.push("OPEN TASKS (each has a ref):\n" + taskLines(tp.wide ? 120 : 60));
+  if (src.kitchen && kLive("item").length && (tp.food || tp.general && /\b(eat|food)\b/i.test(question)))
+    parts.push(`KITCHEN (food they have; "full/half/low/out" is how much is left):\n${inventoryLines()}\n${likesLines()}\nShopping list: ${kLive("shop").filter((x) => !x.done).map((x) => x.name).join(", ") || "(empty)"}`);
+  if (src.notes) {
+    const tid = dayId(now), words = question.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
+    const score = (n) => (n.id === tid ? 100 : 0) + (n.pinned ? 5 : 0) + words.filter((w) => (noteTitle(n) + " " + (n.body || "")).toLowerCase().includes(w)).length * 10;
+    const pool = liveNotes().map((n) => ({ n, sc: score(n) })).filter((x) => tp.notes || x.sc >= 10).sort((a, b) => b.sc - a.sc || b.n.updated - a.n.updated).slice(0, tp.notes ? 10 : 4);
+    let budget = tp.notes ? 9000 : 3500;
+    const out = [];
+    for (const { n } of pool) {
+      const body = (n.body || "").slice(0, Math.min(2000, budget)); if (!body) continue;
+      budget -= body.length;
+      out.push(`## ${isDayId(n.id) ? `Daily note for ${day(parseYmd(n.id.slice(4)))}` : `Note "${noteTitle(n)}"`}${n.pinned ? " (pinned)" : ""}\n${body}`);
+      if (budget <= 0) break;
+    }
+    if (out.length) parts.push("NOTES (the ones related to this question):\n" + out.join("\n\n"));
+  }
+  return (parts.join("\n\n") || "(Nothing from their planner is needed for this question.)").slice(0, 16000);
+}
+function assistantPrompt(mode = "plan", question = ""){
   const now = new Date(), tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const intro = mode === "general"
     ? `You are a friendly, knowledgeable assistant inside the person's personal planner app. Help with whatever they ask: explaining things,
@@ -4195,7 +4483,7 @@ Tasks can be marked high, medium, or low importance.
 PREFERENCES (follow these whenever you plan or schedule):
 ${prefsText()}
 
-${assistantContext()}
+${assistantContext(question, mode)}
 
 Respond with ONLY a JSON object, no markdown fences:
 {"reply": string, "items": [{"kind": "event" or "task", "title": string, "date": "YYYY-MM-DD" or null, "startTime": "HH:MM" or null, "endTime": "HH:MM" or null, "allDay": boolean, "location": string, "notes": string, "calendar": string, "list": string, "importance": "high" or "medium" or "low" or ""}], "noteAdds": [{"note": string, "text": string}], ${EDIT_SCHEMA}}
@@ -4206,7 +4494,8 @@ Rules:
 - When you suggest specific new events or tasks (like study blocks or steps of a project), put them in "items" so the person can add them with one tap. Don't claim they were added.
 - Suggest at most 8 items at a time. Don't schedule over existing events, and respect times the person mentions.
 - "noteAdds" puts text into a note when the person asks for it or when a written plan would clearly help. "note" is "today", a date as YYYY-MM-DD, or the exact title of a note above (a new title creates a new note). Keep "text" ready to paste, using "☐ " for checklist lines.
-- A task can have both "startTime" and "endTime" when it should take up a block of time; that also blocks the time on their calendar.
+- A task can have both "startTime" and "endTime" when it should take up a block of time; that also blocks the time on their calendar.${FOOD_RE.test(question) ? `
+- MEAL PLANS: use only food listed in KITCHEN (plus basics like salt, oil, and water), favor what needs using up and what they like, and fit meals around their events. Put the plan in "noteAdds" for "today" (or the day they ask about) as a checklist like "☐ Breakfast, 8:00 AM: oatmeal with banana". Add calendar items only if they ask for them. If KITCHEN is missing, say you can't see their food yet and suggest adding it in the Kitchen tab.` : ""}
 ${EDIT_RULES}
 - Use empty arrays when you have nothing to add. If the request is unclear, ask one short question in "reply".`;
 }
@@ -4216,7 +4505,7 @@ async function sendAssistant(textArg, opts = {}){
   const text = (textArg ?? input.value).trim();
   const chat = activeChat();
   if (!text || asState.busyId) return;
-  if (!settings.geminiKey) { openSettings("Add a Gemini API key to use the assistant.", "accounts"); return; }
+  if (!aiReady()) { openSettings("Add an AI key to use the assistant.", "accounts"); return; }
   if (textArg === undefined) input.value = "";
   chat.log.push({ role: "user", text });
   chat.history.push({ role: "user", text });
@@ -4226,8 +4515,8 @@ async function sendAssistant(textArg, opts = {}){
   try {
     if (asSources().events && !state.demo && tokenValid()) { const t0 = startOfDay(new Date()); await ensureCalRange(addDays(t0, -7), addDays(t0, 43)); }
     asState.status = "Thinking…"; renderAssistant();
-    const { raw, parsed } = await callGemini(assistantPrompt(chat.mode), chat.history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
-      (msg) => { asState.status = msg; renderAssistant(); });
+    const { raw, parsed } = await callAI(assistantPrompt(chat.mode, text), chat.history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+      (msg) => { asState.status = msg; renderAssistant(); }, { check: itemsCheck });
     chat.history.push({ role: "model", text: raw });
     const items = cleanItems(parsed.items);
     const adds = (Array.isArray(parsed.noteAdds) ? parsed.noteAdds : []).map((n) => ({ note: String(n.note || "today").trim(), text: String(n.text || "").trim(), status: "pending" })).filter((n) => n.text).slice(0, 4);
@@ -4301,7 +4590,7 @@ function renderAssistant(){
 function fillAsSettings(){
   fillPrefs();
   const src = asSources();
-  $("asEvents").checked = src.events; $("asTasks").checked = src.tasks; $("asNotes").checked = src.notes;
+  $("asEvents").checked = src.events; $("asTasks").checked = src.tasks; $("asNotes").checked = src.notes; $("asKitchen").checked = src.kitchen;
   const counts = [src.events ? plural(calEvents(addDays(startOfDay(new Date()), -7), addDays(startOfDay(new Date()), 43)).length, "event") : "",
                   src.tasks ? plural(state.tasks.length, "task") : "", src.notes ? plural(liveNotes().length, "note") : ""].filter(Boolean);
   $("asSeeing").textContent = counts.length ? `Right now that's ${counts.join(", ")}.` : "The assistant can't see anything right now.";
@@ -4309,7 +4598,7 @@ function fillAsSettings(){
 function saveAsSettings(){
   const before = JSON.stringify(asPrefs());
   savePrefs(before);
-  store.set("gc.asSources", JSON.stringify({ events: $("asEvents").checked, tasks: $("asTasks").checked, notes: $("asNotes").checked }));
+  store.set("gc.asSources", JSON.stringify({ events: $("asEvents").checked, tasks: $("asTasks").checked, notes: $("asNotes").checked, kitchen: $("asKitchen").checked }));
 }
 const asCal = { start: null };
 function pendingSuggestions(){
@@ -4448,11 +4737,11 @@ function renderItemForm(carry = {}){
     if (readOnly) msg = "You can view this event but not change it, because you don't have edit access to its calendar.";
     else if (e?.recurring) msg = "This is a repeating event. Changes here apply only to this occurrence.";
     const cals = state.demo ? state.calendars : writableCals();
-    html += field("Title", `<input id="ieTitle" value="${esc(carry.title ?? e?.title ?? "")}" autocomplete="off" placeholder="Add a title">`)
+    html += field("Title", `<input id="ieTitle" value="${esc(carry.title ?? e?.title ?? o.title ?? "")}" autocomplete="off" placeholder="Add a title">`)
       + `<label class="check-field"><input type="checkbox" id="ieAllDay"${allDay ? " checked" : ""}>All day</label>
       <div class="two-up">${field("Starts", `<input type="date" id="ieSD" value="${sd}">`)}${field("&nbsp;", `<input type="time" id="ieST" value="${st}" class="ie-time">`)}</div>
       <div class="two-up">${field("Ends", `<input type="date" id="ieED" value="${ed}">`)}${field("&nbsp;", `<input type="time" id="ieET" value="${et}" class="ie-time">`)}</div>`
-      + field("Location", `<input id="ieLoc" value="${esc(e?.location || "")}" autocomplete="off">`)
+      + field("Location", `<input id="ieLoc" value="${esc(e?.location || o.location || "")}" autocomplete="off">`)
       + field("Reminder", reminderSelect("ieRem", e ? (e.reminder || "default") : notifyPrefs().events), "Shows as a notification from the Google Calendar app on your phone.")
       + (cals.length > 1 || readOnly ? field("Calendar", `<select id="ieCal">${(readOnly ? state.calendars : cals).map((c) => `<option value="${esc(c.id)}"${c.id === calId ? " selected" : ""}>${esc(c.title)}</option>`).join("")}</select>`) : `<input type="hidden" id="ieCal" value="${esc(calId)}">`)
       + field("Description", `<textarea id="ieDesc" rows="4">${esc(carry.notes ?? e?.details ?? "")}</textarea>`)
@@ -4856,6 +5145,448 @@ function bindAsk(){
   $("askDialog").addEventListener("close", () => { if (askResolve) { const r = askResolve; askResolve = null; r($("askDialog").dataset.text ? null : false); } });
 }
 
+/* ---------- Kitchen: what food you have, what you like, what to make, and where to get more ----------
+   Everything is one collection of entries (items, likes, shopping list, help resources), saved on the device and
+   synced through the same private Drive folder as notes. The AI parts are optional; everything else works without a key. */
+const KITCHEN_KEY = "gc.kitchen", KITCHEN_FILE = "planner-kitchen.json";
+const PLACES = { fridge: "Fridge", freezer: "Freezer", pantry: "Pantry", other: "Other" };
+const LEVELS = ["full", "half", "low", "out"], LEVEL_NAMES = { full: "Plenty", half: "About half", low: "Running low", out: "Out" };
+const FOOD_TAGS = { protein: "Protein", easy: "Easy", snack: "Snack", staple: "Staple" };
+let kitchenDb = getJSON(KITCHEN_KEY, null) || { v: 1, entries: {} };
+if (!kitchenDb.entries) kitchenDb.entries = {};
+const kSync = { fileId: store.get("gc.kitchenFile") || null, busy: false, again: false, timer: null };
+const kState = { place: "all", q: "", meals: getJSON("gc.kitchenMeals", null), mealsBusy: false, plan: null, planBusy: false, addBusy: false, mode: "day" };
+const kLive = (type) => Object.values(kitchenDb.entries).filter((e) => !e.deleted && e.type === type);
+const kSave = () => { store.set(KITCHEN_KEY, JSON.stringify(kitchenDb)); clearTimeout(kSync.timer); kSync.timer = setTimeout(syncKitchen, 1500); };
+function kPut(entry){ entry.updated = Date.now(); kitchenDb.entries[entry.id] = entry; kSave(); return entry; }
+function kRemove(id){ const e = kitchenDb.entries[id]; if (!e) return null; kitchenDb.entries[id] = { id, type: e.type, deleted: true, updated: Date.now() }; kSave(); return e; }
+const kId = (p) => p + "-" + newId();
+
+const RESOURCE_SEEDS = [
+  { name: "Pitt Pantry", detail: "Free food for Pitt students, faculty, and staff. O'Hara Student Center, 4024 O'Hara St. Hours change each term, so check the page before going.",
+    url: "https://studentaffairs.pitt.edu/care-and-resources/pitt-pantry", where: "O'Hara Student Center, 4024 O'Hara St, Pittsburgh, PA 15213" },
+  { name: "Email the Pitt Pantry", detail: "If you can't make the pantry hours, or need food between visits, they ask you to email them.", url: "mailto:pantry@pitt.edu" },
+  { name: "Greater Pittsburgh Community Food Bank", detail: "Finds free food distributions and pantries near you around Allegheny County.", url: "https://pittsburghfoodbank.org" },
+  { name: "PA 211", detail: "Call or text 211 for help finding food and other basic needs in Pennsylvania.", url: "https://www.pa211.org" },
+  { name: "SNAP (food assistance)", detail: "Monthly money for groceries. College students have extra eligibility rules, so check whether you qualify. Apply through PA COMPASS.", url: "https://www.compass.state.pa.us" },
+];
+function seedResources(){
+  if (store.get("gc.kitchenSeeded")) return;
+  RESOURCE_SEEDS.forEach((r, i) => kPut({ id: kId("res"), type: "res", order: i, ...r }));
+  store.set("gc.kitchenSeeded", "1");
+}
+
+/* Dates and levels */
+const daysUntil = (ymdStr) => Math.round((parseYmd(ymdStr) - startOfDay(new Date())) / 86400000);
+function useByLabel(it){
+  if (!it.useBy) return "";
+  const d = daysUntil(it.useBy), pre = it.useByEst ? "~" : "";
+  if (d < 0) return `${pre}${-d === 1 ? "1 day" : -d + " days"} past`;
+  if (d === 0) return `${pre}use today`;
+  if (d === 1) return `${pre}use by tomorrow`;
+  if (d <= 6) return `${pre}use by ${parseYmd(it.useBy).toLocaleDateString(undefined, { weekday: "short" })}`;
+  return `${pre}by ${fmtShort(parseYmd(it.useBy))}`;
+}
+const urgency = (it) => !it.useBy || it.level === "out" ? 99 : daysUntil(it.useBy);
+const stepDown = (lv) => LEVELS[Math.min(LEVELS.length - 1, LEVELS.indexOf(lv || "full") + 1)];
+function setLevel(it, lv){
+  it.level = lv; kPut(it);
+  if (lv === "out" || lv === "low") toast(lv === "out" ? `${it.name} is on your shopping list` : `${it.name} is running low`);
+}
+
+/* Rendering */
+function levelMeter(it){
+  const n = { full: 4, half: 3, low: 2, out: 0 }[it.level || "full"];
+  return `<button class="k-level lv-${it.level || "full"}" data-k-level="${esc(it.id)}" title="${LEVEL_NAMES[it.level || "full"]} (tap to change)" aria-label="${esc(it.name)}: ${LEVEL_NAMES[it.level || "full"]}. Tap to change.">
+    ${[0, 1, 2, 3].map((i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</button>`;
+}
+function itemRow(it){
+  const ub = useByLabel(it), d = it.useBy ? daysUntil(it.useBy) : 99;
+  const tags = (it.tags || []).map((t) => `<span class="k-tag">${esc(FOOD_TAGS[t] || t)}</span>`).join("");
+  return `<li class="k-item${it.level === "out" ? " out" : ""}">
+    ${levelMeter(it)}
+    <button class="k-name" data-k-edit="${esc(it.id)}"><b>${esc(it.name)}</b>${it.qty ? `<span class="k-qty">${esc(it.qty)}</span>` : ""}</button>
+    <span class="k-meta">${ub ? `<span class="k-ub${d <= 1 ? " urgent" : d <= 3 ? " soon" : ""}">${esc(ub)}</span>` : ""}${tags}</span>
+  </li>`;
+}
+function renderKitchen(){
+  if (!$("kitchenView") || $("kitchenView").hidden) return;
+  const items = kLive("item");
+  const have = items.filter((i) => i.level !== "out");
+  // Use soon
+  const soon = have.filter((i) => i.useBy && daysUntil(i.useBy) <= 3).sort((a, b) => urgency(a) - urgency(b));
+  $("kSoon").innerHTML = soon.length ? `<ul class="k-list">${soon.map(itemRow).join("")}</ul>`
+    : `<p class="empty">Nothing needs using up in the next few days.</p>`;
+  $("kSoonCount").textContent = soon.length ? plural(soon.length, "item") : "";
+  // What I have
+  const q = kState.q.trim().toLowerCase();
+  const shown = items.filter((i) => (kState.place === "all" || (i.place || "other") === kState.place) && (!q || i.name.toLowerCase().includes(q)))
+    .sort((a, b) => (a.level === "out") - (b.level === "out") || urgency(a) - urgency(b) || a.name.localeCompare(b.name));
+  document.querySelectorAll("[data-k-place]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.kPlace === kState.place));
+  $("kHave").innerHTML = shown.length ? `<ul class="k-list">${shown.map(itemRow).join("")}</ul>`
+    : `<p class="empty">${items.length ? "Nothing matches." : "Add what you have above. Typing a list works, and so does a photo of your groceries or a receipt."}</p>`;
+  $("kHaveCount").textContent = items.length ? `${plural(have.length, "item")} on hand` : "";
+  // Shopping list: anything low or out, plus things you add
+  const auto = items.filter((i) => i.level === "out" || i.level === "low");
+  const manual = kLive("shop").sort((a, b) => (a.done - b.done) || a.updated - b.updated);
+  $("kShop").innerHTML = (auto.length || manual.length) ? `<ul class="k-shop">
+      ${auto.map((i) => `<li><button class="k-got" data-k-got="${esc(i.id)}" aria-label="Got ${esc(i.name)}"></button><span>${esc(i.name)}</span><span class="k-why">${i.level === "out" ? "out" : "low"}</span></li>`).join("")}
+      ${manual.map((s) => `<li class="${s.done ? "done" : ""}"><button class="k-got" data-k-got-shop="${esc(s.id)}" aria-label="Got ${esc(s.name)}"></button><span>${esc(s.name)}${s.note ? `<small>${esc(s.note)}</small>` : ""}</span><button class="link" data-k-shop-del="${esc(s.id)}" aria-label="Remove ${esc(s.name)}">Remove</button></li>`).join("")}
+    </ul>` : `<p class="empty">Things you mark as low or out show up here automatically.</p>`;
+  // Likes
+  const likes = kLive("like");
+  const chip = (l) => `<span class="k-chip ${l.kind}">${esc(l.name)}<button data-k-like-del="${esc(l.id)}" aria-label="Remove ${esc(l.name)}">×</button></span>`;
+  $("kLikes").innerHTML = `<div class="k-chips">${likes.filter((l) => l.kind === "like").map(chip).join("") || `<span class="hint">No favorites yet.</span>`}</div>
+    ${likes.some((l) => l.kind === "dislike") ? `<div class="k-chips"><span class="k-chips-h">Not for me</span>${likes.filter((l) => l.kind === "dislike").map(chip).join("")}</div>` : ""}`;
+  // Meals and the cheap-trip plan
+  renderMeals(); renderPlan();
+  // Help
+  const res = kLive("res").sort((a, b) => (a.order ?? 99) - (b.order ?? 99) || a.updated - b.updated);
+  $("kHelp").innerHTML = `<ul class="k-res">${res.map((r) => `<li>
+      <div><a href="${esc(r.url || "#")}" target="_blank" rel="noopener"><b>${esc(r.name)}</b></a><p>${esc(r.detail || "")}</p></div>
+      <div class="k-res-tools">${r.where ? `<button class="btn small" data-k-visit="${esc(r.id)}">Plan a visit</button>` : ""}<button class="link" data-k-res-edit="${esc(r.id)}">Edit</button></div>
+    </li>`).join("")}</ul>`;
+}
+function renderMeals(){
+  const m = kState.meals, el = $("kMeals");
+  if (kState.mealsBusy) { el.innerHTML = `<p class="hint">Looking at what you have…</p>`; return; }
+  if (!m) { el.innerHTML = `<p class="hint">Get meal ideas from what's already in your kitchen, starting with what needs using up.</p>`; return; }
+  if (m.error) { el.innerHTML = `<p class="msg error">${esc(m.error)}</p>`; return; }
+  const isDayPlan = m.meals?.some((x) => x.slot);
+  el.innerHTML = (m.coverage ? `<p class="k-cover">${esc(m.coverage)}</p>` : "")
+    + (isDayPlan ? `<div class="prop-actions" style="margin-top:8px">${m.noted ? `<span class="prop-status">Saved to today's note.</span>` : `<button class="btn small" data-k-plan-note>Save this plan to today's note</button>`}</div>` : "")
+    + (m.meals || []).map((meal, i) => `<div class="k-meal">
+      ${meal.slot ? `<p class="k-slot">${esc(meal.slot)}${meal.time ? ` · ${esc(meal.time)}` : ""}</p>` : ""}
+      <div class="k-meal-h"><b>${esc(meal.name)}</b>${meal.minutes ? `<span class="k-why">${esc(meal.minutes)} min</span>` : ""}</div>
+      ${meal.why ? `<p class="meta">${esc(meal.why)}</p>` : ""}
+      <p class="meta">Uses: ${esc((meal.uses || []).join(", ") || "basics")}</p>
+      ${meal.missing?.length ? `<p class="meta k-missing">You'd need: ${esc(meal.missing.join(", "))}</p>` : `<p class="meta k-ok">You have everything for this.</p>`}
+      ${meal.steps?.length ? `<details><summary>How to make it</summary><ol>${meal.steps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></details>` : ""}
+      <div class="prop-actions">
+        ${meal.made ? `<span class="prop-status">Marked as made. The ingredients went down a level.</span>` : `<button class="btn small primary" data-k-made="${i}">I made this</button>`}
+        ${meal.missing?.length && !meal.listed ? `<button class="btn small" data-k-missing="${i}">Add what I'd need to the list</button>` : ""}
+      </div></div>`).join("");
+}
+function renderPlan(){
+  const p = kState.plan, el = $("kPlan");
+  if (kState.planBusy) { el.innerHTML = `<p class="hint">Putting together a cheap list…</p>`; return; }
+  if (!p) { el.innerHTML = ""; return; }
+  if (p.error) { el.innerHTML = `<p class="msg error">${esc(p.error)}</p>`; return; }
+  el.innerHTML = `<div class="k-planbox">
+    <p><b>About ${esc(p.total || "?")}</b> for ${esc(p.days)} days${p.store ? ` at ${esc(p.store)}` : ""}. Prices are rough guesses; stores vary.</p>
+    <ul class="k-shop">${(p.list || []).map((x) => `<li><span>${esc(x.name)}${x.qty ? ` <small>${esc(x.qty)}</small>` : ""}</span><span class="k-why">${esc(x.price || "")}</span></li>`).join("")}</ul>
+    ${p.meals?.length ? `<p class="meta"><b>Makes:</b> ${esc(p.meals.join("; "))}</p>` : ""}
+    ${p.tips?.length ? `<ul class="k-tips">${p.tips.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+    <div class="prop-actions">${p.listed ? `<span class="prop-status">Added to your shopping list.</span>` : `<button class="btn small primary" data-k-plan-add>Add all to my shopping list</button>`}</div>
+  </div>`;
+}
+
+/* Adding food: plain text works without AI; with a Gemini key, the AI sorts it, guesses where it goes, and estimates use-by dates. */
+function inventoryLines(){
+  return kLive("item").map((i) => `- ${i.name}${i.qty ? ` (${i.qty})` : ""}, ${PLACES[i.place] || "Other"}, ${LEVEL_NAMES[i.level || "full"].toLowerCase()}${i.useBy ? `, use by ${i.useBy}${i.useByEst ? " (estimated)" : ""}` : ""}${(i.tags || []).length ? `, tags: ${i.tags.join(" ")}` : ""}`).join("\n") || "(nothing yet)";
+}
+const likesLines = () => { const l = kLive("like"); return `Likes: ${l.filter((x) => x.kind === "like").map((x) => x.name).join(", ") || "(none listed)"}\nDislikes: ${l.filter((x) => x.kind === "dislike").map((x) => x.name).join(", ") || "(none listed)"}`; };
+function addPlainItems(text){
+  const parts = text.split(/[\n,;]+/).map((s) => s.trim()).filter(Boolean);
+  const added = parts.map((p) => kPut({ id: kId("food"), type: "item", name: p.slice(0, 80), qty: "", place: "pantry", level: "full", useBy: "", tags: [] }));
+  return added;
+}
+function mergeOrAdd(x){
+  const name = String(x.name || "").trim().slice(0, 80); if (!name) return null;
+  const same = kLive("item").find((i) => i.name.toLowerCase() === name.toLowerCase());
+  const useBy = /^\d{4}-\d{2}-\d{2}$/.test(x.useBy || "") ? x.useBy : "";
+  const fields = { name, qty: String(x.qty || "").slice(0, 40), place: PLACES[x.place] ? x.place : "pantry", useBy, useByEst: !!(useBy && x.useByEstimated),
+                   tags: (Array.isArray(x.tags) ? x.tags : []).filter((t) => FOOD_TAGS[t]), level: "full" };
+  if (same) return kPut({ ...same, ...fields, tags: [...new Set([...(same.tags || []), ...fields.tags])] });   // restocking something you already track
+  return kPut({ id: kId("food"), type: "item", ...fields });
+}
+async function shrinkImage(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+    const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", 0.82).split(",")[1];
+  } finally { URL.revokeObjectURL(url); }
+}
+async function addFood(text, imageB64){
+  if (kState.addBusy) return;
+  if (imageB64 && !settings.geminiKey) { toast("Reading photos needs a Gemini key (Settings → Google and AI).", true); return; }
+  if (!aiReady()) {
+    const added = addPlainItems(text); $("kAddInput").value = ""; renderKitchen();
+    toast(`Added ${plural(added.length, "item")}`, false, { label: "Undo", fn: () => { added.forEach((i) => kRemove(i.id)); renderKitchen(); } }); return;
+  }
+  kState.addBusy = true; $("kAddBtn").disabled = true; $("kPhotoBtn").disabled = true; $("kAddStatus").textContent = imageB64 ? "Reading your photo…" : "Sorting…";
+  const today = ymd(new Date());
+  const system = `You turn a person's list or photo of food into kitchen inventory. Today is ${today}.
+Respond with ONLY JSON: {"items": [{"name": string, "qty": string, "place": "fridge" or "freezer" or "pantry" or "other", "useBy": "YYYY-MM-DD" or "", "useByEstimated": boolean, "tags": ["protein" | "easy" | "snack" | "staple"]}]}
+Rules:
+- Short, plain names ("eggs", "black beans", "chicken thighs"). Put amounts in qty ("12", "2 cans", "half a bag"), or "" if unknown.
+- place is where it's normally kept. If they say where, use that.
+- useBy: use any date they give. If they don't give one and the food spoils (fresh produce, dairy, meat, leftovers, bread), estimate a typical use-by counting from today and set useByEstimated true. For shelf-stable or frozen food, use "".
+- tags: "protein" for good protein sources, "easy" for things that are ready or nearly ready to eat, "snack" for snacks, "staple" for basics like rice, pasta, flour, oil, beans.
+- For a photo of a receipt, list only the food. For a photo of a fridge or shelf, list what you can clearly see and skip what you can't identify.
+- Combine duplicates. Never invent food that isn't there.`;
+  const parts = imageB64 ? [{ inline_data: { mime_type: "image/jpeg", data: imageB64 } }, { text: text || "What food is in this photo?" }] : [{ text }];
+  try {
+    const { parsed } = await callAI(system, [{ role: "user", parts }], (msg) => ($("kAddStatus").textContent = msg));
+    const found = (Array.isArray(parsed.items) ? parsed.items : []).slice(0, 80).filter((x) => String(x.name || "").trim());
+    if (imageB64) { reviewPhotoItems(found); return; }
+    const list = found.map(mergeOrAdd).filter(Boolean);
+    $("kAddInput").value = "";
+    renderKitchen();
+    const ids = list.map((i) => i.id);
+    toast(list.length ? `Added ${plural(list.length, "item")}` : "Didn't find any food in that", !list.length,
+      list.length ? { label: "Undo", fn: () => { ids.forEach(kRemove); renderKitchen(); } } : null);
+  } catch (err) {
+    toast(imageB64 ? "Couldn't read that photo: " + err.message : "The AI couldn't sort that, so it was added as typed.", true);
+    if (!imageB64) { addPlainItems(text); $("kAddInput").value = ""; renderKitchen(); }
+  } finally {
+    kState.addBusy = false; $("kAddBtn").disabled = false; $("kPhotoBtn").disabled = false; $("kAddStatus").textContent = "";
+  }
+}
+
+const MEAL_MODES = { day: "Plan my meals for today", now: "Anything I can make now", soon: "Use up what's expiring", cheap: "Filling and cheap", quick: "Quick, 15 minutes or less", protein: "High in protein" };
+async function mealIdeas(){
+  if (!aiReady()) { openSettings("Add an AI key to get meal ideas.", "accounts"); return; }
+  if (!kLive("item").some((i) => i.level !== "out")) { toast("Add some food first, then ask for ideas.", true); return; }
+  kState.mealsBusy = true; renderMeals();
+  const system = `You suggest meals from what someone already has at home. Many people using this are stretching tight food budgets, so make the most of what's there and keep extra purchases small and cheap.
+Today is ${ymd(new Date())}.
+
+WHAT THEY HAVE:
+${inventoryLines()}
+
+${likesLines()}
+
+What they want: ${MEAL_MODES[kState.mode]}.
+${kState.mode === "day" ? `TODAY'S SCHEDULE (plan meals around it):\n${eventLines(startOfDay(new Date()), addDays(startOfDay(new Date()), 1), 40).replace(/- [ET]\d+: /g, "- ")}\nTheir day runs ${fmtHHMM(asPrefs().start)} to ${fmtHHMM(asPrefs().end)}.\n` : ""}
+Respond with ONLY JSON: {"coverage": string, "meals": [{"slot": string, "time": string, "name": string, "minutes": number, "uses": [string], "missing": [string], "steps": [string], "why": string}]}
+Rules:
+${kState.mode === "day"
+  ? `- Plan breakfast, lunch, and dinner for today, plus one snack if there's food for it. "slot" is "Breakfast", "Lunch", "Dinner", or "Snack". "time" is a good time like "12:30 PM" that fits around their schedule. Spread the food out so it lasts, and use what's expiring first.`
+  : `- Suggest 4 meals. Prefer ones that use what they already have, especially anything with a use-by date coming up. At least two should need nothing extra. Use "" for slot and time.`}
+- "uses" lists the exact names from WHAT THEY HAVE that the meal uses. "missing" lists anything else needed (keep it to 2 or fewer cheap items, or none). Don't count salt, pepper, water, or oil as missing.
+- Lean toward their likes and away from their dislikes.
+- "steps" are 3 to 6 short, simple steps a tired person can follow.
+- "why" is one short line, like "uses the spinach before it goes bad."
+- "coverage" is one short, friendly sentence estimating roughly how many meals their current food could make, like "You have enough for about 8 meals." No judgment, no lectures.
+- Never invent food they don't have in "uses".`;
+  try {
+    const { parsed } = await callAI(system, [{ role: "user", parts: [{ text: MEAL_MODES[kState.mode] }] }], () => {});
+    kState.meals = { day: kState.mode === "day" ? ymd(new Date()) : "", coverage: String(parsed.coverage || ""), meals: (Array.isArray(parsed.meals) ? parsed.meals : []).slice(0, 6).map((m) => ({
+      slot: String(m.slot || ""), time: String(m.time || ""),
+      name: String(m.name || "Meal"), minutes: +m.minutes || null, uses: (m.uses || []).map(String), missing: (m.missing || []).map(String).filter(Boolean),
+      steps: (m.steps || []).map(String).slice(0, 8), why: String(m.why || "") })) };
+  } catch (err) { kState.meals = { error: err.message }; }
+  kState.mealsBusy = false; store.set("gc.kitchenMeals", JSON.stringify(kState.meals)); renderMeals();
+}
+function madeMeal(i){
+  const meal = kState.meals?.meals?.[i]; if (!meal || meal.made) return;
+  const items = kLive("item"), changed = [];
+  for (const u of meal.uses) {
+    const it = items.find((x) => x.name.toLowerCase() === u.toLowerCase()) || items.find((x) => u.toLowerCase().includes(x.name.toLowerCase()) || x.name.toLowerCase().includes(u.toLowerCase()));
+    if (it && it.level !== "out" && !changed.includes(it)) { changed.push({ it, was: it.level || "full" }); it.level = stepDown(it.level); kPut(it); }
+  }
+  meal.made = true; store.set("gc.kitchenMeals", JSON.stringify(kState.meals)); renderKitchen();
+  toast(`Nice. ${changed.length ? `Lowered ${plural(changed.length, "ingredient")}.` : ""}`, false, changed.length ? { label: "Undo", fn: () => {
+    changed.forEach(({ it, was }) => { it.level = was; kPut(it); }); meal.made = false; store.set("gc.kitchenMeals", JSON.stringify(kState.meals)); renderKitchen();
+  } } : null);
+}
+function addToShop(names, note = ""){
+  const have = new Set(kLive("shop").filter((s) => !s.done).map((s) => s.name.toLowerCase()));
+  let n = 0;
+  for (const name of names) { const nm = String(name).trim(); if (!nm || have.has(nm.toLowerCase())) continue; kPut({ id: kId("shop"), type: "shop", name: nm.slice(0, 80), note, done: false }); n++; }
+  return n;
+}
+async function cheapPlan(){
+  if (!aiReady()) { openSettings("Add an AI key to plan a cheap trip.", "accounts"); return; }
+  const budget = $("kBudget").value.trim(), days = +$("kDays").value || 7, shopAt = $("kStore").value.trim();
+  if (!budget) { toast("Enter how much you can spend.", true); $("kBudget").focus(); return; }
+  kState.planBusy = true; renderPlan();
+  const system = `You help someone stretch a small grocery budget. Today is ${ymd(new Date())}.
+Budget: ${budget}. Days to cover: ${days}. ${shopAt ? `Store: ${shopAt}.` : "Store: a typical US discount grocery store."}
+
+WHAT THEY ALREADY HAVE (build around this, don't rebuy it):
+${inventoryLines()}
+
+${likesLines()}
+
+Respond with ONLY JSON: {"total": string, "list": [{"name": string, "qty": string, "price": string}], "meals": [string], "tips": [string]}
+Rules:
+- Stay under the budget. "price" is a rough estimated US price like "$1.50"; "total" is the rough sum like "$23".
+- Favor cheap, filling, long-lasting food: rice, dried or canned beans, lentils, oats, pasta, eggs, peanut butter, frozen vegetables, bananas, potatoes, canned fish, chicken thighs, store brands.
+- Include decent protein where the budget allows, and lean toward what they like.
+- "meals" lists 4 to 7 simple meals the list plus what they have can make.
+- "tips" gives up to 3 short, practical money-saving tips. No lectures.`;
+  try {
+    const { parsed } = await callAI(system, [{ role: "user", parts: [{ text: `Make me a cheap list for ${days} days with ${budget}.` }] }], () => {});
+    kState.plan = { total: String(parsed.total || ""), days, store: shopAt, list: (parsed.list || []).slice(0, 40).map((x) => ({ name: String(x.name || ""), qty: String(x.qty || ""), price: String(x.price || "") })).filter((x) => x.name),
+                    meals: (parsed.meals || []).map(String).slice(0, 8), tips: (parsed.tips || []).map(String).slice(0, 3) };
+  } catch (err) { kState.plan = { error: err.message }; }
+  kState.planBusy = false; renderPlan();
+}
+
+/* Photo results are guesses, so they get a quick checklist before anything is added. */
+function reviewPhotoItems(found){
+  if (!found.length) { toast("Couldn't find any food in that photo. Try a receipt, or type it instead.", true); return; }
+  const d = $("kitchenDialog");
+  $("kdTitle").textContent = "Found in your photo";
+  $("kdForm").innerHTML = `<p class="dialog-msg">Uncheck anything that's wrong, and fix names if you need to.</p><ul class="k-review">${found.map((x, i) =>
+    `<li><input type="checkbox" checked data-rv="${i}" aria-label="Add ${esc(x.name)}"><input class="k-input" data-rv-name="${i}" value="${esc(x.name)}" aria-label="Name"><span class="k-why">${esc(x.qty || "")}${x.useBy ? ` · ${esc(useByLabel({ useBy: x.useBy, useByEst: x.useByEstimated }))}` : ""}</span></li>`).join("")}</ul>`;
+  d.dataset.id = ""; d.dataset.review = "1";
+  kState.review = found;
+  $("kdSave").textContent = "Add checked"; $("kdDelete").hidden = true;
+  d.showModal(); $("kdTitle").focus();
+}
+function finishPhotoReview(){
+  const d = $("kitchenDialog"), found = kState.review || [], added = [];
+  d.querySelectorAll("[data-rv]").forEach((cb) => {
+    if (!cb.checked) return;
+    const i = +cb.dataset.rv, name = d.querySelector(`[data-rv-name="${i}"]`).value.trim();
+    const it = name && mergeOrAdd({ ...found[i], name }); if (it) added.push(it.id);
+  });
+  d.close(); renderKitchen();
+  if (added.length) toast(`Added ${plural(added.length, "item")}`, false, { label: "Undo", fn: () => { added.forEach(kRemove); renderKitchen(); } });
+}
+
+/* Editing an item, a resource */
+function openKitchenItem(id){
+  const it = kitchenDb.entries[id]; if (!it || it.deleted) return;
+  const d = $("kitchenDialog");
+  $("kdTitle").textContent = "Edit food";
+  $("kdForm").innerHTML = `
+    <label class="field"><span>Name</span><input id="kdName" value="${esc(it.name)}" autocomplete="off"></label>
+    <div class="two-up"><label class="field"><span>Amount</span><input id="kdQty" value="${esc(it.qty || "")}" placeholder="12, 2 cans, half a bag" autocomplete="off"></label>
+      <label class="field"><span>Where</span><select id="kdPlace">${Object.entries(PLACES).map(([k, l]) => `<option value="${k}"${(it.place || "pantry") === k ? " selected" : ""}>${l}</option>`).join("")}</select></label></div>
+    <div class="two-up"><label class="field"><span>How much is left</span><select id="kdLevel">${LEVELS.map((l) => `<option value="${l}"${(it.level || "full") === l ? " selected" : ""}>${LEVEL_NAMES[l]}</option>`).join("")}</select></label>
+      <label class="field"><span>Use by</span><input type="date" id="kdUse" value="${esc(it.useBy || "")}"><small>${it.useByEst ? "This date was estimated." : "Optional."}</small></label></div>
+    <fieldset><legend>Tags</legend><div class="day-chips">${Object.entries(FOOD_TAGS).map(([k, l]) => `<label><input type="checkbox" value="${k}"${(it.tags || []).includes(k) ? " checked" : ""}><span>${l}</span></label>`).join("")}</div></fieldset>`;
+  d.dataset.id = id; d.dataset.review = "";
+  $("kdSave").textContent = "Save"; $("kdDelete").hidden = false;
+  d.showModal(); $("kdTitle").focus();
+}
+function saveKitchenItem(){
+  const d = $("kitchenDialog");
+  if (d.dataset.review) return finishPhotoReview();
+  const it = kitchenDb.entries[d.dataset.id]; if (!it) return d.close();
+  const name = $("kdName").value.trim(); if (!name) { $("kdName").focus(); return; }
+  const useBy = $("kdUse").value;
+  kPut({ ...it, name, qty: $("kdQty").value.trim(), place: $("kdPlace").value, level: $("kdLevel").value, useBy, useByEst: useBy === it.useBy ? it.useByEst : false,
+         tags: [...$("kdForm").querySelectorAll(".day-chips input:checked")].map((x) => x.value) });
+  d.close(); renderKitchen();
+}
+async function editResource(id){
+  const r = kitchenDb.entries[id]; if (!r) return;
+  const detail = await askText(`Edit "${r.name}"`, { label: "Details", value: r.detail || "", multiline: true, okLabel: "Save", required: false,
+    message: "Update the hours or notes. To remove this, clear the box and save." });
+  if (detail == null) return;
+  if (!detail.trim()) { kRemove(id); } else kPut({ ...r, detail: detail.trim() });
+  renderKitchen();
+}
+
+/* Sync (same approach as notes: merge entry by entry, newest change wins) */
+async function syncKitchen(){
+  if (state.demo || !tokenValid() || store.get("gc.scopes") !== SCOPE_VERSION) return;
+  if (kSync.busy) { kSync.again = true; return; }
+  kSync.busy = true;
+  try {
+    if (!kSync.fileId) { kSync.fileId = await driveFind(KITCHEN_FILE); if (kSync.fileId) store.set("gc.kitchenFile", kSync.fileId); }
+    let remote = { v: 1, entries: {} };
+    if (kSync.fileId) {
+      try { remote = (await gfetch(`${DRIVE}/files/${enc(kSync.fileId)}?alt=media`)) || remote; }
+      catch (err) { if (err.status === 404) { kSync.fileId = null; store.del("gc.kitchenFile"); } else throw err; }
+    }
+    const merged = { v: 1, entries: mergeMap(kitchenDb.entries, remote.entries || {}) };
+    const needsUpload = !kSync.fileId || newerThan(merged.entries, remote.entries || {});
+    kitchenDb = merged; store.set(KITCHEN_KEY, JSON.stringify(kitchenDb));
+    if (needsUpload) { kSync.fileId = await driveWrite(KITCHEN_FILE, kSync.fileId, kitchenDb); store.set("gc.kitchenFile", kSync.fileId); }
+    renderKitchen(); renderData();
+  } catch (err) { /* stays saved on this device; tries again on the next sync */ }
+  finally { kSync.busy = false; if (kSync.again) { kSync.again = false; setTimeout(syncKitchen, 500); } }
+}
+
+/* Dashboard widget */
+function renderKitchenWidget(f){
+  const items = kLive("item"), soon = items.filter((i) => i.level !== "out" && i.useBy && daysUntil(i.useBy) <= 3).sort((a, b) => urgency(a) - urgency(b));
+  const low = items.filter((i) => i.level === "low" || i.level === "out");
+  const idea = kState.meals?.meals?.find((m) => !m.made);
+  let html = soon.length ? `<p class="k-w-h">Use soon</p><ul class="k-list">${soon.slice(0, f.limit || 4).map(itemRow).join("")}</ul>`
+    : `<p class="empty">${items.length ? "Nothing needs using up soon." : "Track your food in the Kitchen tab."}</p>`;
+  if (idea) html += `<p class="k-w-h">Meal idea</p><p class="k-w-idea"><b>${esc(idea.name)}</b>${idea.missing?.length ? "" : " · you have everything"}</p>`;
+  html += `<div class="note-actions"><a class="btn small" href="#/kitchen">Open Kitchen</a>${low.length ? `<span class="k-why">${plural(low.length, "item")} on the list</span>` : ""}</div>`;
+  return { html, count: items.length ? plural(items.filter((i) => i.level !== "out").length, "item") : "" };
+}
+
+function bindKitchen(){
+  seedResources();
+  $("kAddBtn").addEventListener("click", () => { const t = $("kAddInput").value.trim(); if (t) addFood(t); });
+  $("kAddInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); const t = e.target.value.trim(); if (t) addFood(t); } });
+  $("kPhotoBtn").addEventListener("click", () => $("kPhoto").click());
+  $("kPhoto").addEventListener("change", async (e) => {
+    const file = e.target.files?.[0]; e.target.value = ""; if (!file) return;
+    try { addFood($("kAddInput").value.trim(), await shrinkImage(file)); } catch { toast("Couldn't open that photo.", true); }
+  });
+  $("kSearch").addEventListener("input", (e) => { kState.q = e.target.value; renderKitchen(); });
+  $("kMealGo").addEventListener("click", mealIdeas);
+  $("kMode").innerHTML = Object.entries(MEAL_MODES).map(([k, l]) => `<option value="${k}">${l}</option>`).join("");
+  $("kMode").addEventListener("change", (e) => (kState.mode = e.target.value));
+  $("kPlanGo").addEventListener("click", cheapPlan);
+  $("kShopAdd").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (addToShop([e.target.value])) { e.target.value = ""; renderKitchen(); } } });
+  $("kLikeAdd").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.isComposing) return; e.preventDefault();
+    const v = e.target.value.trim(); if (!v) return;
+    const dislike = /^(no|not|hate|dislike)\s+/i.test(v), name = v.replace(/^(no|not|hate|dislike)\s+/i, "");
+    kPut({ id: kId("like"), type: "like", kind: dislike ? "dislike" : "like", name }); e.target.value = ""; renderKitchen();
+  });
+  $("kdSave").addEventListener("click", saveKitchenItem);
+  $("kdCancel").addEventListener("click", () => $("kitchenDialog").close());
+  $("kdDelete").addEventListener("click", () => {
+    const id = $("kitchenDialog").dataset.id, gone = kRemove(id); $("kitchenDialog").close(); renderKitchen();
+    if (gone) toast(`Removed ${gone.name}`, false, { label: "Undo", fn: () => { kPut(gone); renderKitchen(); } });
+  });
+  $("kitchenView").addEventListener("click", (e) => {
+    const t = e.target;
+    const pl = t.closest("[data-k-place]"); if (pl) { kState.place = pl.dataset.kPlace; return renderKitchen(); }
+    const lv = t.closest("[data-k-level]");
+    if (lv) { const it = kitchenDb.entries[lv.dataset.kLevel]; if (it) { setLevel(it, it.level === "out" ? "full" : stepDown(it.level)); renderKitchen(); } return; }
+    const ed = t.closest("[data-k-edit]"); if (ed) return openKitchenItem(ed.dataset.kEdit);
+    const got = t.closest("[data-k-got]"); if (got) { const it = kitchenDb.entries[got.dataset.kGot]; if (it) { it.level = "full"; kPut(it); renderKitchen(); toast(`${it.name} restocked`); } return; }
+    const gs = t.closest("[data-k-got-shop]");
+    if (gs) {   // ticking a list item adds it to what you have
+      const s = kitchenDb.entries[gs.dataset.kGotShop]; if (!s) return;
+      kRemove(s.id); const it = mergeOrAdd({ name: s.name, place: "pantry" }); renderKitchen();
+      toast(`${s.name} added to your kitchen`, false, { label: "Undo", fn: () => { kPut(s); if (it) kRemove(it.id); renderKitchen(); } });
+      return;
+    }
+    const sd = t.closest("[data-k-shop-del]"); if (sd) { kRemove(sd.dataset.kShopDel); return renderKitchen(); }
+    const ld = t.closest("[data-k-like-del]"); if (ld) { kRemove(ld.dataset.kLikeDel); return renderKitchen(); }
+    const md = t.closest("[data-k-made]"); if (md) return madeMeal(+md.dataset.kMade);
+    if (t.closest("[data-k-plan-note]")) {
+      const id = dayId(new Date()), n = ensureNote(id);
+      const lines = kState.meals.meals.map((x) => `☐ ${x.slot || "Meal"}${x.time ? `, ${x.time}` : ""}: ${x.name}`).join("\n");
+      n.body = (n.body || "").replace(/\s+$/, "") + ((n.body || "").trim() ? "\n" : "") + "Meals\n" + lines;
+      touchNote(n); renderData(); kState.meals.noted = true; store.set("gc.kitchenMeals", JSON.stringify(kState.meals)); renderMeals();
+      toast("Saved to today's note", false, { label: "Open", fn: () => (location.hash = "#/notes/" + id) });
+      return;
+    }
+    const mm = t.closest("[data-k-missing]");
+    if (mm) { const meal = kState.meals.meals[+mm.dataset.kMissing]; const n = addToShop(meal.missing, `for ${meal.name}`); meal.listed = true; store.set("gc.kitchenMeals", JSON.stringify(kState.meals)); renderKitchen(); toast(n ? `Added ${plural(n, "item")} to your list` : "Already on your list"); return; }
+    if (t.closest("[data-k-plan-add]")) { const n = addToShop(kState.plan.list.map((x) => x.name + (x.qty ? ` (${x.qty})` : "")), "cheap trip"); kState.plan.listed = true; renderKitchen(); toast(`Added ${plural(n, "item")} to your list`); return; }
+    const vi = t.closest("[data-k-visit]");
+    if (vi) { const r = kitchenDb.entries[vi.dataset.kVisit]; return openItemEditor({ create: true, kind: "event", date: ymd(new Date()), title: `${r.name} visit`, location: r.where || "" }); }
+    const re = t.closest("[data-k-res-edit]"); if (re) return editResource(re.dataset.kResEdit);
+    if (t.closest("[data-k-res-new]")) {
+      (async () => {
+        const name = await askText("Add a food resource", { label: "Name", placeholder: "Church pantry on Fifth Ave", okLabel: "Next" }); if (!name) return;
+        const detail = await askText(name, { label: "Details (hours, where, what to bring)", multiline: true, okLabel: "Save", required: false });
+        kPut({ id: kId("res"), type: "res", name, detail: detail || "", order: 50 }); renderKitchen();
+      })();
+    }
+  });
+}
+
 /* ---------- Small UI helpers ---------- */
 function setStatus(text, isError = false){
   const el = $("status"); el.textContent = text; el.classList.toggle("error", isError);
@@ -4900,6 +5631,7 @@ function bind(){
     showTab(next); $("tab-" + next).focus();
   });
   $("backupNotes").addEventListener("click", downloadNotes);
+  $("aiProviders").addEventListener("click", (e) => { const b = e.target.closest("[data-ai-test]"); if (b) testProvider(b.dataset.aiTest); });
   $("syncNew").addEventListener("click", newSyncGroup);
   $("syncPush").addEventListener("click", pushToGroup);
   $("syncGroup").addEventListener("change", () => { $("syncPush").disabled = true; });
@@ -5040,6 +5772,7 @@ function bind(){
   bindNotes();
   bindCalendar();
   bindAssistant();
+  bindKitchen();
   bindItemEditor();
   bindPages();
   // Clicking outside a pop-up closes it. Settings and widget edits keep what you changed; Cancel or Escape throws it away.
