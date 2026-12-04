@@ -99,7 +99,7 @@ body:not([data-view="dash"]) #customizeBtn{display:none}
   body.nav-hidden .toast,body.kb-open .toast{bottom:max(20px, env(safe-area-inset-bottom))}
 }
 @media (prefers-reduced-motion: reduce){ .tabnav{transition:none} }
-@media (max-width:420px){ .navtab{font-size:.8rem;padding:.5em .15em} }
+@media (max-width:420px){ .navtab{font-size:.74rem;padding:.55em .1em;letter-spacing:-.01em} }
 .top .date{overflow:hidden}
 .top .date .dateline{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dl-short{display:none}
@@ -677,6 +677,59 @@ body.note-typing .typing-only{display:inline-flex !important}
 .k-w-h{font-size:.85rem;font-weight:800;color:var(--muted);margin:6px 0 2px}
 .k-w-idea{margin:0 0 6px}
 
+/* Hobbies page */
+.h-timer{border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);padding:14px var(--pad);margin-bottom:var(--gap)}
+.h-timer.on{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-color:var(--hc);
+  background:color-mix(in srgb, var(--hc) 10%, var(--surface));box-shadow:inset 4px 0 0 var(--hc)}
+.h-timer-l{margin:0;font-weight:800}
+.h-clock{margin:2px 0;font-size:clamp(1.8rem, 6vw, 2.6rem);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.h-timer-b{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.h-starts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.h-start{--hc:var(--event);border:1px solid color-mix(in srgb, var(--hc) 45%, var(--rule));background:color-mix(in srgb, var(--hc) 10%, var(--surface));
+  border-radius:999px;padding:.45em .95em;font:inherit;font-weight:700;color:inherit;cursor:pointer}
+.h-start:hover{background:color-mix(in srgb, var(--hc) 20%, var(--surface))}
+.h-grid{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 320px), 1fr));gap:var(--gap)}
+.h-card{border-top:4px solid var(--hc)}
+.h-card-h{display:flex;align-items:center;gap:10px}
+.h-card-h h2{flex:1;margin:0;font-size:1.15rem}
+.h-emoji{font-size:1.5rem;line-height:1}
+.h-card .meta{margin:4px 0}
+.h-next{color:color-mix(in srgb, var(--hc) 60%, var(--ink)) !important;font-weight:600}
+.h-goal{margin:8px 0 2px}
+.h-bar{height:10px;border-radius:999px;background:var(--paper);border:1px solid var(--rule);overflow:hidden}
+.h-bar i{display:block;height:100%;background:var(--hc);border-radius:999px}
+.h-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.h-ideas{margin-top:10px;border-top:1px solid var(--rule);padding-top:8px}
+.h-ideas summary{cursor:pointer;font-weight:700}
+.h-idea-list{list-style:none;margin:8px 0;padding:0}
+.h-idea-list li{display:flex;align-items:center;gap:10px;padding:5px 0}
+.h-idea-list li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.h-idea-list li.done span{text-decoration:line-through;color:var(--muted)}
+.k-got.on{background:var(--task)}
+.h-bottom{display:grid;grid-template-columns:minmax(0, 1fr) minmax(0, 1fr);gap:var(--gap);margin-top:var(--gap);align-items:start}
+@media (max-width:899px){ .h-bottom{grid-template-columns:1fr} }
+.h-sum{margin:4px 0 6px;font-weight:600}
+.h-bars{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.h-bars li{display:grid;grid-template-columns:minmax(0, 9em) minmax(0, 1fr) auto;gap:10px;align-items:center}
+.h-bars-l{font-weight:600;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.h-bars-t{position:relative;height:14px;border-radius:999px;background:var(--paper);border:1px solid var(--rule)}
+.h-bars-t i{position:absolute;left:0;top:0;bottom:0;background:var(--hc);border-radius:999px}
+.h-goal-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);border-radius:1px;transform:translateX(-1px)}
+.h-bars-v{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.h-log{list-style:none;margin:0;padding:0}
+.h-log li{display:grid;grid-template-columns:auto minmax(0, 1fr) auto;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid var(--rule)}
+.h-log li:last-child{border-bottom:0}
+.h-log .meta{margin:2px 0 0}
+.h-dot{width:10px;height:10px;border-radius:50%;background:var(--hc);margin-top:6px}
+.h-colors{display:flex;flex-wrap:wrap;gap:8px}
+.h-colors input{position:absolute;opacity:0}
+.h-colors span{display:block;width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.h-colors input:checked + span{border-color:var(--ink)}
+.h-colors input:focus-visible + span{outline:2px solid var(--event);outline-offset:2px}
+.w-hobbies .h-timer{margin:0;padding:10px 12px}
+.h-suggest{margin:0 0 var(--gap)}
+.h-suggest summary{cursor:pointer;font-weight:700;color:var(--muted)}
+
 /* Assistant page */
 .help details{border:1px solid var(--rule);border-radius:12px;padding:10px 14px;margin-top:10px;background:var(--paper)}
 .help summary{cursor:pointer;font-weight:800}
@@ -828,6 +881,7 @@ body.note-typing .typing-only{display:inline-flex !important}
       <a class="navtab" href="#/calendar" data-nav="calendar">Calendar</a>
       <a class="navtab" href="#/notes" data-nav="notes">Notes</a>
       <a class="navtab" href="#/kitchen" data-nav="kitchen">Kitchen</a>
+      <a class="navtab" href="#/hobbies" data-nav="hobbies">Hobbies</a>
       <a class="navtab" href="#/assistant" data-nav="assistant">Assistant</a>
     </nav>
     <div class="actions">
@@ -930,6 +984,14 @@ body.note-typing .typing-only{display:inline-flex !important}
           <div id="kHelp"></div></section>
       </div>
     </div>
+  </div>
+
+  <div id="hobbiesView" class="h-view" hidden>
+    <header class="notes-top notes-head"><h1>Hobbies</h1><button id="hNew" class="btn primary">New hobby</button></header>
+    <div id="hTimer"></div>
+    <div id="hStarters"></div>
+    <div class="h-grid" id="hCards"></div>
+    <div class="h-bottom"><div id="hWeek"></div><div id="hRecent"></div></div>
   </div>
 
   <div id="assistantView" class="as-view" hidden>
@@ -1124,6 +1186,11 @@ body.note-typing .typing-only{display:inline-flex !important}
       <p>Ask it to plan your day, find free time, or turn a note into tasks. Its suggestions show up dashed on the calendar beside the chat so you can see how they fit, and nothing is added until you tap Add.</p>
       <p>Set your active hours, focus time, block lengths, and days to keep free in <b>Settings → Assistant</b>, along with what it's allowed to read.</p>
     </details>
+    <details><summary>Hobbies</summary>
+      <p>Add your hobbies with <b>New hobby</b> (or tap the suggestions), then log time with <b>+15 min</b>, <b>+30 min</b>, <b>+1 h</b>, or <b>Log…</b> for an exact amount, day, and note. <b>Start timer</b> runs a clock you can stop from any device; stopping logs the time.</p>
+      <p>A weekly goal is optional and shows as a progress bar. Each hobby also shows total hours, when you last did it, and the next milestone. <b>Ideas for next time</b> keeps a list of things to try, and <b>Plan a session</b> puts one on your calendar.</p>
+      <p><b>This week</b> shows each hobby's time as a bar and spells out the totals in a sentence above it.</p>
+    </details>
     <details><summary>Kitchen</summary>
       <p>Type what food you have ("12 eggs, rice, 2 cans black beans") or tap <b>Photo</b> to snap your groceries, fridge, or a receipt. With a Gemini key, it sorts everything, guesses where it's kept, and estimates use-by dates for food that spoils (shown with a ~). Without a key, typed lists still work.</p>
       <p>Use <b>−</b> and <b>+</b> to change an amount (the words after the number, like "cans," stay the same; at 0 it goes on your shopping list). Tap the bars next to an item to say how much is left. Anything low or out lands on your shopping list; ticking it off on the list puts it back in your kitchen.</p>
@@ -1208,6 +1275,12 @@ body.note-typing .typing-only{display:inline-flex !important}
   <div class="dialog-actions"><div><button id="kdDelete" class="btn danger">Remove</button></div><div><button id="kdCancel" class="btn">Cancel</button><button id="kdSave" class="btn primary">Save</button></div></div>
 </dialog>
 
+<dialog id="hobbyDialog" aria-labelledby="hdTitle">
+  <h2 id="hdTitle" tabindex="-1">Log time</h2>
+  <div id="hdForm"></div>
+  <div class="dialog-actions"><div><button id="hdDelete" class="btn danger">Delete</button></div><div><button id="hdCancel" class="btn">Cancel</button><button id="hdSave" class="btn primary">Save</button></div></div>
+</dialog>
+
 <dialog id="askDialog" aria-labelledby="askH">
   <h2 id="askH" tabindex="-1"></h2>
   <p id="askMsg" class="dialog-msg"></p>
@@ -1253,7 +1326,7 @@ body.note-typing .typing-only{display:inline-flex !important}
 "use strict";
 
 /* ---------- Config ---------- */
-const APP_VERSION = 25, APP_BUILD = "December 4, 2026";
+const APP_VERSION = 26, APP_BUILD = "December 4, 2026";
 const CONFIG = {
   CLIENT_ID: (window.PLANNER_CONFIG && window.PLANNER_CONFIG.CLIENT_ID) || "",   // set in config.js, so updates to this file don't need it
   DEFAULT_MODEL: "gemini-flash-latest",
@@ -1777,6 +1850,8 @@ const TYPES = {
             defaults: { overdueT: true, undated: true, taskDays: 0, limit: 15, lists: null, importance: null, include: "", exclude: "" },
             fields: ["importance", "overdueT", "undated", "taskDays", "limit", "lists", "include", "exclude"], render: renderPriorities },
   ai:     { name: "Add with AI", desc: "Describe events and tasks in your own words.", defaults: {}, fields: [] },
+  hobbies:{ name: "Hobbies", desc: "A timer for your hobbies, one-tap starts, and this week's hobby time.",
+            defaults: {}, fields: [], render: () => renderHobbyWidget() },
   kitchen:{ name: "Kitchen", desc: "Food to use up soon, a meal idea, and what's on your shopping list.",
             defaults: { limit: 4 }, fields: ["limit"], render: (f) => renderKitchenWidget(f) },
   notes:  { name: "Notes", desc: "Write in today's note (or any note) right here, with your recent notes below.",
@@ -1788,7 +1863,7 @@ const PRESETS = [
   { type: "next" }, { type: "week" }, { type: "events" }, { type: "tasks" },
   { type: "tasks", title: "Overdue tasks", desc: "Only tasks past their due date.", f: { overdueT: true, todayT: false, upcoming: false, undated: false } },
   { type: "tasks", title: "Tasks without a date", desc: "Open tasks that have no due date.", f: { overdueT: false, todayT: false, upcoming: false, undated: true } },
-  { type: "ai" }, { type: "notes" }, { type: "kitchen" },
+  { type: "ai" }, { type: "notes" }, { type: "kitchen" }, { type: "hobbies" },
 ];
 const FIELDS = {
   events:   { kind: "check", label: "Show events" },
@@ -2471,7 +2546,7 @@ async function refresh(){
     state.calendars = cals; state.events = events; state.tasks = perList.flat(); state.lists = listItems;
     state.lastSync = new Date(); state.fetchedDays = days;
     saveCache(); render(); updateChrome();
-    syncNotes(); syncSettings(); syncKitchen();
+    syncNotes(); syncSettings(); syncKitchen(); syncHobbies();
     setStatus("Synced " + fmtTime(state.lastSync));
   } catch (err) {
     if (!(err instanceof AuthError)) setStatus("Sync failed: " + err.message, true);
@@ -3567,15 +3642,16 @@ function route(){
   if (runLinkAction()) return;
   const m = location.hash.match(/^#\/notes(?:\/([^?]+))?/);
   const c = location.hash.match(/^#\/calendar(?:\/(\d{4}-\d{2}-\d{2}))?/);
-  const view = m ? "notes" : c ? "calendar" : /^#\/assistant/.test(location.hash) ? "assistant" : /^#\/kitchen/.test(location.hash) ? "kitchen" : "dash";
+  const view = m ? "notes" : c ? "calendar" : /^#\/assistant/.test(location.hash) ? "assistant" : /^#\/kitchen/.test(location.hash) ? "kitchen" : /^#\/hobbies/.test(location.hash) ? "hobbies" : "dash";
   $("dashView").hidden = view !== "dash";
   $("notesView").hidden = view !== "notes";
   $("calendarView").hidden = view !== "calendar";
   $("assistantView").hidden = view !== "assistant";
   $("kitchenView").hidden = view !== "kitchen";
+  $("hobbiesView").hidden = view !== "hobbies";
   document.body.dataset.view = view;
   document.querySelectorAll("[data-nav]").forEach((a) => { if (a.dataset.nav === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  document.title = { dash: "Planner", calendar: "Calendar · Planner", notes: "Notes · Planner", assistant: "Assistant · Planner", kitchen: "Kitchen · Planner" }[view];
+  document.title = { dash: "Planner", calendar: "Calendar · Planner", notes: "Notes · Planner", assistant: "Assistant · Planner", kitchen: "Kitchen · Planner", hobbies: "Hobbies · Planner" }[view];
   if (view !== "dash" && state.editing) setEditing(false);
   if (view !== "notes" && currentNoteId) { cleanupEmpty(currentNoteId); currentNoteId = null; }
   if (view === "notes") {
@@ -3593,6 +3669,10 @@ function route(){
     calState.builtDay = null;
     renderCalendar();
     window.scrollTo(0, 0);
+  } else if (view === "hobbies") {
+    renderHobbies();
+    window.scrollTo(0, 0);
+    syncHobbies();
   } else if (view === "kitchen") {
     renderKitchen();
     window.scrollTo(0, 0);
@@ -4458,6 +4538,9 @@ function assistantContext(question = "", mode = "plan"){
   if (src.tasks && (tp.schedule || !tp.food)) parts.push("OPEN TASKS (each has a ref):\n" + taskLines(tp.wide ? 120 : 60));
   if (src.kitchen && kLive("item").length && (tp.food || tp.general && /\b(eat|food)\b/i.test(question)))
     parts.push(`KITCHEN (food they have; "full/half/low/out" is how much is left):\n${inventoryLines()}\n${likesLines()}\nShopping list: ${kLive("shop").filter((x) => !x.done).map((x) => x.name).join(", ") || "(empty)"}`);
+  const hob = hobbyLines(), ql = question.toLowerCase();
+  if (hob && (/\b(hobby|hobbies|practice|practise|free time|fun|relax|hours)\b/i.test(question) || hobbies().some((h) => ql.includes(h.name.toLowerCase()))))
+    parts.push("HOBBIES (time logged in the Hobbies tab):\n" + hob);
   if (src.notes) {
     const tid = dayId(now), words = question.toLowerCase().split(/\W+/).filter((w) => w.length > 3);
     const score = (n) => (n.id === tid ? 100 : 0) + (n.pinned ? 5 : 0) + words.filter((w) => (noteTitle(n) + " " + (n.body || "")).toLowerCase().includes(w)).length * 10;
@@ -5631,6 +5714,292 @@ function bindKitchen(){
   });
 }
 
+/* ---------- Hobbies: log time, run a timer, set weekly goals, keep ideas for next time ----------
+   Same storage pattern as the Kitchen: one collection of entries (hobbies, logged sessions, ideas, the running timer),
+   saved on the device and synced through the private Drive folder. */
+const HOBBY_KEY = "gc.hobbies", HOBBY_FILE = "planner-hobbies.json";
+const HOBBY_COLORS = ["#2D5CAB", "#2E8B57", "#C2410C", "#7C3AED", "#DB2777", "#0E7490", "#B45309", "#4B5563"];
+const HOBBY_STARTERS = [["🎨", "Digital art"], ["📷", "Photography"], ["🎹", "Music production"], ["🎵", "Piano"], ["🇯🇵", "Japanese"],
+  ["✍️", "Writing"], ["🏋️", "Lifting"], ["🎮", "Gaming"], ["📚", "Reading"], ["💻", "Coding"]];
+const MILESTONES = [1, 5, 10, 25, 50, 100, 250, 500, 1000];
+let hobbyDb = getJSON(HOBBY_KEY, null) || { v: 1, entries: {} };
+if (!hobbyDb.entries) hobbyDb.entries = {};
+const hSync = { fileId: store.get("gc.hobbyFile") || null, busy: false, again: false, timer: null };
+const hLive = (type) => Object.values(hobbyDb.entries).filter((e) => !e.deleted && e.type === type);
+const hSave = () => { store.set(HOBBY_KEY, JSON.stringify(hobbyDb)); clearTimeout(hSync.timer); hSync.timer = setTimeout(syncHobbies, 1500); };
+function hPut(e){ e.updated = Date.now(); hobbyDb.entries[e.id] = e; hSave(); return e; }
+function hRemove(id){ const e = hobbyDb.entries[id]; if (!e) return null; hobbyDb.entries[id] = { id, type: e.type, deleted: true, updated: Date.now() }; hSave(); return e; }
+const hobbies = () => hLive("hobby").filter((h) => !h.archived).sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || a.created - b.created);
+const hobbyById = (id) => { const h = hobbyDb.entries[id]; return h && !h.deleted ? h : null; };
+const runningTimer = () => { const t = hobbyDb.entries.timer; return t && !t.deleted && t.start && hobbyById(t.hobby) ? t : null; };
+
+/* Time math and wording */
+function fmtDur(min){
+  min = Math.round(min);
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60), m = min % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+const fmtHours = (min) => { const h = min / 60; return `${h >= 10 ? Math.round(h) : Math.round(h * 10) / 10} h`; };
+const fmtClock = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return `${h}:${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
+function sinceLabel(ymdStr){
+  if (!ymdStr) return "Not logged yet";
+  const d = Math.round((startOfDay(new Date()) - parseYmd(ymdStr)) / 86400000);
+  return d <= 0 ? "Last: today" : d === 1 ? "Last: yesterday" : d < 14 ? `Last: ${d} days ago` : `Last: ${fmtShort(parseYmd(ymdStr))}`;
+}
+function hobbyStats(h){
+  const logs = hLive("log").filter((l) => l.hobby === h.id);
+  const wk0 = ymd(startOfWeek(new Date())), mo0 = ymd(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const total = logs.reduce((s, l) => s + l.minutes, 0), week = logs.filter((l) => l.date >= wk0).reduce((s, l) => s + l.minutes, 0);
+  const daysThisMonth = new Set(logs.filter((l) => l.date >= mo0).map((l) => l.date)).size;
+  const last = logs.map((l) => l.date).sort().pop() || "";
+  const next = MILESTONES.find((m) => m * 60 > total);
+  return { total, week, daysThisMonth, last, next, count: logs.length };
+}
+
+/* Logging */
+function logTime(hobbyId, minutes, date = ymd(new Date()), note = ""){
+  if (!(minutes > 0)) return null;
+  const h = hobbyById(hobbyId); if (!h) return null;
+  const before = hobbyStats(h).total;
+  const entry = hPut({ id: "log-" + newId(), type: "log", hobby: hobbyId, date, minutes: Math.round(minutes), note: String(note || "").slice(0, 300) });
+  const after = before + entry.minutes, hit = MILESTONES.find((m) => before < m * 60 && after >= m * 60);
+  renderHobbies(); renderData();
+  toast(hit ? `🎉 ${h.name}: ${plural(hit, "hour")} total!` : `Logged ${fmtDur(entry.minutes)} of ${h.name}`, false,
+    { label: "Undo", fn: () => { hRemove(entry.id); renderHobbies(); renderData(); } });
+  return entry;
+}
+function startTimer(hobbyId){
+  const t = runningTimer();
+  if (t && t.hobby !== hobbyId) { stopTimer(true); }
+  hPut({ id: "timer", type: "timer", hobby: hobbyId, start: Date.now() });
+  renderHobbies(); renderData(); tickHobbies();
+}
+function stopTimer(save = true){
+  const t = runningTimer(); if (!t) return;
+  const minutes = (Date.now() - t.start) / 60000;
+  hobbyDb.entries.timer = { id: "timer", type: "timer", deleted: true, updated: Date.now() }; hSave();
+  if (save) {
+    if (minutes < 1) { toast("Less than a minute, so nothing was logged."); renderHobbies(); renderData(); return; }
+    logTime(t.hobby, minutes, ymd(new Date(t.start)));
+  } else { renderHobbies(); renderData(); }
+}
+let hobbyTick = null;
+function tickHobbies(){
+  clearInterval(hobbyTick);
+  if (!runningTimer()) return;
+  hobbyTick = setInterval(() => {
+    const t = runningTimer(); if (!t) { clearInterval(hobbyTick); return; }
+    document.querySelectorAll("[data-h-clock]").forEach((el) => (el.textContent = fmtClock(Date.now() - t.start)));
+  }, 1000);
+}
+
+/* Rendering */
+function timerCard(compact = false){
+  const t = runningTimer(), list = hobbies();
+  if (t) {
+    const h = hobbyById(t.hobby);
+    return `<div class="h-timer on" style="--hc:${h.color}">
+      <div><p class="h-timer-l">${esc(h.emoji || "⏱")} ${esc(h.name)}</p><p class="h-clock" data-h-clock>${fmtClock(Date.now() - t.start)}</p>
+        <p class="meta">Started ${fmtTime(new Date(t.start))}</p></div>
+      <div class="h-timer-b"><button class="btn primary" data-h-stop>Stop and log</button><button class="btn small" data-h-discard>Discard</button></div></div>`;
+  }
+  if (!list.length) return compact ? `<p class="empty">Add a hobby in the Hobbies tab to start tracking.</p>` : "";
+  return `<div class="h-timer"><p class="h-timer-l">Start a session</p><div class="h-starts">${list.map((h) =>
+    `<button class="h-start" style="--hc:${h.color}" data-h-start="${esc(h.id)}">${esc(h.emoji || "")} ${esc(h.name)}</button>`).join("")}</div></div>`;
+}
+function hobbyCard(h){
+  const st = hobbyStats(h), goal = (+h.goal || 0) * 60, pct = goal ? Math.min(100, Math.round(st.week / goal * 100)) : 0;
+  const ideas = hLive("idea").filter((i) => i.hobby === h.id).sort((a, b) => a.done - b.done || a.updated - b.updated);
+  const open = ideas.filter((i) => !i.done);
+  const goalLine = goal
+    ? `<div class="h-goal"><div class="h-bar" role="img" aria-label="${fmtDur(st.week)} of a ${h.goal} hour weekly goal"><i style="width:${pct}%"></i></div>
+        <p class="meta">${fmtDur(st.week)} of ${h.goal} h this week${st.week >= goal ? " · goal met 🎉" : ` · ${fmtDur(goal - st.week)} to go`}</p></div>`
+    : `<p class="meta">${st.week ? `${fmtDur(st.week)} this week` : "Nothing yet this week"}</p>`;
+  return `<section class="panel h-card" style="--hc:${h.color}">
+    <div class="h-card-h"><span class="h-emoji" aria-hidden="true">${esc(h.emoji || "•")}</span><h2>${esc(h.name)}</h2><button class="link" data-h-edit="${esc(h.id)}">Edit</button></div>
+    ${goalLine}
+    <p class="meta">${fmtHours(st.total)} total · ${sinceLabel(st.last)}${st.daysThisMonth ? ` · ${plural(st.daysThisMonth, "day")} this month` : ""}</p>
+    ${st.next ? `<p class="meta h-next">Next milestone: ${st.next} h (${fmtDur(st.next * 60 - st.total)} to go)</p>` : ""}
+    <div class="h-quick">
+      <button class="btn small" data-h-add="${esc(h.id)}:15">+15 min</button><button class="btn small" data-h-add="${esc(h.id)}:30">+30 min</button>
+      <button class="btn small" data-h-add="${esc(h.id)}:60">+1 h</button><button class="btn small" data-h-custom="${esc(h.id)}">Log…</button>
+      <button class="btn small primary" data-h-start="${esc(h.id)}">Start timer</button>
+    </div>
+    <details class="h-ideas"${open.length ? "" : ""}><summary>Ideas for next time${open.length ? ` (${open.length})` : ""}</summary>
+      <ul class="h-idea-list">${ideas.map((i) => `<li class="${i.done ? "done" : ""}"><button class="k-got${i.done ? " on" : ""}" data-h-idea-done="${esc(i.id)}" aria-label="${i.done ? "Not done" : "Done"}: ${esc(i.text)}"></button><span>${esc(i.text)}</span><button class="link" data-h-idea-del="${esc(i.id)}">Remove</button></li>`).join("")}</ul>
+      <input class="k-input" data-h-idea-add="${esc(h.id)}" placeholder="A song idea, a photo spot, a chapter… then Enter" aria-label="Add an idea for ${esc(h.name)}" autocomplete="off">
+      ${open.length ? `<button class="btn small" data-h-plan="${esc(h.id)}">Plan a session</button>` : `<button class="btn small" data-h-plan="${esc(h.id)}">Plan a session</button>`}
+    </details>
+  </section>`;
+}
+function weekSummary(){
+  const list = hobbies(); if (!list.length) return "";
+  const wk0 = startOfWeek(new Date()), logs = hLive("log").filter((l) => l.date >= ymd(wk0));
+  const per = list.map((h) => ({ h, min: logs.filter((l) => l.hobby === h.id).reduce((s, l) => s + l.minutes, 0) })).sort((a, b) => b.min - a.min);
+  const total = per.reduce((s, x) => s + x.min, 0), max = Math.max(60, ...per.map((x) => Math.max(x.min, (+x.h.goal || 0) * 60)));
+  const top = per[0];
+  // Spelled out in words too, since bar charts aren't easy for everyone to read.
+  const sentence = total
+    ? `So far this week you've spent ${fmtDur(total)} on hobbies, across ${plural(per.filter((x) => x.min).length, "hobby").replace("hobbys", "hobbies")}. The most was ${top.h.name}, at ${fmtDur(top.min)}.`
+      + (() => { const g = per.filter((x) => +x.h.goal), met = g.filter((x) => x.min >= x.h.goal * 60).length;
+                 return g.length ? (g.length === 1 ? ` Your weekly goal is ${met ? "met" : "not met yet"}.` : ` ${met} of ${g.length} weekly goals are met.`) : ""; })()
+    : "Nothing logged yet this week. Even 15 minutes counts.";
+  return `<section class="panel"><div class="panel-head"><h2>This week</h2><span class="count">${fmtShort(wk0)} to ${fmtShort(addDays(wk0, 6))}</span></div>
+    <p class="h-sum">${esc(sentence)}</p>
+    <p class="hint">Each bar is one hobby's time this week; longer means more time. A marker shows the weekly goal, if you set one.</p>
+    <ul class="h-bars">${per.map(({ h, min }) => `<li style="--hc:${h.color}"><span class="h-bars-l">${esc(h.emoji || "")} ${esc(h.name)}</span>
+      <span class="h-bars-t"><i style="width:${Math.round(min / max * 100)}%"></i>${+h.goal ? `<b class="h-goal-mark" style="left:${Math.min(100, Math.round(h.goal * 60 / max * 100))}%" title="Goal: ${h.goal} h"></b>` : ""}</span>
+      <span class="h-bars-v">${min ? fmtDur(min) : "0"}</span></li>`).join("")}</ul></section>`;
+}
+function renderHobbies(){
+  if (!$("hobbiesView") || $("hobbiesView").hidden) return;
+  const list = hobbies();
+  $("hTimer").innerHTML = timerCard();
+  const have = new Set(list.map((h) => h.name.toLowerCase())), left = HOBBY_STARTERS.filter(([, n]) => !have.has(n.toLowerCase()));
+  const chips = `<div class="h-starts">${left.map(([e, n]) => `<button class="h-start" data-h-starter="${esc(e)}|${esc(n)}">${e} ${esc(n)}</button>`).join("")}</div>`;
+  $("hStarters").innerHTML = !list.length ? `<section class="panel"><h2>Pick your hobbies</h2>
+    <p class="hint">Tap any to add it (you can rename, change the emoji, or set a weekly goal after), or use <b>New hobby</b> for something else.</p>${chips}</section>`
+    : left.length ? `<details class="h-suggest"${$("hStarters").querySelector("details[open]") ? " open" : ""}><summary>Add more hobbies</summary>${chips}</details>` : "";
+  $("hCards").innerHTML = list.map(hobbyCard).join("");
+  $("hWeek").innerHTML = weekSummary();
+  const recent = hLive("log").sort((a, b) => b.date.localeCompare(a.date) || b.updated - a.updated).slice(0, 15);
+  $("hRecent").innerHTML = list.length ? `<section class="panel"><div class="panel-head"><h2>Recent sessions</h2></div>${recent.length ? `<ul class="h-log">${recent.map((l) => {
+      const h = hobbyById(l.hobby); if (!h) return "";
+      return `<li style="--hc:${h.color}"><span class="h-dot" aria-hidden="true"></span><div><b>${esc(h.name)}</b> · ${fmtDur(l.minutes)}<p class="meta">${esc(dayInSentence(parseYmd(l.date)))}${l.note ? ` · ${esc(l.note)}` : ""}</p></div>
+        <button class="link" data-h-log-edit="${esc(l.id)}">Edit</button></li>`; }).join("")}</ul>` : `<p class="empty">Sessions you log show up here.</p>`}</section>` : "";
+  tickHobbies();
+}
+function renderHobbyWidget(){
+  const list = hobbies();
+  let html = timerCard(true);
+  if (list.length) {
+    const wk0 = ymd(startOfWeek(new Date())), logs = hLive("log").filter((l) => l.date >= wk0);
+    const total = logs.reduce((s, l) => s + l.minutes, 0);
+    html += `<p class="meta" style="margin-top:8px">${total ? `${fmtDur(total)} on hobbies this week` : "No hobby time yet this week"}</p>`;
+  }
+  html += `<div class="note-actions"><a class="btn small" href="#/hobbies">Open Hobbies</a></div>`;
+  return { html, count: "" };
+}
+
+/* Dialogs: a hobby, a session */
+function openHobbyDialog(kind, id, preset = {}){
+  const d = $("hobbyDialog"), f = $("hdForm");
+  d.dataset.kind = kind; d.dataset.id = id || "";
+  if (kind === "hobby") {
+    const h = id ? hobbyById(id) : { name: preset.name || "", emoji: preset.emoji || "", color: HOBBY_COLORS[hobbies().length % HOBBY_COLORS.length], goal: "" };
+    $("hdTitle").textContent = id ? `Edit ${h.name}` : "New hobby";
+    f.innerHTML = `<div class="two-up"><label class="field"><span>Name</span><input id="hdName" value="${esc(h.name)}" autocomplete="off"></label>
+        <label class="field"><span>Emoji (optional)</span><input id="hdEmoji" value="${esc(h.emoji || "")}" maxlength="4" autocomplete="off"></label></div>
+      <label class="field"><span>Weekly goal, in hours (optional)</span><input id="hdGoal" type="number" min="0" max="80" step="0.5" inputmode="decimal" value="${esc(h.goal || "")}">
+        <small>A gentle target, not a streak. Leave it empty for no goal.</small></label>
+      <fieldset><legend>Color</legend><div class="h-colors">${HOBBY_COLORS.map((c) => `<label><input type="radio" name="hdColor" value="${c}"${c === h.color ? " checked" : ""}><span style="background:${c}" aria-label="${c}"></span></label>`).join("")}</div></fieldset>`;
+    $("hdDelete").hidden = !id; $("hdDelete").textContent = "Delete hobby";
+  } else {
+    const l = id ? hobbyDb.entries[id] : { hobby: preset.hobby, date: ymd(new Date()), minutes: 60, note: "" };
+    $("hdTitle").textContent = id ? "Edit session" : "Log time";
+    f.innerHTML = `<label class="field"><span>Hobby</span><select id="hdHobby">${hobbies().map((h) => `<option value="${esc(h.id)}"${h.id === l.hobby ? " selected" : ""}>${esc(h.emoji || "")} ${esc(h.name)}</option>`).join("")}</select></label>
+      <div class="two-up"><label class="field"><span>Hours</span><input id="hdH" type="number" min="0" max="24" inputmode="numeric" value="${Math.floor(l.minutes / 60)}"></label>
+        <label class="field"><span>Minutes</span><input id="hdM" type="number" min="0" max="59" inputmode="numeric" value="${l.minutes % 60}"></label></div>
+      <label class="field"><span>Day</span><input id="hdDate" type="date" value="${esc(l.date)}" max="${ymd(new Date())}"></label>
+      <label class="field"><span>What you did (optional)</span><input id="hdNote" value="${esc(l.note || "")}" placeholder="Finished the chorus, shot the bridge at sunset…" autocomplete="off"></label>`;
+    $("hdDelete").hidden = !id; $("hdDelete").textContent = "Delete session";
+  }
+  d.showModal(); (f.querySelector("input") || $("hdTitle")).focus();
+}
+function saveHobbyDialog(){
+  const d = $("hobbyDialog"), id = d.dataset.id;
+  if (d.dataset.kind === "hobby") {
+    const name = $("hdName").value.trim(); if (!name) { $("hdName").focus(); return; }
+    const base = id ? hobbyById(id) : { id: "hob-" + newId(), type: "hobby", created: Date.now(), order: hobbies().length };
+    hPut({ ...base, name: name.slice(0, 60), emoji: $("hdEmoji").value.trim().slice(0, 4), goal: Math.max(0, +$("hdGoal").value || 0) || "",
+           color: d.querySelector('[name="hdColor"]:checked')?.value || HOBBY_COLORS[0] });
+  } else {
+    const minutes = (+$("hdH").value || 0) * 60 + (+$("hdM").value || 0);
+    if (!(minutes > 0)) { $("hdH").focus(); return; }
+    if (id) hPut({ ...hobbyDb.entries[id], hobby: $("hdHobby").value, minutes, date: $("hdDate").value || ymd(new Date()), note: $("hdNote").value.trim() });
+    else { d.close(); logTime($("hdHobby").value, minutes, $("hdDate").value || ymd(new Date()), $("hdNote").value.trim()); return; }
+  }
+  d.close(); renderHobbies(); renderData();
+}
+async function deleteFromHobbyDialog(){
+  const d = $("hobbyDialog"), id = d.dataset.id;
+  if (d.dataset.kind === "hobby") {
+    const h = hobbyById(id), n = hLive("log").filter((l) => l.hobby === id).length;
+    d.close();
+    if (!(await askConfirm(`Delete ${h.name}?`, { message: n ? `Its ${plural(n, "logged session")} will be deleted too.` : "", okLabel: "Delete", danger: true }))) return;
+    const gone = [h, ...hLive("log").filter((l) => l.hobby === id), ...hLive("idea").filter((i) => i.hobby === id)];
+    gone.forEach((e) => hRemove(e.id));
+    if (runningTimer()?.hobby === id) stopTimer(false);
+    renderHobbies(); renderData();
+    toast(`Deleted ${h.name}`, false, { label: "Undo", fn: () => { gone.forEach((e) => hPut({ ...e })); renderHobbies(); renderData(); } });
+  } else {
+    const gone = hRemove(id); d.close(); renderHobbies(); renderData();
+    if (gone) toast("Session deleted", false, { label: "Undo", fn: () => { hPut(gone); renderHobbies(); renderData(); } });
+  }
+}
+
+/* Sync, same merge as notes and the kitchen */
+async function syncHobbies(){
+  if (state.demo || !tokenValid() || store.get("gc.scopes") !== SCOPE_VERSION) return;
+  if (hSync.busy) { hSync.again = true; return; }
+  hSync.busy = true;
+  try {
+    if (!hSync.fileId) { hSync.fileId = await driveFind(HOBBY_FILE); if (hSync.fileId) store.set("gc.hobbyFile", hSync.fileId); }
+    let remote = { v: 1, entries: {} };
+    if (hSync.fileId) {
+      try { remote = (await gfetch(`${DRIVE}/files/${enc(hSync.fileId)}?alt=media`)) || remote; }
+      catch (err) { if (err.status === 404) { hSync.fileId = null; store.del("gc.hobbyFile"); } else throw err; }
+    }
+    const merged = { v: 1, entries: mergeMap(hobbyDb.entries, remote.entries || {}) };
+    const needsUpload = !hSync.fileId || newerThan(merged.entries, remote.entries || {});
+    hobbyDb = merged; store.set(HOBBY_KEY, JSON.stringify(hobbyDb));
+    if (needsUpload) { hSync.fileId = await driveWrite(HOBBY_FILE, hSync.fileId, hobbyDb); store.set("gc.hobbyFile", hSync.fileId); }
+    renderHobbies(); renderData();
+  } catch (err) { /* stays on this device; retried next sync */ }
+  finally { hSync.busy = false; if (hSync.again) { hSync.again = false; setTimeout(syncHobbies, 500); } }
+}
+function hobbyLines(){
+  const list = hobbies(); if (!list.length) return "";
+  return list.map((h) => { const st = hobbyStats(h); const ideas = hLive("idea").filter((i) => i.hobby === h.id && !i.done).map((i) => i.text).slice(0, 5);
+    return `- ${h.name}: ${fmtDur(st.week)} this week${+h.goal ? ` (goal ${h.goal} h)` : ""}, ${fmtHours(st.total)} total, ${sinceLabel(st.last).toLowerCase()}${ideas.length ? `; ideas: ${ideas.join("; ")}` : ""}`; }).join("\n");
+}
+
+function bindHobbies(){
+  $("hNew").addEventListener("click", () => openHobbyDialog("hobby"));
+  $("hdSave").addEventListener("click", saveHobbyDialog);
+  $("hdCancel").addEventListener("click", () => $("hobbyDialog").close());
+  $("hdDelete").addEventListener("click", deleteFromHobbyDialog);
+  $("hobbyDialog").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); saveHobbyDialog(); } });
+  const onClick = (e) => {
+    const t = e.target;
+    const st = t.closest("[data-h-start]"); if (st) return startTimer(st.dataset.hStart);
+    if (t.closest("[data-h-stop]")) return stopTimer(true);
+    if (t.closest("[data-h-discard]")) { (async () => { if (await askConfirm("Discard this session?", { message: "The time won't be logged.", okLabel: "Discard", danger: true })) stopTimer(false); })(); return; }
+    const add = t.closest("[data-h-add]"); if (add) { const [id, m] = add.dataset.hAdd.split(":"); return logTime(id, +m); }
+    const cu = t.closest("[data-h-custom]"); if (cu) return openHobbyDialog("log", null, { hobby: cu.dataset.hCustom });
+    const ed = t.closest("[data-h-edit]"); if (ed) return openHobbyDialog("hobby", ed.dataset.hEdit);
+    const le = t.closest("[data-h-log-edit]"); if (le) return openHobbyDialog("log", le.dataset.hLogEdit);
+    const sr = t.closest("[data-h-starter]");
+    if (sr) { const [emoji, name] = sr.dataset.hStarter.split("|"); hPut({ id: "hob-" + newId(), type: "hobby", created: Date.now(), order: hobbies().length, name, emoji, goal: "", color: HOBBY_COLORS[hobbies().length % HOBBY_COLORS.length] }); renderHobbies(); renderData(); return; }
+    const idn = t.closest("[data-h-idea-done]"); if (idn) { const i = hobbyDb.entries[idn.dataset.hIdeaDone]; if (i) { i.done = !i.done; hPut(i); renderHobbies(); } return; }
+    const idd = t.closest("[data-h-idea-del]"); if (idd) { hRemove(idd.dataset.hIdeaDel); return renderHobbies(); }
+    const pl = t.closest("[data-h-plan]");
+    if (pl) { const h = hobbyById(pl.dataset.hPlan), idea = hLive("idea").find((i) => i.hobby === h.id && !i.done);
+      return openItemEditor({ create: true, kind: "event", date: ymd(new Date()), title: `${h.emoji ? h.emoji + " " : ""}${h.name}${idea ? `: ${idea.text}` : ""}` }); }
+  };
+  $("hobbiesView").addEventListener("click", onClick);
+  $("board").addEventListener("click", (e) => { if (e.target.closest(".w-hobbies")) onClick(e); });
+  $("hobbiesView").addEventListener("keydown", (e) => {
+    const inp = e.target.closest("[data-h-idea-add]"); if (!inp || e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault(); const v = inp.value.trim(); if (!v) return;
+    hPut({ id: "idea-" + newId(), type: "idea", hobby: inp.dataset.hIdeaAdd, text: v.slice(0, 200), done: false });
+    const hid = inp.dataset.hIdeaAdd; renderHobbies();
+    const again = document.querySelector(`[data-h-idea-add="${CSS.escape(hid)}"]`); again?.closest("details")?.setAttribute("open", ""); again?.focus();
+  });
+  tickHobbies();
+}
+
 /* ---------- Small UI helpers ---------- */
 function setStatus(text, isError = false){
   const el = $("status"); el.textContent = text; el.classList.toggle("error", isError);
@@ -5817,6 +6186,7 @@ function bind(){
   bindCalendar();
   bindAssistant();
   bindKitchen();
+  bindHobbies();
   bindItemEditor();
   bindPages();
   // Clicking outside a pop-up closes it. Settings and widget edits keep what you changed; Cancel or Escape throws it away.
