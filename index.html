@@ -769,6 +769,10 @@ span.h-tag{cursor:default}
 .h-ms li{display:grid;grid-template-columns:4em 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--rule)}
 .h-ms li:last-child{border-bottom:0}
 .h-ms li.done b{color:var(--hc)}
+.h-prior{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:10px 12px;margin:0 0 10px;border:1px dashed color-mix(in srgb, var(--hc) 55%, var(--rule));border-radius:10px;background:color-mix(in srgb, var(--hc) 6%, var(--surface))}
+.h-prior .meta{margin:2px 0 0}
+.h-prior-f{margin:6px 0 4px}
+.h-prior-f .dialog-msg{margin:0 0 4px}
 .h-ms li.next{font-weight:600}
 .h-ms span{color:var(--muted);font-size:.9rem}
 .h-months{list-style:none;margin:0;padding:0}
@@ -1243,6 +1247,7 @@ span.h-tag{cursor:default}
     <details><summary>Hobbies</summary>
       <p>Add your hobbies with <b>New hobby</b> (or tap the suggestions), then log time with <b>+15 min</b>, <b>+30 min</b>, <b>+1 h</b>, or <b>Log…</b> for an exact amount, day, and note. <b>Start timer</b> runs a clock you can stop from any device; stopping logs the time.</p>
       <p>Give hobbies <b>tags</b> (like Creative or Music) in <b>Edit</b>; tap a tag at the top to show only those hobbies, and <b>By tag</b> totals your time for each one. Tap a hobby's name or <b>Details</b> for everything about its time: totals for the week, month, 30 days, and year; sessions and their average length; your longest session; active weeks in a row; a 12-week chart and a days-of-the-week chart, each explained in a sentence; milestones with the date you reached each one and when you'll likely reach the next; and every session by month.</p>
+      <p>Been doing a hobby for years already? In <b>Edit</b>, add <b>Time before tracking</b>: a rough number of hours and, if you like, since when. It counts toward your total and milestones, but not toward any week, day, or session stats.</p>
       <p>A weekly goal is optional and shows as a progress bar. Each hobby also shows total hours, when you last did it, and the next milestone. <b>Ideas for next time</b> keeps a list of things to try, and <b>Plan a session</b> puts one on your calendar.</p>
       <p><b>This week</b> shows each hobby's time as a bar and spells out the totals in a sentence above it.</p>
     </details>
@@ -1381,7 +1386,7 @@ span.h-tag{cursor:default}
 "use strict";
 
 /* ---------- Config ---------- */
-const APP_VERSION = 27, APP_BUILD = "December 4, 2026";
+const APP_VERSION = 28, APP_BUILD = "December 4, 2026";
 const CONFIG = {
   CLIENT_ID: (window.PLANNER_CONFIG && window.PLANNER_CONFIG.CLIENT_ID) || "",   // set in config.js, so updates to this file don't need it
   DEFAULT_MODEL: "gemini-flash-latest",
@@ -5803,10 +5808,13 @@ function sinceLabel(ymdStr){
   const d = Math.round((startOfDay(new Date()) - parseYmd(ymdStr)) / 86400000);
   return d <= 0 ? "Last: today" : d === 1 ? "Last: yesterday" : d < 14 ? `Last: ${d} days ago` : `Last: ${fmtShort(parseYmd(ymdStr))}`;
 }
+/* Time from before you started tracking: counts toward totals and milestones, not toward any week or day. */
+const priorMin = (h) => Math.max(0, Math.round(+(h?.prior?.minutes) || 0));
+const priorLabel = (h) => priorMin(h) ? `${fmtHours(priorMin(h))} before tracking${h.prior.since ? ` (since ${h.prior.since})` : ""}` : "";
 function hobbyStats(h){
   const logs = hLive("log").filter((l) => l.hobby === h.id);
   const wk0 = ymd(startOfWeek(new Date())), mo0 = ymd(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-  const total = logs.reduce((s, l) => s + l.minutes, 0), week = logs.filter((l) => l.date >= wk0).reduce((s, l) => s + l.minutes, 0);
+  const total = priorMin(h) + logs.reduce((s, l) => s + l.minutes, 0), week = logs.filter((l) => l.date >= wk0).reduce((s, l) => s + l.minutes, 0);
   const daysThisMonth = new Set(logs.filter((l) => l.date >= mo0).map((l) => l.date)).size;
   const last = logs.map((l) => l.date).sort().pop() || "";
   const next = MILESTONES.find((m) => m * 60 > total);
@@ -5867,7 +5875,7 @@ function hobbyDetailStats(h){
   const now = new Date(), today = startOfDay(now), wk0 = startOfWeek(now);
   const sum = (arr) => arr.reduce((s, l) => s + l.minutes, 0);
   const inRange = (from, to) => logs.filter((l) => l.date >= ymd(from) && l.date < ymd(to));
-  const total = sum(logs);
+  const prior = priorMin(h), tracked = sum(logs), total = prior + tracked;
   const week = sum(inRange(wk0, addDays(wk0, 7)));
   const month = sum(inRange(new Date(now.getFullYear(), now.getMonth(), 1), addDays(today, 1)));
   const last30 = sum(inRange(addDays(today, -29), addDays(today, 1)));
@@ -5885,12 +5893,13 @@ function hobbyDetailStats(h){
   if (logs.length) for (let ws = startOfWeek(parseYmd(logs[0].date)); ws <= wk0; ws = addDays(ws, 7)) { run = activeWeek(ws) ? run + 1 : 0; best = Math.max(best, run); }
   const goalWeeks = +h.goal ? weeks.filter((w) => w.min >= h.goal * 60).length : 0;
   // milestones reached, with the day each one was passed
-  const reached = []; let acc = 0, mi = 0;
+  const reached = []; let acc = prior, mi = 0;
+  while (mi < MILESTONES.length && acc >= MILESTONES[mi] * 60) { reached.push({ h: MILESTONES[mi], date: "" }); mi++; }   // passed before tracking
   for (const l of logs) { acc += l.minutes; while (mi < MILESTONES.length && acc >= MILESTONES[mi] * 60) { reached.push({ h: MILESTONES[mi], date: l.date }); mi++; } }
   const next = MILESTONES.find((m) => m * 60 > total);
   const recent4 = sum(inRange(addDays(wk0, -21), addDays(wk0, 7))) / 4, prior4 = sum(inRange(addDays(wk0, -49), addDays(wk0, -21))) / 4;
   const eta = next && recent4 > 0 ? addDays(today, Math.ceil((next * 60 - total) / recent4 * 7)) : null;
-  return { logs, total, week, month, last30, year, days: days.size, sessions: logs.length, avgSession: logs.length ? total / logs.length : 0,
+  return { logs, prior, tracked, total, week, month, last30, year, days: days.size, sessions: logs.length, avgSession: logs.length ? tracked / logs.length : 0,
            longest, first: logs[0]?.date || "", last: logs[logs.length - 1]?.date || "", weeks, wd, streak, best, goalWeeks,
            reached, next, recent4, prior4, eta };
 }
@@ -5899,7 +5908,8 @@ function renderHobbyDetail(h){
   const st = hobbyDetailStats(h), goal = (+h.goal || 0) * 60;
   const tile = (label, value, sub = "") => `<div class="h-tile"><p class="h-tile-l">${esc(label)}</p><p class="h-tile-v">${esc(value)}</p>${sub ? `<p class="meta">${esc(sub)}</p>` : ""}</div>`;
   const tiles = [
-    tile("Total", fmtDur(st.total), st.first ? `since ${fmtShort(parseYmd(st.first))}` : "nothing logged yet"),
+    tile("Total", fmtDur(st.total), st.prior ? `${fmtDur(st.tracked)} tracked + ${fmtDur(st.prior)} from before` : st.first ? `since ${fmtShort(parseYmd(st.first))}` : "nothing logged yet"),
+    ...(st.prior ? [tile("Before tracking", fmtDur(st.prior), h.prior.since ? `since ${h.prior.since}` : "an estimate you entered")] : []),
     tile("This week", fmtDur(st.week), goal ? (st.week >= goal ? `goal of ${h.goal} h met` : `${fmtDur(goal - st.week)} to your ${h.goal} h goal`) : ""),
     tile("This month", fmtDur(st.month)),
     tile("Last 30 days", fmtDur(st.last30)),
@@ -5929,7 +5939,7 @@ function renderHobbyDetail(h){
   const dayWords = st.total ? `You do this most on ${DAY_NAMES[topD.d]}s (${fmtDur(topD.min)} in total).` + (st.wd.filter((x) => !x.min).length ? ` You haven't logged any on ${st.wd.filter((x) => !x.min).map((x) => DAY_NAMES[x.d] + "s").join(", ").replace(/, ([^,]*)$/, " or $1")}.` : "") : "";
   // Milestones
   const msList = MILESTONES.map((m) => { const r = st.reached.find((x) => x.h === m);
-    return r ? `<li class="done"><b>${m} h</b><span>reached ${esc(dayInSentence(parseYmd(r.date)))}</span></li>`
+    return r ? `<li class="done"><b>${m} h</b><span>${r.date ? `reached ${esc(dayInSentence(parseYmd(r.date)))}` : "reached before you started tracking"}</span></li>`
       : m === st.next ? `<li class="next"><b>${m} h</b><span>${fmtDur(m * 60 - st.total)} to go${st.eta ? `; at your recent pace, around ${fmtShort(st.eta)}` : ""}</span></li>` : ""; }).join("");
   // Sessions by month
   const byMonth = new Map();
@@ -5962,7 +5972,9 @@ function renderHobbyDetail(h){
         <input class="k-input" data-h-idea-add="${esc(h.id)}" placeholder="Add an idea, then Enter" aria-label="Add an idea for ${esc(h.name)}" autocomplete="off">
         <button class="btn small" data-h-plan="${esc(h.id)}">Plan a session</button></section>
     </div>
-    <section class="panel" style="margin-top:var(--gap)"><div class="panel-head"><h2>Every session</h2><span class="count">${plural(st.sessions, "session")}</span></div>
+    <section class="panel" style="margin-top:var(--gap)"><div class="panel-head"><h2>Every session</h2><span class="count">${plural(st.sessions, "session")}${st.prior ? " + time from before" : ""}</span></div>
+      ${!st.prior ? `<p class="hint">Done this for a while before you started tracking? Add an estimate under <button class="link" data-h-edit="${esc(h.id)}">Edit → Time before tracking</button>.</p>` : ""}
+      ${st.prior ? `<div class="h-prior"><div><b>Before tracking</b> · ${fmtDur(st.prior)}<p class="meta">${h.prior.since ? `Since ${esc(h.prior.since)}. ` : ""}Counts toward your total and milestones, not toward weeks or days.</p></div><button class="link" data-h-edit="${esc(h.id)}">Edit</button></div>` : ""}
       ${sessions ? `<ul class="h-months">${sessions}</ul>` : `<p class="empty">Nothing logged yet. Tap +15 min or start the timer.</p>`}</section>
   </div>`;
 }
@@ -5971,7 +5983,8 @@ function tagSummary(list){
   const wk0 = ymd(startOfWeek(new Date())), logs = hLive("log");
   const rows = tags.map((t) => { const ids = new Set(list.filter((h) => hasTag(h, t)).map((h) => h.id));
     const inTag = logs.filter((l) => ids.has(l.hobby));
-    return { t, week: inTag.filter((l) => l.date >= wk0).reduce((s, l) => s + l.minutes, 0), total: inTag.reduce((s, l) => s + l.minutes, 0), n: ids.size }; })
+    return { t, week: inTag.filter((l) => l.date >= wk0).reduce((s, l) => s + l.minutes, 0),
+             total: inTag.reduce((s, l) => s + l.minutes, 0) + list.filter((h) => ids.has(h.id)).reduce((s, h) => s + priorMin(h), 0), n: ids.size }; })
     .sort((a, b) => b.week - a.week || b.total - a.total);
   return `<section class="panel"><div class="panel-head"><h2>By tag</h2></div>
     <p class="hint">Time for every hobby with that tag. A hobby with two tags counts toward both.</p>
@@ -6004,7 +6017,7 @@ function hobbyCard(h){
     <div class="h-card-h"><span class="h-emoji" aria-hidden="true">${esc(h.emoji || "•")}</span><h2><a href="#/hobbies/${esc(h.id)}">${esc(h.name)}</a></h2><a class="btn small" href="#/hobbies/${esc(h.id)}">Details</a></div>
     ${tagChips(h)}
     ${goalLine}
-    <p class="meta">${fmtHours(st.total)} total · ${sinceLabel(st.last)}${st.daysThisMonth ? ` · ${plural(st.daysThisMonth, "day")} this month` : ""}</p>
+    <p class="meta">${fmtHours(st.total)} total${priorMin(h) ? ` (${fmtHours(priorMin(h))} from before)` : ""} · ${sinceLabel(st.last)}${st.daysThisMonth ? ` · ${plural(st.daysThisMonth, "day")} this month` : ""}</p>
     ${st.next ? `<p class="meta h-next">Next milestone: ${st.next} h (${fmtDur(st.next * 60 - st.total)} to go)</p>` : ""}
     <div class="h-quick">
       <button class="btn small" data-h-add="${esc(h.id)}:15">+15 min</button><button class="btn small" data-h-add="${esc(h.id)}:30">+30 min</button>
@@ -6088,6 +6101,11 @@ function openHobbyDialog(kind, id, preset = {}){
         <small>Separate tags with commas, or tap one below.</small></label>
       <div class="h-tags" id="hdTagPick">${[...new Map([...allTags(), ...TAG_SUGGEST].map((t) => [t.toLowerCase(), t])).values()].map((t) =>
         `<button type="button" class="h-tag${(h.tags || []).some((x) => x.toLowerCase() === t.toLowerCase()) ? " on" : ""}" data-pick-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
+      <fieldset class="h-prior-f"><legend>Time before tracking (optional)</legend>
+        <p class="dialog-msg">A rough estimate of time you spent on this before you started logging. It counts toward your total and milestones.</p>
+        <div class="two-up"><label class="field"><span>Hours</span><input id="hdPriorH" type="number" min="0" max="100000" step="0.5" inputmode="decimal" value="${priorMin(h) ? Math.round(priorMin(h) / 30) / 2 : ""}" placeholder="300"></label>
+          <label class="field"><span>Since (optional)</span><input id="hdPriorSince" value="${esc(h.prior?.since || "")}" maxlength="24" placeholder="2019, high school" autocomplete="off"></label></div>
+      </fieldset>
       <label class="field"><span>Weekly goal, in hours (optional)</span><input id="hdGoal" type="number" min="0" max="80" step="0.5" inputmode="decimal" value="${esc(h.goal || "")}">
         <small>A gentle target, not a streak. Leave it empty for no goal.</small></label>
       <fieldset><legend>Color</legend><div class="h-colors">${HOBBY_COLORS.map((c) => `<label><input type="radio" name="hdColor" value="${c}"${c === h.color ? " checked" : ""}><span style="background:${c}" aria-label="${c}"></span></label>`).join("")}</div></fieldset>`;
@@ -6111,6 +6129,7 @@ function saveHobbyDialog(){
     const base = id ? hobbyById(id) : { id: "hob-" + newId(), type: "hobby", created: Date.now(), order: hobbies().length };
     hPut({ ...base, name: name.slice(0, 60), emoji: $("hdEmoji").value.trim().slice(0, 4), goal: Math.max(0, +$("hdGoal").value || 0) || "",
            tags: cleanTags($("hdTags").value.split(",")),
+           prior: (+$("hdPriorH").value > 0) ? { minutes: Math.round(+$("hdPriorH").value * 60), since: $("hdPriorSince").value.trim().slice(0, 24) } : null,
            color: d.querySelector('[name="hdColor"]:checked')?.value || HOBBY_COLORS[0] });
   } else {
     const minutes = (+$("hdH").value || 0) * 60 + (+$("hdM").value || 0);
@@ -6161,7 +6180,7 @@ async function syncHobbies(){
 function hobbyLines(){
   const list = hobbies(); if (!list.length) return "";
   return list.map((h) => { const st = hobbyStats(h); const ideas = hLive("idea").filter((i) => i.hobby === h.id && !i.done).map((i) => i.text).slice(0, 5);
-    return `- ${h.name}${(h.tags || []).length ? ` [${h.tags.join(", ")}]` : ""}: ${fmtDur(st.week)} this week${+h.goal ? ` (goal ${h.goal} h)` : ""}, ${fmtHours(st.total)} total, ${sinceLabel(st.last).toLowerCase()}${ideas.length ? `; ideas: ${ideas.join("; ")}` : ""}`; }).join("\n");
+    return `- ${h.name}${(h.tags || []).length ? ` [${h.tags.join(", ")}]` : ""}: ${fmtDur(st.week)} this week${+h.goal ? ` (goal ${h.goal} h)` : ""}, ${fmtHours(st.total)} total${priorMin(h) ? ` (includes ${priorLabel(h)})` : ""}, ${sinceLabel(st.last).toLowerCase()}${ideas.length ? `; ideas: ${ideas.join("; ")}` : ""}`; }).join("\n");
 }
 
 function bindHobbies(){
