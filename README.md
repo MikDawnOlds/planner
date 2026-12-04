@@ -2,10 +2,11 @@
 
 A personal planner on top of Google Calendar, Google Tasks, and Gemini, built as a website you can use from any device.
 
-**Current version: 26** (December 4, 2026). The version number is shown in **Settings** next to the title, and in **Settings → Help**. If it doesn't change after you upload a new `index.html`, your browser is still showing the old copy (add `?v=26` to the address to skip the wait).
+**Current version: 27** (December 4, 2026). The version number is shown in **Settings** next to the title, and in **Settings → Help**. If it doesn't change after you upload a new `index.html`, your browser is still showing the old copy (add `?v=27` to the address to skip the wait).
 
 ## Version history
 
+- **27:** Hobby tags (with a tag filter and per-tag totals) and a details page for every hobby with all its time stats, a 12-week chart, a days-of-the-week chart, milestones with dates and a projection, and every session by month.
 - **26:** New **Hobbies** tab: log time with one tap or exactly, a live timer that survives reloads and syncs between devices, optional weekly goals, totals, milestones, ideas for next time, planning a session on your calendar, and a weekly summary in words and bars. Hobbies widget for the dashboard; the Assistant can see your hobby time when you ask about it.
 - **25:** − and + buttons on Kitchen items for quick amount changes.
 - **24:** The planner can use several free AI services (Groq, Cerebras, Mistral, OpenRouter, plus Gemini) and switches between them automatically, skipping busy ones. Requests time out instead of hanging, unreadable answers get retried, and answers that mention more items than they include get fixed. The Assistant sends only what each question needs. New **Plan my meals for today** in the Kitchen, saved to today's note. Photos now show a checklist of what was found before adding.
@@ -116,6 +117,12 @@ The **Hobbies** tab tracks time on the things you do for yourself.
 - **Ideas for next time:** a short list per hobby (a song idea, a photo spot) so starting is easier. Tick ideas off when done. **Plan a session** puts one on your calendar, using your first open idea as the title.
 - **This week:** a sentence with your totals, followed by one bar per hobby (longer bar means more time; a dark line marks the weekly goal).
 - **Recent sessions:** your last 15 logs; **Edit** changes or deletes one.
+- **Tags:** in a hobby's **Edit**, type tags separated by commas or tap suggestions (Creative, Music, Fitness, Language, and more). Suggested hobbies come with tags already. Tap a tag at the top of the Hobbies page to show only those hobbies; **By tag** shows each tag's time this week and in total (a hobby with two tags counts toward both).
+- **Details page:** tap a hobby's name or **Details**. It shows total time (and since when), this week against your goal, this month, the last 30 days, this year, number of sessions and their average length, days you did it, your longest session, active weeks in a row (and your best run), and when you last did it. Below that:
+  - **Last 12 weeks:** a sentence with your recent weekly average, whether it's up or down from the four weeks before, your best week, and how many weeks you met your goal. Under it, one column per week (oldest on the left, this week on the right; taller means more time, with hours on top and your goal as a dark line).
+  - **Which days:** a sentence with the day you do it most, then one bar per day of the week showing your total time on that day.
+  - **Milestones:** each one you've reached with the date, and how far the next one is, with an estimate of when you'll hit it at your recent pace.
+  - **Ideas for next time** and **Every session**, grouped by month with each month's total (tap a month to open it).
 
 Hobbies sync between devices through the same private Drive folder as notes. Ask the Assistant things like "how much music production did I do this week?" and it can see your hobby time.
 
