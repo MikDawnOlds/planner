@@ -2,20 +2,23 @@
 
 A personal planner on top of Google Calendar, Google Tasks, and Gemini, built as a website you can use from any device.
 
-**Current version: 28** (December 4, 2026). The version number is shown in **Settings** next to the title, and in **Settings → Help**. If it doesn't change after you upload a new `index.html`, your browser is still showing the old copy (add `?v=28` to the address to skip the wait).
+**Current version: 26.2** (December 4, 2026). The version number is shown in **Settings** next to the title, and in **Settings → Help**. If it doesn't change after you upload a new `index.html`, your browser is still showing the old copy (add `?v=26.2` to the address to skip the wait).
 
 ## Version history
 
-- **28:** **Time before tracking** for hobbies: a rough estimate of past hours (and since when) that counts toward totals and milestones.
-- **27:** Hobby tags (with a tag filter and per-tag totals) and a details page for every hobby with all its time stats, a 12-week chart, a days-of-the-week chart, milestones with dates and a projection, and every session by month.
-- **26:** New **Hobbies** tab: log time with one tap or exactly, a live timer that survives reloads and syncs between devices, optional weekly goals, totals, milestones, ideas for next time, planning a session on your calendar, and a weekly summary in words and bars. Hobbies widget for the dashboard; the Assistant can see your hobby time when you ask about it.
-- **25:** − and + buttons on Kitchen items for quick amount changes.
-- **24:** The planner can use several free AI services (Groq, Cerebras, Mistral, OpenRouter, plus Gemini) and switches between them automatically, skipping busy ones. Requests time out instead of hanging, unreadable answers get retried, and answers that mention more items than they include get fixed. The Assistant sends only what each question needs. New **Plan my meals for today** in the Kitchen, saved to today's note. Photos now show a checklist of what was found before adding.
-- **23:** New **Kitchen** tab for tracking the food you have, using it before it goes bad, meal ideas from what's on hand, a shopping list, a cheap-trip planner, favorite foods, and free food resources. Kitchen widget for the dashboard; the Assistant can see your kitchen.
-- **22:** Siri Shortcut links also work in a simpler form (`?add=...`), which Shortcuts converts to a web address more reliably.
-- **21:** Assistant chat tabs and two modes (Planning and General help); a Notifications tab with reminders that arrive through the Google Calendar app; simpler note typing on phones; version numbers in Settings.
-- **20:** Version label added to Help.
-- **19:** Siri Shortcut links, the Scriptable widget script, steadier notes header, settings tabs that only swipe sideways on phones.
+Version numbers follow what's being worked on: the whole number is a feature area, and the decimal counts builds within it. A small fix elsewhere bumps the decimal of the current area.
+
+- **26 Hobbies**
+  - **26.2:** Time before tracking: a rough estimate of past hours that counts toward totals and milestones. *(Was labeled 28.)*
+  - **26.1:** Hobby tags, a tag filter with per-tag totals, and a details page for every hobby. *(Was 27.)*
+  - **26.0:** The Hobbies tab: quick logging, a synced timer, weekly goals, milestones, ideas, and the weekly summary. *(Was 26.)*
+- **23 Kitchen and AI services**
+  - **23.2:** − and + buttons for amounts. *(Was 25.)*
+  - **23.1:** Several free AI services with automatic switching, focused Assistant requests, Plan my meals for today, and photo review. *(Was 24.)*
+  - **23.0:** The Kitchen tab. *(Was 23.)*
+- **22 Shortcut links:** simpler `?add=` links for Siri Shortcuts.
+- **21 Assistant chats and notifications:** chat tabs, Planning and General help modes, reminders through Google Calendar, simpler note typing on phones, and version numbers in Settings.
+- **20 Siri, widgets, and settings:** Siri Shortcut links, the Scriptable widget script, the steadier notes header, and the version label in Help.
 
 ## Files
 
