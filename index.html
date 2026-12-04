@@ -736,6 +736,16 @@ span.h-tag{cursor:default}
 .h-tag.on{background:var(--ink);border-color:var(--ink);color:var(--surface)}
 .h-tagbar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 var(--gap)}
 .h-tagbar .h-tag{font-size:.88rem;padding:.3em .9em}
+.h-pick{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin:10px 0 0}
+.h-pick-l{font-size:.8rem;font-weight:700;color:var(--muted);margin-right:2px}
+.h-pick .h-tag.on,.h-subbar .h-tag.on,#hdLogTags .h-tag.on{background:var(--hc, var(--ink));border-color:var(--hc, var(--ink));color:#fff}
+.h-subbar{align-items:center;margin:0 0 10px}
+.h-ltags{display:inline-flex;flex-wrap:wrap;gap:4px;vertical-align:1px}
+.h-ltag{font-size:.72rem;font-weight:700;padding:0 .5em;border-radius:999px;background:color-mix(in srgb, var(--hc, var(--event)) 14%, var(--surface));
+  border:1px solid color-mix(in srgb, var(--hc, var(--event)) 40%, transparent);color:color-mix(in srgb, var(--hc, var(--event)) 65%, var(--ink))}
+.h-bars-btn{border:0;background:none;padding:0;font:inherit;font-weight:600;font-size:.9rem;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--rule)}
+.h-bars li.h-bars-sub{margin-top:-6px}
+.h-bars li.h-bars-sub .meta{margin:0;font-size:.78rem}
 .h-stack{display:flex;flex-direction:column;gap:var(--gap)}
 .h-tagsum{list-style:none;margin:6px 0 0;padding:0}
 .h-tagsum li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--rule)}
@@ -1246,7 +1256,8 @@ span.h-tag{cursor:default}
     </details>
     <details><summary>Hobbies</summary>
       <p>Add your hobbies with <b>New hobby</b> (or tap the suggestions), then log time with <b>+15 min</b>, <b>+30 min</b>, <b>+1 h</b>, or <b>Log…</b> for an exact amount, day, and note. <b>Start timer</b> runs a clock you can stop from any device; stopping logs the time.</p>
-      <p>Give hobbies <b>tags</b> (like Creative or Music) in <b>Edit</b>; tap a tag at the top to show only those hobbies, and <b>By tag</b> totals your time for each one. Tap a hobby's name or <b>Details</b> for everything about its time: totals for the week, month, 30 days, and year; sessions and their average length; your longest session; active weeks in a row; a 12-week chart and a days-of-the-week chart, each explained in a sentence; milestones with the date you reached each one and when you'll likely reach the next; and every session by month.</p>
+      <p><b>Session tags</b> are kinds of sessions inside a hobby, like Piano, Guitar, and Music production inside Music. Set them in <b>Edit</b>, then tap them on the hobby's card under <b>Tag next session</b>; quick logs and the timer use whichever are selected. <b>Log…</b> and editing a session let you pick tags or type a new one. On the details page, <b>By tag</b> breaks down your time, and <b>Showing</b> switches every stat and chart to just one tag.</p>
+      <p><b>Groups</b> (like Creative or Fitness) sort whole hobbies: tap one at the top of the Hobbies page to show only those, and <b>By group</b> totals each. Tap a hobby's name or <b>Details</b> for everything about its time: totals for the week, month, 30 days, and year; sessions and their average length; your longest session; active weeks in a row; a 12-week chart and a days-of-the-week chart, each explained in a sentence; milestones with the date you reached each one and when you'll likely reach the next; and every session by month.</p>
       <p>Been doing a hobby for years already? In <b>Edit</b>, add <b>Time before tracking</b>: a rough number of hours and, if you like, since when. It counts toward your total and milestones, but not toward any week, day, or session stats.</p>
       <p>A weekly goal is optional and shows as a progress bar. Each hobby also shows total hours, when you last did it, and the next milestone. <b>Ideas for next time</b> keeps a list of things to try, and <b>Plan a session</b> puts one on your calendar.</p>
       <p><b>This week</b> shows each hobby's time as a bar and spells out the totals in a sentence above it.</p>
@@ -1386,7 +1397,9 @@ span.h-tag{cursor:default}
 "use strict";
 
 /* ---------- Config ---------- */
-const APP_VERSION = 28, APP_BUILD = "December 4, 2026";
+/* Versions: the whole number is the feature area being worked on, the decimal counts builds within it.
+   20 Siri and settings · 21 Assistant chats and notifications · 22 Shortcut links · 23 Kitchen and AI services · 26 Hobbies */
+const APP_VERSION = "26.3", APP_BUILD = "December 4, 2026";
 const CONFIG = {
   CLIENT_ID: (window.PLANNER_CONFIG && window.PLANNER_CONFIG.CLIENT_ID) || "",   // set in config.js, so updates to this file don't need it
   DEFAULT_MODEL: "gemini-flash-latest",
@@ -5780,7 +5793,7 @@ function bindKitchen(){
    saved on the device and synced through the private Drive folder. */
 const HOBBY_KEY = "gc.hobbies", HOBBY_FILE = "planner-hobbies.json";
 const HOBBY_COLORS = ["#2D5CAB", "#2E8B57", "#C2410C", "#7C3AED", "#DB2777", "#0E7490", "#B45309", "#4B5563"];
-const HOBBY_STARTERS = [["🎨", "Digital art"], ["📷", "Photography"], ["🎹", "Music production"], ["🎵", "Piano"], ["🇯🇵", "Japanese"],
+const HOBBY_STARTERS = [["🎵", "Music"], ["🎨", "Digital art"], ["📷", "Photography"], ["🎹", "Music production"], ["🎹", "Piano"], ["🇯🇵", "Japanese"],
   ["✍️", "Writing"], ["🏋️", "Lifting"], ["🎮", "Gaming"], ["📚", "Reading"], ["💻", "Coding"]];
 const MILESTONES = [1, 5, 10, 25, 50, 100, 250, 500, 1000];
 let hobbyDb = getJSON(HOBBY_KEY, null) || { v: 1, entries: {} };
@@ -5822,21 +5835,22 @@ function hobbyStats(h){
 }
 
 /* Logging */
-function logTime(hobbyId, minutes, date = ymd(new Date()), note = ""){
+function logTime(hobbyId, minutes, date = ymd(new Date()), note = "", tags = null){
   if (!(minutes > 0)) return null;
   const h = hobbyById(hobbyId); if (!h) return null;
-  const before = hobbyStats(h).total;
-  const entry = hPut({ id: "log-" + newId(), type: "log", hobby: hobbyId, date, minutes: Math.round(minutes), note: String(note || "").slice(0, 300) });
+  const before = hobbyStats(h).total, tg = cleanTags(tags ?? pickedFor(h));
+  ensureSubs(h, tg);
+  const entry = hPut({ id: "log-" + newId(), type: "log", hobby: hobbyId, date, minutes: Math.round(minutes), note: String(note || "").slice(0, 300), tags: tg });
   const after = before + entry.minutes, hit = MILESTONES.find((m) => before < m * 60 && after >= m * 60);
   renderHobbies(); renderData();
-  toast(hit ? `🎉 ${h.name}: ${plural(hit, "hour")} total!` : `Logged ${fmtDur(entry.minutes)} of ${h.name}`, false,
+  toast(hit ? `🎉 ${h.name}: ${plural(hit, "hour")} total!` : `Logged ${fmtDur(entry.minutes)} of ${h.name}${tg.length ? ` (${tg.join(", ")})` : ""}`, false,
     { label: "Undo", fn: () => { hRemove(entry.id); renderHobbies(); renderData(); } });
   return entry;
 }
 function startTimer(hobbyId){
-  const t = runningTimer();
+  const t = runningTimer(), h = hobbyById(hobbyId);
   if (t && t.hobby !== hobbyId) { stopTimer(true); }
-  hPut({ id: "timer", type: "timer", hobby: hobbyId, start: Date.now() });
+  hPut({ id: "timer", type: "timer", hobby: hobbyId, start: Date.now(), tags: h ? pickedFor(h) : [] });
   renderHobbies(); renderData(); tickHobbies();
 }
 function stopTimer(save = true){
@@ -5845,7 +5859,7 @@ function stopTimer(save = true){
   hobbyDb.entries.timer = { id: "timer", type: "timer", deleted: true, updated: Date.now() }; hSave();
   if (save) {
     if (minutes < 1) { toast("Less than a minute, so nothing was logged."); renderHobbies(); renderData(); return; }
-    logTime(t.hobby, minutes, ymd(new Date(t.start)));
+    logTime(t.hobby, minutes, ymd(new Date(t.start)), "", t.tags || []);
   } else { renderHobbies(); renderData(); }
 }
 let hobbyTick = null;
@@ -5860,7 +5874,7 @@ function tickHobbies(){
 
 /* ---------- Hobby tags and the per-hobby details page ---------- */
 const TAG_SUGGEST = ["Creative", "Art", "Music", "Fitness", "Language", "Learning", "Relaxing", "Social", "Outdoors", "Tech"];
-const STARTER_TAGS = { "Digital art": ["Creative", "Art"], "Photography": ["Creative", "Art", "Outdoors"], "Music production": ["Creative", "Music"],
+const STARTER_TAGS = { "Music": ["Creative", "Music"], "Digital art": ["Creative", "Art"], "Photography": ["Creative", "Art", "Outdoors"], "Music production": ["Creative", "Music"],
   "Piano": ["Music"], "Japanese": ["Language", "Learning"], "Writing": ["Creative"], "Lifting": ["Fitness"], "Gaming": ["Relaxing"],
   "Reading": ["Relaxing", "Learning"], "Coding": ["Tech", "Learning"] };
 const hState = { tag: "all", detail: null };
@@ -5870,12 +5884,13 @@ const hasTag = (h, tag) => tag === "all" || (h.tags || []).some((t) => t.toLower
 const tagChips = (h) => (h.tags || []).length ? `<div class="h-tags">${h.tags.map((t) => `<span class="h-tag">${esc(t)}</span>`).join("")}</div>` : "";
 
 /* Everything worth knowing about one hobby's time */
-function hobbyDetailStats(h){
-  const logs = hLive("log").filter((l) => l.hobby === h.id).sort((a, b) => a.date.localeCompare(b.date) || a.updated - b.updated);
+const subMatch = (l, sub) => sub === "all" || (sub === "__none" ? !(l.tags || []).length : (l.tags || []).some((t) => t.toLowerCase() === sub.toLowerCase()));
+function hobbyDetailStats(h, sub = "all"){
+  const logs = hLive("log").filter((l) => l.hobby === h.id && subMatch(l, sub)).sort((a, b) => a.date.localeCompare(b.date) || a.updated - b.updated);
   const now = new Date(), today = startOfDay(now), wk0 = startOfWeek(now);
   const sum = (arr) => arr.reduce((s, l) => s + l.minutes, 0);
   const inRange = (from, to) => logs.filter((l) => l.date >= ymd(from) && l.date < ymd(to));
-  const prior = priorMin(h), tracked = sum(logs), total = prior + tracked;
+  const prior = sub === "all" ? priorMin(h) : 0, tracked = sum(logs), total = prior + tracked;   // time from before tracking has no tag
   const week = sum(inRange(wk0, addDays(wk0, 7)));
   const month = sum(inRange(new Date(now.getFullYear(), now.getMonth(), 1), addDays(today, 1)));
   const last30 = sum(inRange(addDays(today, -29), addDays(today, 1)));
@@ -5904,8 +5919,40 @@ function hobbyDetailStats(h){
            reached, next, recent4, prior4, eta };
 }
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+function subBreakdown(h){
+  const logs = hLive("log").filter((l) => l.hobby === h.id); if (!logs.length) return "";
+  const names = cleanTags([...subsOf(h), ...logs.flatMap((l) => l.tags || [])]);
+  if (!names.length) return "";
+  const wk0 = ymd(startOfWeek(new Date())), mo0 = ymd(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const tracked = logs.reduce((s, l) => s + l.minutes, 0);
+  const rows = [...names.map((t) => ({ t, key: t })), { t: "Untagged", key: "__none" }].map((r) => {
+    const ls = logs.filter((l) => subMatch(l, r.key)), total = ls.reduce((s, l) => s + l.minutes, 0);
+    return { ...r, total, week: ls.filter((l) => l.date >= wk0).reduce((s, l) => s + l.minutes, 0), month: ls.filter((l) => l.date >= mo0).reduce((s, l) => s + l.minutes, 0), n: ls.length };
+  }).filter((r) => r.total || r.key !== "__none").sort((a, b) => b.total - a.total);
+  const maxT = Math.max(1, ...rows.map((r) => r.total)), pct = (m) => tracked ? Math.round(m / tracked * 100) : 0;
+  const used = rows.filter((r) => r.total && r.key !== "__none");
+  const words = used.length
+    ? `Most of your tracked ${h.name} time goes to ${used[0].t}: ${fmtDur(used[0].total)}, about ${pct(used[0].total)}%.` + (used[1] ? ` Next is ${used[1].t} at ${fmtDur(used[1].total)} (${pct(used[1].total)}%).` : "")
+      + (logs.some((l) => (l.tags || []).length > 1) ? " Sessions with more than one tag count toward each, so the percentages can add up to more than 100." : "")
+    : "None of your sessions have tags yet. Pick tags on the card before logging, or add them when you edit a session.";
+  return `<section class="panel"><div class="panel-head"><h2>By tag</h2></div>
+    <p class="h-sum">${esc(words)}</p>
+    <p class="hint">Each bar is one tag's total tracked time; longer means more. Tap a tag to see all the stats for just that kind of session.</p>
+    <ul class="h-bars">${rows.map((r) => `<li style="--hc:${h.color}"><button class="h-bars-l h-bars-btn" data-h-sub="${esc(r.key)}">${esc(r.t)}</button>
+      <span class="h-bars-t"><i style="width:${Math.round(r.total / maxT * 100)}%"></i></span>
+      <span class="h-bars-v">${r.total ? `${fmtDur(r.total)} · ${pct(r.total)}%` : "0"}</span></li>
+      <li class="h-bars-sub"><span></span><span class="meta">${fmtDur(r.week)} this week · ${fmtDur(r.month)} this month · ${plural(r.n, "session")}</span><span></span></li>`).join("")}</ul></section>`;
+}
 function renderHobbyDetail(h){
-  const st = hobbyDetailStats(h), goal = (+h.goal || 0) * 60;
+  hState.sub = hState.sub || {};
+  const names = cleanTags([...subsOf(h), ...hLive("log").filter((l) => l.hobby === h.id).flatMap((l) => l.tags || [])]);
+  let sub = hState.sub[h.id] || "all";
+  if (sub !== "all" && sub !== "__none" && !names.some((t) => t.toLowerCase() === sub.toLowerCase())) sub = "all";
+  const st = hobbyDetailStats(h, sub), goal = sub === "all" ? (+h.goal || 0) * 60 : 0;
+  const subLabel = sub === "all" ? "" : sub === "__none" ? "Untagged" : names.find((t) => t.toLowerCase() === sub.toLowerCase());
+  const subBar = names.length ? `<div class="h-tagbar h-subbar" role="group" aria-label="Show stats for one tag"><span class="h-pick-l">Showing:</span>
+    <button class="h-tag${sub === "all" ? " on" : ""}" data-h-sub="all">All sessions</button>${names.map((t) => `<button class="h-tag${sub.toLowerCase() === t.toLowerCase() ? " on" : ""}" data-h-sub="${esc(t)}">${esc(t)}</button>`).join("")}
+    ${hLive("log").some((l) => l.hobby === h.id && !(l.tags || []).length) ? `<button class="h-tag${sub === "__none" ? " on" : ""}" data-h-sub="__none">Untagged</button>` : ""}</div>` : "";
   const tile = (label, value, sub = "") => `<div class="h-tile"><p class="h-tile-l">${esc(label)}</p><p class="h-tile-v">${esc(value)}</p>${sub ? `<p class="meta">${esc(sub)}</p>` : ""}</div>`;
   const tiles = [
     tile("Total", fmtDur(st.total), st.prior ? `${fmtDur(st.tracked)} tracked + ${fmtDur(st.prior)} from before` : st.first ? `since ${fmtShort(parseYmd(st.first))}` : "nothing logged yet"),
@@ -5946,17 +5993,20 @@ function renderHobbyDetail(h){
   for (const l of [...st.logs].reverse()) { const k = l.date.slice(0, 7); if (!byMonth.has(k)) byMonth.set(k, []); byMonth.get(k).push(l); }
   const sessions = [...byMonth].map(([k, arr], mi) => `<li class="h-month"><details${mi === 0 ? " open" : ""}><summary class="h-month-h"><b>${parseYmd(k + "-01").toLocaleDateString(undefined, { month: "long", year: "numeric" })}</b>
       <span class="k-why">${fmtDur(arr.reduce((s, l) => s + l.minutes, 0))} · ${plural(arr.length, "session")}</span></summary>
-      <ul class="h-log">${arr.map((l) => `<li style="--hc:${h.color}"><span class="h-dot" aria-hidden="true"></span><div>${fmtDur(l.minutes)}<p class="meta">${esc(dayInSentence(parseYmd(l.date)))}${l.note ? ` · ${esc(l.note)}` : ""}</p></div><button class="link" data-h-log-edit="${esc(l.id)}">Edit</button></li>`).join("")}</ul></details></li>`).join("");
+      <ul class="h-log">${arr.map((l) => `<li style="--hc:${h.color}"><span class="h-dot" aria-hidden="true"></span><div>${fmtDur(l.minutes)} ${logTagChips(l)}<p class="meta">${esc(dayInSentence(parseYmd(l.date)))}${l.note ? ` · ${esc(l.note)}` : ""}</p></div><button class="link" data-h-log-edit="${esc(l.id)}">Edit</button></li>`).join("")}</ul></details></li>`).join("");
   const ideas = hLive("idea").filter((i) => i.hobby === h.id).sort((a, b) => a.done - b.done || a.updated - b.updated);
   return `<div class="h-detail" style="--hc:${h.color}">
     <a class="more h-back" href="#/hobbies">‹ All hobbies</a>
     <header class="h-detail-h"><span class="h-emoji big" aria-hidden="true">${esc(h.emoji || "•")}</span>
       <div><h2>${esc(h.name)}</h2>${tagChips(h)}</div>
       <div class="h-detail-b"><button class="btn small" data-h-edit="${esc(h.id)}">Edit</button><button class="btn small primary" data-h-start="${esc(h.id)}">Start timer</button></div></header>
+    ${pickRow(h)}
     <div class="h-quick" style="margin:0 0 var(--gap)">
       <button class="btn small" data-h-add="${esc(h.id)}:15">+15 min</button><button class="btn small" data-h-add="${esc(h.id)}:30">+30 min</button>
       <button class="btn small" data-h-add="${esc(h.id)}:60">+1 h</button><button class="btn small" data-h-custom="${esc(h.id)}">Log…</button>
     </div>
+    ${subBar}
+    ${subLabel ? `<p class="h-sum">Just your ${esc(subLabel)} sessions. Time from before tracking and milestones are left out, since they don't have tags.</p>` : ""}
     <div class="h-tiles">${tiles}</div>
     <div class="h-bottom">
       <section class="panel"><div class="panel-head"><h2>Last 12 weeks</h2></div>
@@ -5966,7 +6016,8 @@ function renderHobbyDetail(h){
       <section class="panel"><div class="panel-head"><h2>Which days</h2></div>
         ${dayWords ? `<p class="h-sum">${esc(dayWords)}</p><p class="hint">Each bar is your total time on that day of the week, across all your sessions.</p>` : `<p class="empty">Log some time to see which days you usually do this.</p>`}
         <ul class="h-bars">${st.wd.map((x) => `<li style="--hc:${h.color}"><span class="h-bars-l">${DAY_NAMES[x.d]}</span><span class="h-bars-t"><i style="width:${Math.round(x.min / maxD * 100)}%"></i></span><span class="h-bars-v">${x.min ? fmtDur(x.min) : "0"}</span></li>`).join("")}</ul></section>
-      <section class="panel"><div class="panel-head"><h2>Milestones</h2></div><ul class="h-ms">${msList || `<li class="next"><b>1 h</b><span>your first milestone</span></li>`}</ul></section>
+      ${sub === "all" ? subBreakdown(h) : ""}
+      ${sub === "all" ? `<section class="panel"><div class="panel-head"><h2>Milestones</h2></div><ul class="h-ms">${msList || `<li class="next"><b>1 h</b><span>your first milestone</span></li>`}</ul></section>` : ""}
       <section class="panel"><div class="panel-head"><h2>Ideas for next time</h2></div>
         <ul class="h-idea-list">${ideas.map((i) => `<li class="${i.done ? "done" : ""}"><button class="k-got${i.done ? " on" : ""}" data-h-idea-done="${esc(i.id)}" aria-label="${i.done ? "Not done" : "Done"}: ${esc(i.text)}"></button><span>${esc(i.text)}</span><button class="link" data-h-idea-del="${esc(i.id)}">Remove</button></li>`).join("")}</ul>
         <input class="k-input" data-h-idea-add="${esc(h.id)}" placeholder="Add an idea, then Enter" aria-label="Add an idea for ${esc(h.name)}" autocomplete="off">
@@ -5986,9 +6037,34 @@ function tagSummary(list){
     return { t, week: inTag.filter((l) => l.date >= wk0).reduce((s, l) => s + l.minutes, 0),
              total: inTag.reduce((s, l) => s + l.minutes, 0) + list.filter((h) => ids.has(h.id)).reduce((s, h) => s + priorMin(h), 0), n: ids.size }; })
     .sort((a, b) => b.week - a.week || b.total - a.total);
-  return `<section class="panel"><div class="panel-head"><h2>By tag</h2></div>
-    <p class="hint">Time for every hobby with that tag. A hobby with two tags counts toward both.</p>
+  return `<section class="panel"><div class="panel-head"><h2>By group</h2></div>
+    <p class="hint">Time for every hobby in that group. A hobby in two groups counts toward both.</p>
     <ul class="h-tagsum">${rows.map((r) => `<li><button class="h-tag" data-h-tag="${esc(r.t)}">${esc(r.t)}</button><span>${fmtDur(r.week)} this week</span><span class="k-why">${fmtHours(r.total)} total · ${plural(r.n, "hobby").replace("hobbys", "hobbies")}</span></li>`).join("")}</ul></section>`;
+}
+
+/* Session tags: kinds of sessions inside one hobby (Music → Piano, Guitar, Music production). Each log can have any of
+   the hobby's tags; quick logs and the timer use whichever tags you've selected on the hobby's card. */
+const STARTER_SUBS = { "Music": ["Piano", "Guitar", "Music production"], "Digital art": ["Sketching", "Painting", "Character design"],
+  "Photography": ["Shooting", "Editing"], "Music production": ["Composing", "Mixing", "Sound design"], "Piano": ["Practice", "Learning songs"],
+  "Japanese": ["Vocab", "Grammar", "Reading", "Speaking"], "Writing": ["Poetry", "Prose"], "Lifting": ["Push", "Pull", "Legs"], "Coding": ["Projects", "Learning"] };
+const subsOf = (h) => cleanTags(h?.subs || []);
+const hPick = getJSON("gc.hobbyPick", {});
+const pickedFor = (h) => (hPick[h.id] || []).filter((t) => subsOf(h).some((x) => x.toLowerCase() === t.toLowerCase()));
+function togglePick(hid, tag){
+  const cur = hPick[hid] || [], i = cur.findIndex((x) => x.toLowerCase() === tag.toLowerCase());
+  if (i >= 0) cur.splice(i, 1); else cur.push(tag);
+  hPick[hid] = cur; store.set("gc.hobbyPick", JSON.stringify(hPick));
+}
+function ensureSubs(h, tags){
+  const have = subsOf(h), add = (tags || []).filter((t) => !have.some((x) => x.toLowerCase() === t.toLowerCase()));
+  if (add.length) hPut({ ...h, subs: [...have, ...add] });
+}
+const logTagChips = (l) => (l.tags || []).length ? `<span class="h-ltags">${l.tags.map((t) => `<span class="h-ltag">${esc(t)}</span>`).join("")}</span>` : "";
+function pickRow(h){
+  const subs = subsOf(h); if (!subs.length) return "";
+  const on = pickedFor(h);
+  return `<div class="h-pick" role="group" aria-label="Tags for your next ${esc(h.name)} session"><span class="h-pick-l">Tag next session:</span>${subs.map((t) =>
+    `<button class="h-tag${on.some((x) => x.toLowerCase() === t.toLowerCase()) ? " on" : ""}" data-h-pick="${esc(h.id)}|${esc(t)}" aria-pressed="${on.some((x) => x.toLowerCase() === t.toLowerCase())}">${esc(t)}</button>`).join("")}</div>`;
 }
 
 /* Rendering */
@@ -5997,7 +6073,7 @@ function timerCard(compact = false){
   if (t) {
     const h = hobbyById(t.hobby);
     return `<div class="h-timer on" style="--hc:${h.color}">
-      <div><p class="h-timer-l">${esc(h.emoji || "⏱")} ${esc(h.name)}</p><p class="h-clock" data-h-clock>${fmtClock(Date.now() - t.start)}</p>
+      <div><p class="h-timer-l">${esc(h.emoji || "⏱")} ${esc(h.name)}${(t.tags || []).length ? ` · ${esc(t.tags.join(", "))}` : ""}</p><p class="h-clock" data-h-clock>${fmtClock(Date.now() - t.start)}</p>
         <p class="meta">Started ${fmtTime(new Date(t.start))}</p></div>
       <div class="h-timer-b"><button class="btn primary" data-h-stop>Stop and log</button><button class="btn small" data-h-discard>Discard</button></div></div>`;
   }
@@ -6019,6 +6095,7 @@ function hobbyCard(h){
     ${goalLine}
     <p class="meta">${fmtHours(st.total)} total${priorMin(h) ? ` (${fmtHours(priorMin(h))} from before)` : ""} · ${sinceLabel(st.last)}${st.daysThisMonth ? ` · ${plural(st.daysThisMonth, "day")} this month` : ""}</p>
     ${st.next ? `<p class="meta h-next">Next milestone: ${st.next} h (${fmtDur(st.next * 60 - st.total)} to go)</p>` : ""}
+    ${pickRow(h)}
     <div class="h-quick">
       <button class="btn small" data-h-add="${esc(h.id)}:15">+15 min</button><button class="btn small" data-h-add="${esc(h.id)}:30">+30 min</button>
       <button class="btn small" data-h-add="${esc(h.id)}:60">+1 h</button><button class="btn small" data-h-custom="${esc(h.id)}">Log…</button>
@@ -6058,7 +6135,7 @@ function renderHobbies(){
   if (detail) { $("hDetail").innerHTML = renderHobbyDetail(detail); tickHobbies(); return; }
   const all = hobbies(), tags = allTags();
   if (hState.tag !== "all" && !tags.some((t) => t.toLowerCase() === hState.tag.toLowerCase())) hState.tag = "all";
-  $("hTagBar").innerHTML = tags.length ? `<div class="h-tagbar" role="group" aria-label="Filter by tag"><button class="h-tag${hState.tag === "all" ? " on" : ""}" data-h-tag="all">All</button>${tags.map((t) =>
+  $("hTagBar").innerHTML = tags.length ? `<div class="h-tagbar" role="group" aria-label="Filter by group"><button class="h-tag${hState.tag === "all" ? " on" : ""}" data-h-tag="all">All</button>${tags.map((t) =>
     `<button class="h-tag${hState.tag.toLowerCase() === t.toLowerCase() ? " on" : ""}" data-h-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>` : "";
   const list = all.filter((h) => hasTag(h, hState.tag));
   const have = new Set(all.map((h) => h.name.toLowerCase())), left = HOBBY_STARTERS.filter(([, n]) => !have.has(n.toLowerCase()));
@@ -6072,7 +6149,7 @@ function renderHobbies(){
   const recent = hLive("log").filter((l) => ids.has(l.hobby)).sort((a, b) => b.date.localeCompare(a.date) || b.updated - a.updated).slice(0, 15);
   $("hRecent").innerHTML = all.length ? `<section class="panel"><div class="panel-head"><h2>Recent sessions</h2></div>${recent.length ? `<ul class="h-log">${recent.map((l) => {
       const h = hobbyById(l.hobby); if (!h) return "";
-      return `<li style="--hc:${h.color}"><span class="h-dot" aria-hidden="true"></span><div><b>${esc(h.name)}</b> · ${fmtDur(l.minutes)}<p class="meta">${esc(dayInSentence(parseYmd(l.date)))}${l.note ? ` · ${esc(l.note)}` : ""}</p></div>
+      return `<li style="--hc:${h.color}"><span class="h-dot" aria-hidden="true"></span><div><b>${esc(h.name)}</b> · ${fmtDur(l.minutes)} ${logTagChips(l)}<p class="meta">${esc(dayInSentence(parseYmd(l.date)))}${l.note ? ` · ${esc(l.note)}` : ""}</p></div>
         <button class="link" data-h-log-edit="${esc(l.id)}">Edit</button></li>`; }).join("")}</ul>` : `<p class="empty">Sessions you log show up here.</p>`}</section>` : "";
   tickHobbies();
 }
@@ -6097,8 +6174,10 @@ function openHobbyDialog(kind, id, preset = {}){
     $("hdTitle").textContent = id ? `Edit ${h.name}` : "New hobby";
     f.innerHTML = `<div class="two-up"><label class="field"><span>Name</span><input id="hdName" value="${esc(h.name)}" autocomplete="off"></label>
         <label class="field"><span>Emoji (optional)</span><input id="hdEmoji" value="${esc(h.emoji || "")}" maxlength="4" autocomplete="off"></label></div>
-      <label class="field"><span>Tags</span><input id="hdTags" value="${esc((h.tags || []).join(", "))}" placeholder="Creative, Music" autocomplete="off">
-        <small>Separate tags with commas, or tap one below.</small></label>
+      <label class="field"><span>Session tags</span><input id="hdSubs" value="${esc(subsOf(h).join(", "))}" placeholder="Piano, Guitar, Music production" autocomplete="off">
+        <small>Kinds of sessions inside this hobby, separated by commas. You pick them when you log time, and the details page breaks your time down by them.</small></label>
+      <label class="field"><span>Groups (optional)</span><input id="hdTags" value="${esc((h.tags || []).join(", "))}" placeholder="Creative, Fitness" autocomplete="off">
+        <small>Groups sort whole hobbies on the Hobbies page. Separate with commas, or tap one below.</small></label>
       <div class="h-tags" id="hdTagPick">${[...new Map([...allTags(), ...TAG_SUGGEST].map((t) => [t.toLowerCase(), t])).values()].map((t) =>
         `<button type="button" class="h-tag${(h.tags || []).some((x) => x.toLowerCase() === t.toLowerCase()) ? " on" : ""}" data-pick-tag="${esc(t)}">${esc(t)}</button>`).join("")}</div>
       <fieldset class="h-prior-f"><legend>Time before tracking (optional)</legend>
@@ -6117,10 +6196,20 @@ function openHobbyDialog(kind, id, preset = {}){
       <div class="two-up"><label class="field"><span>Hours</span><input id="hdH" type="number" min="0" max="24" inputmode="numeric" value="${Math.floor(l.minutes / 60)}"></label>
         <label class="field"><span>Minutes</span><input id="hdM" type="number" min="0" max="59" inputmode="numeric" value="${l.minutes % 60}"></label></div>
       <label class="field"><span>Day</span><input id="hdDate" type="date" value="${esc(l.date)}" max="${ymd(new Date())}"></label>
+      <fieldset><legend>Tags</legend><div class="h-tags" id="hdLogTags"></div>
+        <input id="hdNewTag" class="k-input" placeholder="New tag, then Enter" aria-label="New tag" autocomplete="off" style="margin-top:6px"></fieldset>
       <label class="field"><span>What you did (optional)</span><input id="hdNote" value="${esc(l.note || "")}" placeholder="Finished the chorus, shot the bridge at sunset…" autocomplete="off"></label>`;
+    d.dataset.tags = JSON.stringify(id ? (l.tags || []) : pickedFor(hobbyById(l.hobby) || {}));
+    renderLogTagPick();
     $("hdDelete").hidden = !id; $("hdDelete").textContent = "Delete session";
   }
   d.showModal(); (f.querySelector("input") || $("hdTitle")).focus();
+}
+function renderLogTagPick(){
+  const d = $("hobbyDialog"), h = hobbyById($("hdHobby").value), sel = JSON.parse(d.dataset.tags || "[]");
+  const names = cleanTags([...subsOf(h), ...sel]);
+  $("hdLogTags").innerHTML = names.length ? names.map((t) => `<button type="button" class="h-tag${sel.some((x) => x.toLowerCase() === t.toLowerCase()) ? " on" : ""}" data-log-tag="${esc(t)}">${esc(t)}</button>`).join("")
+    : `<span class="hint">No tags for this hobby yet. Type one below.</span>`;
 }
 function saveHobbyDialog(){
   const d = $("hobbyDialog"), id = d.dataset.id;
@@ -6128,14 +6217,15 @@ function saveHobbyDialog(){
     const name = $("hdName").value.trim(); if (!name) { $("hdName").focus(); return; }
     const base = id ? hobbyById(id) : { id: "hob-" + newId(), type: "hobby", created: Date.now(), order: hobbies().length };
     hPut({ ...base, name: name.slice(0, 60), emoji: $("hdEmoji").value.trim().slice(0, 4), goal: Math.max(0, +$("hdGoal").value || 0) || "",
-           tags: cleanTags($("hdTags").value.split(",")),
+           tags: cleanTags($("hdTags").value.split(",")), subs: cleanTags($("hdSubs").value.split(",")),
            prior: (+$("hdPriorH").value > 0) ? { minutes: Math.round(+$("hdPriorH").value * 60), since: $("hdPriorSince").value.trim().slice(0, 24) } : null,
            color: d.querySelector('[name="hdColor"]:checked')?.value || HOBBY_COLORS[0] });
   } else {
     const minutes = (+$("hdH").value || 0) * 60 + (+$("hdM").value || 0);
     if (!(minutes > 0)) { $("hdH").focus(); return; }
-    if (id) hPut({ ...hobbyDb.entries[id], hobby: $("hdHobby").value, minutes, date: $("hdDate").value || ymd(new Date()), note: $("hdNote").value.trim() });
-    else { d.close(); logTime($("hdHobby").value, minutes, $("hdDate").value || ymd(new Date()), $("hdNote").value.trim()); return; }
+    const tags = cleanTags(JSON.parse(d.dataset.tags || "[]")), hob = hobbyById($("hdHobby").value);
+    if (id) { ensureSubs(hob, tags); hPut({ ...hobbyDb.entries[id], hobby: $("hdHobby").value, minutes, date: $("hdDate").value || ymd(new Date()), note: $("hdNote").value.trim(), tags }); }
+    else { d.close(); logTime($("hdHobby").value, minutes, $("hdDate").value || ymd(new Date()), $("hdNote").value.trim(), tags); return; }
   }
   d.close(); renderHobbies(); renderData();
 }
@@ -6180,7 +6270,9 @@ async function syncHobbies(){
 function hobbyLines(){
   const list = hobbies(); if (!list.length) return "";
   return list.map((h) => { const st = hobbyStats(h); const ideas = hLive("idea").filter((i) => i.hobby === h.id && !i.done).map((i) => i.text).slice(0, 5);
-    return `- ${h.name}${(h.tags || []).length ? ` [${h.tags.join(", ")}]` : ""}: ${fmtDur(st.week)} this week${+h.goal ? ` (goal ${h.goal} h)` : ""}, ${fmtHours(st.total)} total${priorMin(h) ? ` (includes ${priorLabel(h)})` : ""}, ${sinceLabel(st.last).toLowerCase()}${ideas.length ? `; ideas: ${ideas.join("; ")}` : ""}`; }).join("\n");
+    const wk0 = ymd(startOfWeek(new Date())), wl = hLive("log").filter((l) => l.hobby === h.id && l.date >= wk0);
+    const bySub = cleanTags(wl.flatMap((l) => l.tags || [])).map((t) => `${t} ${fmtDur(wl.filter((l) => subMatch(l, t)).reduce((s, l) => s + l.minutes, 0))}`);
+    return `- ${h.name}${(h.tags || []).length ? ` [${h.tags.join(", ")}]` : ""}: ${fmtDur(st.week)} this week${bySub.length ? ` (${bySub.join(", ")})` : ""}${+h.goal ? ` (goal ${h.goal} h)` : ""}, ${fmtHours(st.total)} total${priorMin(h) ? ` (includes ${priorLabel(h)})` : ""}, ${sinceLabel(st.last).toLowerCase()}${ideas.length ? `; ideas: ${ideas.join("; ")}` : ""}`; }).join("\n");
 }
 
 function bindHobbies(){
@@ -6189,12 +6281,26 @@ function bindHobbies(){
   $("hdCancel").addEventListener("click", () => $("hobbyDialog").close());
   $("hdDelete").addEventListener("click", deleteFromHobbyDialog);
   $("hdForm").addEventListener("click", (e) => {
+    const lt = e.target.closest("[data-log-tag]");
+    if (lt) { const d = $("hobbyDialog"), sel = JSON.parse(d.dataset.tags || "[]"), i = sel.findIndex((x) => x.toLowerCase() === lt.dataset.logTag.toLowerCase());
+      if (i >= 0) sel.splice(i, 1); else sel.push(lt.dataset.logTag); d.dataset.tags = JSON.stringify(sel); renderLogTagPick(); return; }
     const b = e.target.closest("[data-pick-tag]"); if (!b) return;
     const cur = cleanTags($("hdTags").value.split(",")), t = b.dataset.pickTag, i = cur.findIndex((x) => x.toLowerCase() === t.toLowerCase());
     if (i >= 0) cur.splice(i, 1); else cur.push(t);
     $("hdTags").value = cur.join(", "); b.classList.toggle("on", i < 0);
   });
-  $("hobbyDialog").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.tagName === "INPUT") { e.preventDefault(); saveHobbyDialog(); } });
+  $("hobbyDialog").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.target.tagName !== "INPUT" || e.isComposing) return;
+    e.preventDefault();
+    if (e.target.id === "hdNewTag") {   // Enter in the new-tag box adds the tag instead of saving
+      const v = e.target.value.trim(); if (!v) return;
+      const d = $("hobbyDialog"), sel = JSON.parse(d.dataset.tags || "[]");
+      if (!sel.some((x) => x.toLowerCase() === v.toLowerCase())) sel.push(v.slice(0, 24));
+      d.dataset.tags = JSON.stringify(sel); e.target.value = ""; renderLogTagPick(); return;
+    }
+    saveHobbyDialog();
+  });
+  $("hdForm").addEventListener("change", (e) => { if (e.target.id === "hdHobby") { $("hobbyDialog").dataset.tags = "[]"; renderLogTagPick(); } });
   const onClick = (e) => {
     const t = e.target;
     const st = t.closest("[data-h-start]"); if (st) return startTimer(st.dataset.hStart);
@@ -6206,7 +6312,10 @@ function bindHobbies(){
     const le = t.closest("[data-h-log-edit]"); if (le) return openHobbyDialog("log", le.dataset.hLogEdit);
     const sr = t.closest("[data-h-starter]");
     const tg = t.closest("[data-h-tag]"); if (tg) { hState.tag = tg.dataset.hTag; return renderHobbies(); }
-    if (sr) { const [emoji, name] = sr.dataset.hStarter.split("|"); hPut({ id: "hob-" + newId(), type: "hobby", created: Date.now(), order: hobbies().length, name, emoji, goal: "", tags: STARTER_TAGS[name] || [], color: HOBBY_COLORS[hobbies().length % HOBBY_COLORS.length] }); renderHobbies(); renderData(); return; }
+    const pk = t.closest("[data-h-pick]"); if (pk) { const [hid, ...rest] = pk.dataset.hPick.split("|"); togglePick(hid, rest.join("|")); return renderHobbies(); }
+    const sb = t.closest("[data-h-sub]");
+    if (sb) { const dm = location.hash.match(/^#\/hobbies\/([^?]+)/); if (dm) { hState.sub = hState.sub || {}; hState.sub[decodeURIComponent(dm[1])] = sb.dataset.hSub; renderHobbies(); document.querySelector(".h-subbar")?.scrollIntoView({ block: "nearest" }); } return; }
+    if (sr) { const [emoji, name] = sr.dataset.hStarter.split("|"); hPut({ id: "hob-" + newId(), type: "hobby", created: Date.now(), order: hobbies().length, name, emoji, goal: "", tags: STARTER_TAGS[name] || [], subs: STARTER_SUBS[name] || [], color: HOBBY_COLORS[hobbies().length % HOBBY_COLORS.length] }); renderHobbies(); renderData(); return; }
     const idn = t.closest("[data-h-idea-done]"); if (idn) { const i = hobbyDb.entries[idn.dataset.hIdeaDone]; if (i) { i.done = !i.done; hPut(i); renderHobbies(); } return; }
     const idd = t.closest("[data-h-idea-del]"); if (idd) { hRemove(idd.dataset.hIdeaDel); return renderHobbies(); }
     const pl = t.closest("[data-h-plan]");

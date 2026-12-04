@@ -2,13 +2,14 @@
 
 A personal planner on top of Google Calendar, Google Tasks, and Gemini, built as a website you can use from any device.
 
-**Current version: 26.2** (December 4, 2026). The version number is shown in **Settings** next to the title, and in **Settings → Help**. If it doesn't change after you upload a new `index.html`, your browser is still showing the old copy (add `?v=26.2` to the address to skip the wait).
+**Current version: 26.3** (December 4, 2026). The version number is shown in **Settings** next to the title, and in **Settings → Help**. If it doesn't change after you upload a new `index.html`, your browser is still showing the old copy (add `?v=26.3` to the address to skip the wait).
 
 ## Version history
 
 Version numbers follow what's being worked on: the whole number is a feature area, and the decimal counts builds within it. A small fix elsewhere bumps the decimal of the current area.
 
 - **26 Hobbies**
+  - **26.3:** Session tags (like Piano, Guitar, and Music production inside Music) on each log, with a picker on every hobby, a By tag breakdown and a per-tag view on the details page. The earlier hobby-level tags are now called Groups.
   - **26.2:** Time before tracking: a rough estimate of past hours that counts toward totals and milestones. *(Was labeled 28.)*
   - **26.1:** Hobby tags, a tag filter with per-tag totals, and a details page for every hobby. *(Was 27.)*
   - **26.0:** The Hobbies tab: quick logging, a synced timer, weekly goals, milestones, ideas, and the weekly summary. *(Was 26.)*
@@ -122,11 +123,13 @@ The **Hobbies** tab tracks time on the things you do for yourself.
 - **This week:** a sentence with your totals, followed by one bar per hobby (longer bar means more time; a dark line marks the weekly goal).
 - **Recent sessions:** your last 15 logs; **Edit** changes or deletes one.
 - **Time before tracking:** for hobbies you've done for years, enter a rough number of hours (and optionally since when, like "2018") when you create the hobby or in **Edit**. It's added to your total and milestones, and milestones it already passes say "reached before you started tracking." It doesn't count toward any week, day, session average, or streak, since it didn't happen on a specific day. On the details page it has its own tile and a row at the top of **Every session**.
-- **Tags:** in a hobby's **Edit**, type tags separated by commas or tap suggestions (Creative, Music, Fitness, Language, and more). Suggested hobbies come with tags already. Tap a tag at the top of the Hobbies page to show only those hobbies; **By tag** shows each tag's time this week and in total (a hobby with two tags counts toward both).
+- **Session tags:** kinds of sessions inside a hobby, like Piano, Guitar, and Music production inside a Music hobby. Set them in the hobby's **Edit** (suggested hobbies come with some), then tap them on the card under **Tag next session**. Quick logs (+15 min, +30 min, +1 h) and the timer use whichever tags are selected, and they stay selected until you change them. **Log…** and editing a session let you pick tags or type a new one, which is added to the hobby. Sessions show their tags in Recent sessions and Every session.
+- **Groups:** sort whole hobbies, like Creative or Fitness. Set them in **Edit**; tap a group at the top of the Hobbies page to show only those, and **By group** shows each group's time (a hobby in two groups counts toward both).
 - **Details page:** tap a hobby's name or **Details**. It shows total time (and since when), this week against your goal, this month, the last 30 days, this year, number of sessions and their average length, days you did it, your longest session, active weeks in a row (and your best run), and when you last did it. Below that:
   - **Last 12 weeks:** a sentence with your recent weekly average, whether it's up or down from the four weeks before, your best week, and how many weeks you met your goal. Under it, one column per week (oldest on the left, this week on the right; taller means more time, with hours on top and your goal as a dark line).
   - **Which days:** a sentence with the day you do it most, then one bar per day of the week showing your total time on that day.
   - **Milestones:** each one you've reached with the date, and how far the next one is, with an estimate of when you'll hit it at your recent pace.
+  - **By tag:** a sentence with which session tag gets most of your time, then one bar per tag showing its total and share of your tracked time, with this week, this month, and session counts underneath. Tap a tag, or use **Showing** at the top, to switch every stat and chart on the page to just that kind of session (time from before tracking and milestones are left out there, since they don't have tags).
   - **Ideas for next time** and **Every session**, grouped by month with each month's total (tap a month to open it).
 
 Hobbies sync between devices through the same private Drive folder as notes. Ask the Assistant things like "how much music production did I do this week?" and it can see your hobby time.
